@@ -1,0 +1,46 @@
+{
+  "name": "@onepunch/core",
+  "version": "0.1.0",
+  "description": "One Punch platform core for every product UI: session and sign-in, HTTP client, SignalR company hub, theme and shared stores.",
+  "type": "module",
+  "sideEffects": false,
+  "files": [
+    "src",
+    "!src/**/*.test.ts",
+    "!src/**/*.test.tsx"
+  ],
+  "exports": {
+    "./auth/require-permission": "./src/auth/require-permission.tsx",
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/buzlinkBase/onepunch-platform.git",
+    "directory": "packages/core"
+  },
+  "peerDependencies": {
+    "@microsoft/signalr": "^10.0.0",
+    "@tanstack/react-query": "^5.101.2",
+    "antd": "^6.3.6",
+    "axios": "^1.20.0",
+    "dayjs": "^1.11.20",
+    "react": "^19.2.7",
+    "zustand": "^5.0.12"
+  },
+  "devDependencies": {
+    "@microsoft/signalr": "^10.0.0",
+    "@tanstack/react-query": "^5.101.2",
+    "antd": "^6.3.6",
+    "axios": "^1.20.0",
+    "dayjs": "^1.11.20",
+    "react": "^19.2.7",
+    "react-dom": "^19.2.7",
+    "zustand": "^5.0.12"
+  }
+}

@@ -1,0 +1,28 @@
+import httpClient from "../../http/http-client";
+import { PLATFORM_API_PREFIX, buildApiUrl } from "../../http/api-url.util";
+import type { ImpersonationSessionResponse } from "../models/response/impersonation-session.model";
+
+const IMPERSONATION_URL = buildApiUrl(
+  PLATFORM_API_PREFIX.auth,
+  "auth/impersonation",
+);
+
+export const impersonationApi = {
+  /** Redeems the one-time code the support console handed over; works once, within a minute. */
+  exchange(code: string): Promise<ImpersonationSessionResponse> {
+    return httpClient.postUnwrapped<ImpersonationSessionResponse>(
+      `${IMPERSONATION_URL}/exchange`,
+      { code },
+      { _skipErrorNotification: true },
+    );
+  },
+
+  /** Ends the session on the server, so every API refuses its token at once. */
+  async stop(): Promise<void> {
+    await httpClient.post<void>(
+      `${IMPERSONATION_URL}/stop`,
+      {},
+      { _skipErrorNotification: true },
+    );
+  },
+};

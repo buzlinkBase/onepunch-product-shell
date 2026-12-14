@@ -1,0 +1,1133 @@
+/*
+ * The One Punch look shared by every app: design tokens (light and dark), the brand variables the
+ * company color overrides, and the layout classes the shared components and pages use. Each app's
+ * own index.css imports Tailwind first, then this file.
+ */
+
+/* Class-based dark mode for Tailwind v4 */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ─── Design tokens ─────────────────────────────────── */
+:root {
+  --primary: #22b593;
+  --primary-strong: #2ac7a2;
+  --primary-rgb: 34, 181, 147;
+  --primary-soft: rgba(34, 181, 147, 0.1);
+
+  /* Light */
+  --bg-body: #ffffff;
+  --bg-surface: #ffffff;
+  --bg-sider: #ffffff;
+  --bg-header: rgba(255, 255, 255, 0.82);
+  --bg-chip: #ffffff;
+  --bg-hover: #edfaf6;
+  --bg-toolbar: rgba(255, 255, 255, 0.98);
+  --bg-footer: rgba(255, 255, 255, 0.98);
+
+  --border-subtle: #dcf3ec;
+  --border-chip: #c8eee3;
+
+  --text-base: #17352f;
+  --text-secondary: #2f6b5e;
+  --text-muted: #3d7a6c;
+  --text-heading: #12443a;
+  --text-chip: #1d6b59;
+  --text-context: #224d44;
+
+  --bg-selected: #e6f8f2;
+  --border-hover: #a8e6d5;
+  --border-card: #dcf3ec;
+  --border-card-head: #e6f7f1;
+
+  --glow-strong: transparent;
+  --glow-soft: transparent;
+  --shadow-sider: none;
+  --shadow-card: 0 12px 22px rgba(34, 181, 147, 0.06);
+  --shadow-menu-icon: 0 8px 16px rgba(34, 181, 147, 0.24);
+  --scrollbar-thumb: rgba(34, 181, 147, 0.3);
+
+  --accent-fill: var(--primary);
+  --btn-primary-hover-filter: brightness(1.05);
+  --brand-gradient-end: #2ac7a2;
+  --btn-primary-bg: linear-gradient(
+    135deg,
+    var(--primary),
+    var(--primary-strong)
+  );
+}
+
+/* Dark overrides — html.dark has specificity (0,1,1) which beats :root's (0,1,0) regardless of rule order */
+html.dark {
+  --primary: #1da081;
+  --primary-strong: #16b98f;
+  --primary-rgb: 29, 160, 129;
+  --primary-soft: rgba(29, 160, 129, 0.1);
+
+  --bg-body: #111113;
+  --bg-surface: #1c1c1e;
+  --bg-sider: #161618;
+  --bg-header: rgba(22, 22, 24, 0.9);
+  --bg-chip: #242427;
+  --bg-hover: #2a2a2d;
+  --bg-toolbar: rgba(22, 22, 24, 0.98);
+  --bg-footer: rgba(28, 28, 30, 0.98);
+
+  --border-subtle: #2e2e32;
+  --border-chip: #3a3a3e;
+
+  --text-base: #f2f2f4;
+  --text-secondary: #a1a1a6;
+  --text-muted: #8e8e93;
+  --text-heading: #f5f5f7;
+  --text-chip: #c7c7cc;
+  --text-context: #f5f5f7;
+
+  --bg-selected: #16352e;
+  --border-hover: #4a4a4f;
+  --border-card: #2e2e32;
+  --border-card-head: #2e2e32;
+
+  --glow-strong: rgba(29, 160, 129, 0.05);
+  --glow-soft: rgba(29, 160, 129, 0.03);
+  --shadow-sider: 0 8px 28px rgba(0, 0, 0, 0.35);
+  --shadow-card: 0 12px 22px rgba(0, 0, 0, 0.25);
+  --shadow-menu-icon: none;
+  --scrollbar-thumb: rgba(161, 161, 166, 0.35);
+
+  --accent-fill: #115e4e;
+  --btn-primary-hover-filter: brightness(1.2);
+  --brand-gradient-end: #17735f;
+  --btn-primary-bg: var(--accent-fill);
+}
+
+/* ─── Base ───────────────────────────────────────────── */
+body {
+  font-family:
+    Poppins,
+    ui-sans-serif,
+    system-ui,
+    -apple-system,
+    Segoe UI,
+    sans-serif;
+  color: var(--text-base);
+  background:
+    radial-gradient(circle at top right, var(--glow-strong), transparent 38%),
+    radial-gradient(circle at bottom left, var(--glow-soft), transparent 34%),
+    var(--bg-body);
+}
+
+#root {
+  @apply min-h-screen;
+}
+
+/* ─── App shell ──────────────────────────────────────── */
+.app-shell {
+  @apply bg-transparent min-h-screen;
+}
+
+.app-sider {
+  position: sticky !important;
+  top: 0;
+  height: 100vh !important;
+  max-height: 100vh;
+  overflow: hidden;
+  align-self: flex-start;
+  border-right: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-sider);
+}
+
+/* Support sign-in as a user: the red bar (impersonation-banner.tsx) is fixed 2.5rem tall above everything. */
+body.impersonating {
+  padding-top: 2.5rem;
+}
+
+body.impersonating .app-sider {
+  top: 2.5rem;
+  height: calc(100vh - 2.5rem) !important;
+  max-height: calc(100vh - 2.5rem);
+}
+
+/* Mobile nav drawer */
+.ant-drawer.app-mobile-drawer .ant-drawer-content {
+  background: var(--bg-sider);
+  border-right: 1px solid var(--border-subtle);
+}
+
+.app-sider .ant-layout-sider-children {
+  @apply h-full flex flex-col overflow-hidden;
+}
+
+/* ─── Sider scroll area ──────────────────────────────── */
+.app-sider-menu-scroll {
+  @apply flex-1 min-h-0 overflow-y-auto overflow-x-hidden pt-2 pb-3;
+  border-top: 1px solid var(--border-subtle);
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+  scrollbar-gutter: stable;
+}
+
+.app-sider-menu-scroll:hover {
+  scrollbar-color: var(--scrollbar-thumb) transparent;
+}
+
+.app-sider-menu-scroll::-webkit-scrollbar {
+  width: 4px;
+}
+
+.app-sider-menu-scroll:not(:hover)::-webkit-scrollbar-thumb {
+  background: transparent;
+}
+
+.app-sider-menu-scroll:hover::-webkit-scrollbar-thumb {
+  background: var(--scrollbar-thumb);
+  border-radius: 4px;
+}
+
+.app-sider-menu-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* ─── Sider user chip ────────────────────────────────── */
+.app-sider-user {
+  @apply px-3 pb-3;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.side-user-chip {
+  @apply flex items-center gap-2 rounded-2xl p-2 mt-2.5;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+}
+
+.side-user-avatar {
+  @apply w-[30px] h-[30px] rounded-full inline-flex items-center justify-center text-[11px] font-bold tracking-[0.06em] text-white shrink-0;
+  background: linear-gradient(
+    135deg,
+    var(--accent-fill),
+    var(--brand-gradient-end)
+  );
+}
+
+.side-user-meta {
+  @apply min-w-0 flex-1;
+}
+
+.side-user-name {
+  @apply m-0 text-xs font-semibold leading-tight whitespace-nowrap overflow-hidden text-ellipsis;
+  color: var(--text-base);
+}
+
+.side-user-subtitle {
+  @apply m-0 text-[10px] leading-tight whitespace-nowrap overflow-hidden text-ellipsis;
+  color: var(--text-secondary);
+}
+
+.side-user-collapsed {
+  @apply flex flex-col items-center gap-2 pt-2.5;
+}
+
+.side-user-logout-icon {
+  @apply w-8 h-8 inline-flex items-center justify-center shrink-0;
+  border-radius: 10px !important;
+  border: 1px solid var(--border-chip) !important;
+  background: var(--bg-chip) !important;
+  color: var(--text-chip) !important;
+}
+
+.side-user-logout-icon:hover {
+  color: var(--primary) !important;
+  border-color: var(--border-hover) !important;
+  background: var(--bg-hover) !important;
+}
+
+/* ─── Brand ──────────────────────────────────────────── */
+.brand-chip {
+  background: linear-gradient(
+    135deg,
+    var(--accent-fill),
+    var(--brand-gradient-end)
+  );
+}
+
+/* ─── Nav menu ───────────────────────────────────────── */
+.app-menu {
+  border-inline-end: 0 !important;
+}
+
+/* Keep the keyboard focus ring inside the row so the scroll area can't clip it. */
+.app-menu .ant-menu-item:focus-visible,
+.app-menu .ant-menu-submenu-title:focus-visible {
+  outline-offset: -2px !important;
+}
+
+.app-menu .ant-menu-item .ant-menu-item-icon,
+.app-menu .ant-menu-submenu-title .ant-menu-item-icon {
+  font-size: 16px;
+}
+
+/* Collapsed icon styles */
+.app-sider.ant-layout-sider-collapsed
+  .ant-menu-inline-collapsed
+  > .ant-menu-item,
+.app-sider.ant-layout-sider-collapsed
+  .ant-menu-inline-collapsed
+  > .ant-menu-submenu
+  > .ant-menu-submenu-title {
+  padding-inline: 0 !important;
+  height: 46px;
+  margin-inline: 10px;
+  width: calc(100% - 20px);
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.app-sider.ant-layout-sider-collapsed
+  .ant-menu-inline-collapsed
+  > .ant-menu-item-selected,
+.app-sider.ant-layout-sider-collapsed
+  .ant-menu-inline-collapsed
+  > .ant-menu-submenu-selected
+  > .ant-menu-submenu-title {
+  background: var(--bg-selected) !important;
+}
+
+.app-sider.ant-layout-sider-collapsed
+  .ant-menu-inline-collapsed
+  > .ant-menu-item
+  .ant-menu-item-icon,
+.app-sider.ant-layout-sider-collapsed
+  .ant-menu-inline-collapsed
+  > .ant-menu-submenu
+  > .ant-menu-submenu-title
+  .ant-menu-item-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg-hover);
+  color: var(--primary);
+}
+
+.app-sider.ant-layout-sider-collapsed
+  .ant-menu-inline-collapsed
+  > .ant-menu-item-selected
+  .ant-menu-item-icon,
+.app-sider.ant-layout-sider-collapsed
+  .ant-menu-inline-collapsed
+  > .ant-menu-submenu-selected
+  > .ant-menu-submenu-title
+  .ant-menu-item-icon {
+  background: var(--accent-fill);
+  color: #ffffff;
+  box-shadow: var(--shadow-menu-icon);
+}
+
+.app-sider.ant-layout-sider-collapsed
+  .ant-menu-inline-collapsed
+  > .ant-menu-item
+  .ant-menu-title-content,
+.app-sider.ant-layout-sider-collapsed
+  .ant-menu-inline-collapsed
+  > .ant-menu-submenu
+  > .ant-menu-submenu-title
+  .ant-menu-title-content {
+  display: none;
+}
+
+/* ─── Header ─────────────────────────────────────────── */
+.app-header {
+  @apply sticky top-0 z-30 min-h-[60px] flex items-center py-2 px-6;
+  background: var(--bg-header) !important;
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.header-grid {
+  @apply w-full grid gap-4 items-center;
+  grid-template-columns: minmax(160px, 1fr) auto;
+}
+
+.header-context {
+  @apply min-w-0;
+}
+
+.header-context-top {
+  @apply flex items-center gap-2.5 min-w-0;
+}
+
+.header-collapse-trigger {
+  @apply w-[34px] h-[34px] inline-flex items-center justify-center rounded-xl cursor-pointer shrink-0 transition-all duration-200;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-chip);
+}
+
+.header-collapse-trigger:hover {
+  border-color: var(--border-hover);
+  color: var(--primary);
+  background: var(--bg-hover);
+}
+
+.header-context-trail {
+  @apply m-0 text-[13px] font-medium whitespace-nowrap overflow-hidden text-ellipsis;
+  color: var(--text-muted);
+}
+
+.header-context-trail [aria-current="page"] {
+  @apply font-semibold;
+  color: var(--text-heading);
+}
+
+.header-crumb-link {
+  @apply cursor-pointer border-0 bg-transparent p-0 font-[inherit];
+  color: inherit;
+}
+
+.header-crumb-link:hover {
+  color: var(--primary);
+}
+
+.header-context-title {
+  @apply mt-0.5 text-[19px] leading-tight font-bold whitespace-normal;
+  color: var(--text-context);
+}
+
+.header-context-subtitle {
+  @apply mt-0.5 text-xs whitespace-normal overflow-hidden text-ellipsis;
+  color: var(--text-muted);
+}
+
+.header-search-wrap {
+  @apply min-w-0 flex gap-1.5 items-center justify-end;
+}
+
+.header-search {
+  @apply mr-1.5 inline-flex h-[34px] w-56 min-w-0 shrink cursor-pointer leading-none items-center gap-2 whitespace-nowrap rounded-xl px-3 text-[13px];
+  border: 1px solid var(--border-chip);
+  background: var(--bg-chip);
+  color: var(--text-muted);
+}
+
+.header-search:hover {
+  border-color: var(--border-hover);
+}
+
+.header-search span {
+  @apply min-w-0 flex-1 truncate text-left;
+}
+
+.header-search kbd {
+  @apply shrink-0 rounded px-1.5 py-0.5 font-sans text-[10px] leading-none font-semibold;
+  border: 1px solid var(--border-chip);
+}
+
+.header-search-icon {
+  display: none;
+}
+
+.header-more-trigger {
+  display: none;
+}
+
+.header-pin-trigger {
+  @apply inline-flex shrink-0 cursor-pointer items-center justify-center border-0 bg-transparent p-1 text-base;
+  color: var(--text-muted);
+}
+
+.header-pin-trigger:hover,
+.header-pin-trigger[aria-pressed="true"] {
+  color: var(--ant-color-warning);
+}
+
+/* ─── Main layout ────────────────────────────────────── */
+.app-main-layout {
+  @apply flex-1 min-w-0;
+}
+
+.app-content-surface {
+  background: var(--bg-surface);
+}
+
+/* Report filters sit in one row, so antd's default field margin would only misalign them. */
+.report-filters .ant-form-item {
+  margin-bottom: 0;
+}
+
+.report-filters .grid,
+.report-filters .form-grid-2 {
+  row-gap: 1rem;
+}
+
+/* ─── Content scroll ─────────────────────────────────── */
+.app-content-scroll {
+  @apply flex-1;
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+  scrollbar-gutter: stable;
+}
+
+html {
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+}
+
+html:hover {
+  scrollbar-color: var(--scrollbar-thumb) transparent;
+}
+
+html::-webkit-scrollbar {
+  width: 6px;
+}
+
+html:not(:hover)::-webkit-scrollbar-thumb {
+  background: transparent;
+}
+
+html:hover::-webkit-scrollbar-thumb {
+  background: var(--scrollbar-thumb);
+  border-radius: 4px;
+}
+
+html::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* ─── Page layout ────────────────────────────────────── */
+.content-page {
+  @apply min-h-full flex flex-col gap-4;
+}
+
+.page-toolbar {
+  margin: -24px -24px 0;
+  padding: 16px 24px;
+  border-bottom: 1px solid var(--border-subtle);
+  background: var(--bg-toolbar);
+}
+
+.page-toolbar-row {
+  @apply flex items-start justify-between gap-3;
+}
+
+.page-toolbar-subtitle {
+  @apply mt-1 text-[13px] leading-[1.45];
+  color: var(--text-secondary);
+}
+
+.page-toolbar-filters {
+  @apply mt-3 flex flex-wrap items-center gap-2;
+}
+
+/* ─── Section jump bar ───────────────────────────────── */
+.section-jump-bar {
+  @apply sticky z-[18] flex flex-wrap gap-2;
+  top: 60px;
+  padding: 10px 0 4px;
+  background: linear-gradient(180deg, var(--bg-surface), transparent);
+}
+
+.section-jump-chip {
+  @apply text-xs font-semibold leading-none rounded-full no-underline transition-all duration-150;
+  padding: 8px 12px;
+  border: 1px solid var(--border-chip);
+  color: var(--text-chip);
+  background: var(--bg-chip);
+}
+
+.section-jump-chip:hover {
+  color: var(--primary);
+  border-color: var(--border-hover);
+  background: var(--bg-hover);
+}
+
+/* ─── Form layout ────────────────────────────────────── */
+.form-page-body {
+  @apply w-full max-w-[980px] mx-auto pb-3.5;
+}
+
+/* Employee Portal goes full-width edge-to-edge -- every page (list or form) still wraps its
+   body in .form-page-body, so its 980px cap has to be lifted specifically inside the portal
+   shell rather than changed globally (admin forms keep the narrower, more readable width). */
+.portal-shell .form-page-body {
+  max-width: none;
+}
+
+.form-section-anchor {
+  @apply scroll-mt-[112px];
+}
+
+.form-section-card {
+  @apply mb-3.5;
+  border-color: var(--border-card) !important;
+  border-radius: 14px !important;
+  box-shadow: var(--shadow-card);
+}
+
+.form-section-card .ant-card-head {
+  border-bottom-color: var(--border-card-head);
+}
+
+.form-grid-1 {
+  @apply grid grid-cols-1 gap-x-4;
+}
+
+.form-grid-1 > * {
+  grid-column: 1 / -1;
+}
+
+.form-grid-2 {
+  @apply grid grid-cols-2 gap-x-4;
+}
+
+.form-grid-3 {
+  @apply grid grid-cols-3 gap-x-4;
+}
+
+/* A number input with a prefix/suffix renders an affix wrapper that does not
+   stretch with its form item, which truncates placeholders like "Company default". */
+.ant-form-item .ant-input-number-affix-wrapper {
+  @apply w-full;
+}
+
+.form-grid-4 {
+  @apply grid grid-cols-4 gap-x-4;
+}
+
+.form-action-footer {
+  @apply sticky z-[22];
+  bottom: -24px;
+  margin: 8px -24px -24px;
+  padding: 12px 24px;
+  background: var(--bg-footer);
+  backdrop-filter: blur(8px);
+}
+
+.form-action-footer-row {
+  @apply w-full flex justify-end items-center gap-2;
+}
+
+/* ─── Phones: header buttons move under the title instead of squeezing it ─── */
+@media (max-width: 767px) {
+  .stack-card-extra .ant-card-head .ant-card-head-wrapper {
+    flex-wrap: wrap;
+    row-gap: 8px;
+    padding-block: 8px;
+  }
+
+  .stack-card-extra .ant-card-head .ant-card-head-title {
+    white-space: normal;
+  }
+
+  .stack-card-extra .ant-card-head .ant-card-extra {
+    margin-inline-start: 0;
+  }
+
+  .stack-card-extra .ant-card-extra .ant-space {
+    flex-wrap: wrap;
+  }
+
+  .stack-collapse-extra .ant-collapse-item > .ant-collapse-header {
+    flex-wrap: wrap;
+  }
+
+  .stack-collapse-extra .ant-collapse-header > .ant-collapse-title {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .stack-collapse-extra .ant-collapse-header > .ant-collapse-extra {
+    flex: 0 0 100%;
+    margin-top: 8px;
+  }
+
+  .stack-collapse-extra .ant-collapse-extra .ant-space {
+    flex-wrap: wrap;
+  }
+}
+
+/* ─── Modals: full-screen on mobile only, normal on desktop ─── */
+@media (max-width: 767px) {
+  .ant-modal {
+    top: 0 !important;
+    width: 100vw !important;
+    max-width: 100vw !important;
+    margin: 0 !important;
+    padding-bottom: 0 !important;
+  }
+
+  .ant-modal .ant-modal-container {
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    border-radius: 0 !important;
+  }
+
+  .ant-modal .ant-modal-body {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+  }
+}
+
+/* ─── Modals: full-screen always, mobile and desktop ─── */
+.ant-modal.modal-fullscreen {
+  top: 0 !important;
+  width: 100vw !important;
+  max-width: 100vw !important;
+  height: 100vh !important;
+  max-height: 100vh !important;
+  margin: 0 !important;
+  padding-bottom: 0 !important;
+}
+
+.ant-modal.modal-fullscreen .ant-modal-container {
+  height: 100vh !important;
+  max-height: 100vh !important;
+  display: flex;
+  flex-direction: column;
+  border-radius: 0 !important;
+}
+
+.ant-modal.modal-fullscreen .ant-modal-body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+
+/* A scroll.y table that uses the height its flex parent has left, keeping the header, totals,
+   pagination and horizontal scrollbar on screen. antd sets max-height inline, hence !important. */
+.table-fill,
+.table-fill .ant-spin,
+.table-fill .ant-spin-container,
+.table-fill .ant-table,
+.table-fill .ant-table-container {
+  display: flex;
+  flex: 0 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.table-fill .ant-table-header,
+.table-fill .ant-table-summary,
+.table-fill .ant-pagination {
+  flex: none;
+}
+
+.table-fill .ant-table-body {
+  flex: 0 1 auto;
+  min-height: 0;
+  max-height: none !important;
+}
+
+/* A scroll.y grid keeps a few rows visible even in a short window. */
+.grid-bounded .ant-table-body {
+  min-height: 240px;
+}
+
+/* ─── Modern component polish ───────────────────────── */
+.ant-table-thead > tr > th {
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.ant-table-tbody > tr > td {
+  transition: background-color 0.15s ease;
+}
+
+/* Compact row actions: the theme's 38px buttons are too wide for table rows. */
+.ant-table-wrapper .ant-table-tbody .ant-btn-icon-only:not(.ant-btn-sm) {
+  width: 28px;
+  min-width: 28px;
+  height: 28px;
+}
+
+.ant-table-wrapper
+  .ant-table-tbody
+  .ant-space-gap-col-small:has(.ant-btn-icon-only) {
+  column-gap: 4px;
+}
+
+.ant-btn-primary:not(:disabled) {
+  background: var(--btn-primary-bg) !important;
+  border: none !important;
+}
+
+.ant-btn-primary:not(:disabled):hover {
+  filter: var(--btn-primary-hover-filter);
+  transform: translateY(-1px);
+}
+
+.ant-btn {
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease,
+    filter 0.15s ease;
+}
+
+.ant-tag {
+  border: none !important;
+  padding-inline: 10px;
+  font-weight: 600;
+}
+
+.ant-card.ant-card-hoverable {
+  transition:
+    box-shadow 0.2s ease,
+    transform 0.2s ease;
+}
+
+.ant-card.ant-card-hoverable:hover {
+  transform: translateY(-2px);
+}
+
+/* antd's Card sets `margin: 0`, and antd's styles aren't layered under Tailwind, so a Tailwind
+   margin class on a Card (mt-4, mb-4, mb-3) was silently ignored and stacked cards touched.
+   These are unlayered and more specific than antd's reset, so the class works as written. */
+.ant-card.mt-4 {
+  @apply mt-4;
+}
+.ant-card.mb-4 {
+  @apply mb-4;
+}
+.ant-card.mb-3 {
+  @apply mb-3;
+}
+
+.ant-tabs-tab.ant-tabs-tab-active .ant-tabs-tab-btn {
+  font-weight: 700 !important;
+}
+
+.ant-tabs-ink-bar {
+  border-radius: 999px;
+  height: 3px !important;
+}
+
+.ant-menu-item,
+.ant-menu-submenu-title {
+  border-radius: 10px !important;
+}
+
+/* ─── Org chart (React Flow) in dark mode ───────────── */
+.react-flow.dark {
+  --xy-background-color: var(--bg-body);
+  --xy-edge-stroke: #4a4a4f;
+  --xy-minimap-background-color: var(--bg-surface);
+  --xy-minimap-mask-background-color: rgba(0, 0, 0, 0.45);
+  --xy-minimap-node-background-color: #3a3a3e;
+  --xy-controls-button-background-color: var(--bg-surface);
+  --xy-controls-button-background-color-hover: var(--bg-hover);
+  --xy-controls-button-color: var(--text-base);
+  --xy-controls-button-color-hover: var(--text-base);
+  --xy-controls-button-border-color: var(--border-subtle);
+}
+
+/* ─── Browser autofill dark-mode fix ────────────────── */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+input:-webkit-autofill:active,
+textarea:-webkit-autofill,
+textarea:-webkit-autofill:hover,
+textarea:-webkit-autofill:focus {
+  -webkit-box-shadow: 0 0 0 1000px var(--ant-color-bg-container) inset !important;
+  -webkit-text-fill-color: var(--ant-color-text) !important;
+  caret-color: var(--ant-color-text);
+  transition: background-color 9999s ease-in-out 0s;
+}
+
+/* ─── Auth ───────────────────────────────────────────── */
+.auth-bg {
+  background:
+    radial-gradient(
+      circle at top left,
+      rgba(34, 181, 147, 0.16),
+      transparent 36%
+    ),
+    radial-gradient(
+      circle at bottom right,
+      rgba(34, 181, 147, 0.13),
+      transparent 34%
+    ),
+    var(--bg-body);
+}
+
+.auth-card {
+  @apply rounded-[18px];
+  background: var(--bg-surface);
+  box-shadow: 0 22px 44px rgba(34, 181, 147, 0.14);
+}
+
+.dark .auth-card {
+  background: var(--bg-surface);
+  box-shadow: 0 22px 44px rgba(0, 0, 0, 0.35);
+}
+
+.login-card {
+  @apply overflow-hidden;
+  border: 1px solid var(--border-subtle);
+}
+
+/* Shared image picker (shared/components/image-upload): the photo/logo with a camera overlay
+   on hover. Kept here, outside a layer, so it outranks antd's own .ant-avatar styles. */
+.image-upload-trigger {
+  @apply relative shrink-0 cursor-pointer overflow-hidden border-0 bg-transparent p-0 leading-none;
+}
+.image-upload-trigger.is-circle {
+  @apply rounded-full;
+}
+.image-upload-trigger.is-square {
+  @apply rounded-lg;
+}
+.image-upload-trigger:disabled {
+  @apply cursor-not-allowed;
+}
+.image-upload-avatar {
+  @apply flex items-center justify-center;
+}
+.image-upload-avatar.is-empty {
+  background-color: var(--primary);
+}
+.image-upload-avatar.is-logo {
+  background-color: var(--ant-color-fill-tertiary);
+  color: var(--ant-color-text-tertiary);
+}
+.image-upload-avatar.is-logo img {
+  @apply object-contain;
+}
+.image-upload-overlay {
+  @apply absolute inset-0 flex items-center justify-center text-xl text-white opacity-0 transition-opacity duration-200;
+  background: rgba(0, 0, 0, 0.35);
+}
+.image-upload-trigger:hover .image-upload-overlay,
+.image-upload-trigger:focus-visible .image-upload-overlay,
+.image-upload-overlay.is-busy {
+  @apply opacity-100;
+}
+
+.login-header {
+  @apply flex flex-col items-center text-center gap-2 mb-6;
+}
+
+.login-icon-placeholder {
+  @apply w-[74px] h-[74px] inline-flex items-center justify-center rounded-[20px] text-[28px];
+  border: 1px dashed var(--border-chip);
+  background:
+    radial-gradient(
+      circle at 30% 25%,
+      rgba(var(--primary-rgb), 0.15),
+      transparent 50%
+    ),
+    var(--bg-chip);
+  color: var(--primary);
+}
+
+.login-kicker {
+  @apply text-[11px] font-semibold uppercase tracking-[0.14em];
+  color: var(--text-chip);
+}
+
+.login-title {
+  @apply m-0!;
+  color: var(--text-heading) !important;
+}
+
+.login-subtitle {
+  @apply max-w-[280px] leading-[1.45];
+  color: var(--text-secondary);
+}
+
+.login-form-item .ant-form-item-label > label {
+  @apply font-semibold;
+  color: var(--text-base);
+}
+
+/* ─── Responsive: tablet (sider auto-collapses via JS at this width too) ── */
+@media (min-width: 769px) and (max-width: 1024px) {
+  .form-grid-3.form-grid-3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .form-grid-4.form-grid-4 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* ─── Responsive ─────────────────────────────────────── */
+@media (max-width: 768px) {
+  .app-header {
+    @apply px-3;
+    height: auto;
+    padding-top: 10px;
+    padding-bottom: 10px;
+  }
+
+  .header-grid {
+    grid-template-columns: 1fr auto;
+    gap: 8px;
+  }
+
+  /* Hide search input but keep action buttons in the wrap */
+  .header-search {
+    display: none !important;
+  }
+
+  .header-search-icon {
+    display: inline-flex;
+  }
+
+  .header-more-trigger {
+    display: inline-flex;
+  }
+
+  .header-context-subtitle {
+    display: none;
+  }
+
+  .header-context-title {
+    font-size: 16px;
+  }
+
+  .app-sider-user {
+    padding-inline: 8px;
+  }
+
+  .page-toolbar {
+    margin: -16px -16px 0;
+    padding: 12px 16px;
+  }
+
+  .page-toolbar-subtitle {
+    display: none;
+  }
+
+  .page-toolbar-row {
+    @apply items-center;
+  }
+
+  .section-jump-bar {
+    top: 60px;
+  }
+
+  .form-grid-2.form-grid-2 {
+    grid-template-columns: repeat(1, minmax(0, 1fr));
+  }
+
+  .form-grid-3.form-grid-3 {
+    grid-template-columns: repeat(1, minmax(0, 1fr));
+  }
+
+  .form-grid-4.form-grid-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  /* Tighter, easier-to-swipe tab bars for the short view-switch tabs that remain. */
+  .ant-tabs .ant-tabs-tab {
+    padding-block: 10px;
+  }
+
+  .ant-tabs .ant-tabs-tab + .ant-tabs-tab {
+    margin-inline-start: 20px;
+  }
+
+  /* No frozen columns on phones: a pinned column eats a large share of a narrow screen, so every
+     table scrolls as one piece. antd pins cells with an inline position, hence !important. */
+  .ant-table-wrapper .ant-table-cell-fix-start,
+  .ant-table-wrapper .ant-table-cell-fix-end,
+  .ant-table-wrapper .ant-table-cell-fix-left,
+  .ant-table-wrapper .ant-table-cell-fix-right,
+  .ant-table-wrapper .ant-table-cell-fix-sticky {
+    position: static !important;
+  }
+
+  .ant-table-wrapper .ant-table-cell-fix-start::after,
+  .ant-table-wrapper .ant-table-cell-fix-end::after,
+  .ant-table-wrapper .ant-table-cell-fix-left::after,
+  .ant-table-wrapper .ant-table-cell-fix-right::after,
+  .ant-table-wrapper .ant-table-cell-fix-start-shadow::after,
+  .ant-table-wrapper .ant-table-cell-fix-end-shadow::after {
+    display: none !important;
+  }
+
+  /* A field marked col-span-2 in what is now a one-column grid would make the browser add an
+     implicit second column, squeezing the following fields into a ~24px sliver. */
+  .form-grid-2.form-grid-2 > *,
+  .form-grid-3.form-grid-3 > * {
+    grid-column: 1 / -1;
+  }
+
+  /* Toolbar row: wrap title + buttons on narrow screens */
+  .page-toolbar-row {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  /* Unwrap AntD Space so buttons wrap too */
+  .page-toolbar-row .ant-space {
+    flex-wrap: wrap;
+  }
+
+  .form-action-footer {
+    bottom: -16px;
+    margin: 8px -16px -16px;
+    padding: 10px 16px;
+  }
+
+  .form-action-footer-row {
+    @apply justify-stretch;
+  }
+
+  .form-action-footer-row .ant-btn {
+    @apply flex-1;
+  }
+}
+
+/* ─── Accessibility ──────────────────────────────────── */
+.skip-link {
+  @apply fixed left-3 top-3 z-[2000] -translate-y-16 rounded-md px-4 py-2 text-sm font-semibold text-white no-underline;
+  background: var(--primary);
+}
+
+.skip-link:focus {
+  @apply translate-y-0;
+}
+
+#main-content:focus {
+  outline: none;
+}
+
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ─── Notification bell: full-screen sheet on phones ─── */
+@media (max-width: 639px) {
+  .bell-dropdown {
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100vw !important;
+    max-width: 100vw !important;
+    transform: none !important;
+  }
+
+  .bell-dropdown .ant-dropdown-menu {
+    max-width: none !important;
+    box-shadow: none !important;
+  }
+}

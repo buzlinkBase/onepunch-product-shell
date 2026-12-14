@@ -1,0 +1,16 @@
+packages:
+  - "packages/*"
+  - "apps/*"
+
+overrides:
+  postcss: ">=8.5.23"
+  brace-expansion: ">=5.0.12"
+  nanoid: ">=3.3.17"
+  browserslist: ">=4.28.7"
+  seroval: ">=1.6.11"
+  cross-spawn: "^7.1.0"
+  source-map-js: ">=1.2.2"
+  zod: ">=4.6.6"
+  undici: ">=8.12.2"
+  follow-redirects: ">=1.16.2"
+  ws: "^7.5.14"

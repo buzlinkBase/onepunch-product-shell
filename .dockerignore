@@ -1,0 +1,47 @@
+**/node_modules
+npm-debug.log
+**/dist
+.git
+.gitignore
+.env
+.env.*
+!.env.example
+.DS_Store
+**/.DS_Store
+*.pem
+.vscode
+.idea
+*.iml
+.npm
+.eslintcache
+.next
+.nuxt
+build
+coverage
+.nyc_output
+.cache
+.parcel-cache
+*.tgz
+.yarn/cache
+.yarn/unplugged
+.yarn/build-state.yml
+.yarn/install-state.gz
+.pnp.*
+
+# CI / tooling / editor
+.github
+.husky
+.claude
+.prettierrc
+.prettierignore
+
+# Docs (not needed inside the image)
+**/*.md
+!README.md
+
+# Deployment / infra assets not needed for the app build
+# (nginx.conf IS needed — copied in Dockerfile)
+docker
+docker-compose*.yml
+init-letsencrypt.sh
+server-setup.sh

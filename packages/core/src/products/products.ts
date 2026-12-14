@@ -1,0 +1,98 @@
+import {
+  FEATURE_KEYS,
+  type FeatureKey,
+} from "../constants/entitlement-keys.const";
+
+export type ProductKey = "admin" | "hris" | "accounting" | "procurement";
+
+/** One One Punch app the signed-in person can move between. */
+export interface Product {
+  key: ProductKey;
+  name: string;
+  /** Where the app is served, from `VITE_PRODUCT_URL_*`. Unset: the app isn't deployed here. */
+  url: string | undefined;
+  /** The plan feature that includes the app. None: every company has it (Admin). */
+  feature?: FeatureKey;
+}
+
+const trimSlash = (value: string | undefined) =>
+  value?.trim().replace(/\/+$/, "") || undefined;
+
+/**
+ * Every One Punch app. The app switcher, product links and the sign-in return-address allowlist
+ * all read this list: adding a product is one more entry (and its env var).
+ */
+export const PRODUCTS: readonly Product[] = [
+  {
+    key: "admin",
+    name: "Admin",
+    url: trimSlash(import.meta.env.VITE_PRODUCT_URL_ADMIN),
+  },
+  {
+    key: "hris",
+    name: "HRIS",
+    url: trimSlash(import.meta.env.VITE_PRODUCT_URL_HRIS),
+    feature: FEATURE_KEYS.HRMS_CORE,
+  },
+  {
+    key: "accounting",
+    name: "Accounting",
+    url: trimSlash(import.meta.env.VITE_PRODUCT_URL_ACCOUNTING),
+    feature: FEATURE_KEYS.ACCOUNTING_CORE,
+  },
+  {
+    key: "procurement",
+    name: "Procurement",
+    url: trimSlash(import.meta.env.VITE_PRODUCT_URL_PROCUREMENT),
+    feature: FEATURE_KEYS.PROCUREMENT_CORE,
+  },
+];
+
+export function getProduct(key: ProductKey): Product | undefined {
+  return PRODUCTS.find((product) => product.key === key);
+}
+
+/** An absolute link into another app, e.g. productUrl("admin", "/security/users"). */
+export function productUrl(key: ProductKey, path = "/"): string | undefined {
+  const base = getProduct(key)?.url;
+  if (!base) return undefined;
+  return `${base}${path.startsWith("/") ? path : `/${path}`}`;
+}
+
+/**
+ * Whether a sign-in may send the person back to this address: only to a known One Punch app.
+ * Anything else (another site, a malformed value) is refused so the sign-in page can't be used
+ * as an open redirect.
+ */
+export function isAllowedReturnUrl(
+  value: string | null | undefined,
+  products: readonly Product[] = PRODUCTS,
+): boolean {
+  if (!value) return false;
+  let target: URL;
+  try {
+    target = new URL(value);
+  } catch {
+    return false;
+  }
+  if (target.protocol !== "https:" && target.protocol !== "http:") return false;
+  return products.some((product) => {
+    if (!product.url) return false;
+    try {
+      return new URL(product.url).origin === target.origin;
+    } catch {
+      return false;
+    }
+  });
+}
+
+/** The products a company's plan includes (and that are deployed), for the app switcher. */
+export function availableProducts(
+  isIncluded: (feature: FeatureKey) => boolean,
+  products: readonly Product[] = PRODUCTS,
+): Product[] {
+  return products.filter(
+    (product) =>
+      product.url && (!product.feature || isIncluded(product.feature)),
+  );
+}

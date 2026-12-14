@@ -1,0 +1,61 @@
+{
+  "name": "@onepunch/ui",
+  "version": "0.1.0",
+  "description": "One Punch shared React components for every product UI: buttons, tables, pickers, gates, and the plan, lock and subscription banners.",
+  "type": "module",
+  "sideEffects": false,
+  "files": [
+    "help",
+    "legal",
+    "styles",
+    "theme",
+    "components",
+    "constants",
+    "hooks",
+    "services",
+    "subscription",
+    "types",
+    "utils",
+    "env.d.ts",
+    "!**/*.test.ts",
+    "!**/*.test.tsx"
+  ],
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/buzlinkBase/onepunch-platform.git",
+    "directory": "packages/ui"
+  },
+  "peerDependencies": {
+    "@ant-design/icons": "^6.3.2",
+    "@onepunch/core": "^0.1.0",
+    "@tanstack/react-query": "^5.101.2",
+    "@tanstack/react-router": "^1.170.17",
+    "antd": "^6.3.6",
+    "dayjs": "^1.11.20",
+    "react": "^19.2.7",
+    "react-easy-crop": "^6.2.3",
+    "react-markdown": "^10.1.0"
+  },
+  "devDependencies": {
+    "@ant-design/icons": "^6.3.2",
+    "@microsoft/signalr": "^10.0.0",
+    "@onepunch/core": "workspace:^",
+    "@tanstack/react-query": "^5.101.2",
+    "@tanstack/react-router": "^1.170.17",
+    "@testing-library/user-event": "^14.6.7",
+    "antd": "^6.3.6",
+    "axios": "^1.20.0",
+    "dayjs": "^1.11.20",
+    "react": "^19.2.7",
+    "react-dom": "^19.2.7",
+    "react-easy-crop": "^6.2.3",
+    "react-markdown": "^10.1.0",
+    "zustand": "^5.0.12"
+  }
+}

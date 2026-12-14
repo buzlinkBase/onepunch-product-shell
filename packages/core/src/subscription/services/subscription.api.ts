@@ -1,0 +1,204 @@
+import httpClient from "../../http/http-client";
+import { PLATFORM_API_PREFIX, buildApiUrl } from "../../http/api-url.util";
+import type { PlanChangeRequest } from "../models/api/request/plan-change-request.model";
+import type {
+  ConfirmAutoRenewRequest,
+  StartAutoRenewRequest,
+} from "../models/api/request/auto-renew-request.model";
+import type {
+  StoragePurchaseRequest,
+  StorageReductionRequest,
+} from "../models/api/request/storage-request.model";
+import type {
+  StorageQuoteResponse,
+  StorageStatusResponse,
+  StorageSummaryResponse,
+} from "../models/api/response/storage-response.model";
+import type {
+  AutoRenewConfirmedResponse,
+  AutoRenewMethodChangeResponse,
+  AutoRenewMethodStateResponse,
+  AutoRenewRetriedResponse,
+  AutoRenewStartedResponse,
+  AutoRenewTarget,
+  BillingResponse,
+  CheckoutResponse,
+  CheckoutStartedResponse,
+  EntitlementsResponse,
+  PlanChangeQuoteResponse,
+  PlanResponse,
+  SupportIdentityResponse,
+  UsageResponse,
+} from "../models/api/response/subscription-response.model";
+
+const ENDPOINT = buildApiUrl(PLATFORM_API_PREFIX.tenants, "subscriptions");
+
+export const subscriptionApi = {
+  /** What the current company may use -- every member can read this. */
+  getEntitlements(): Promise<EntitlementsResponse> {
+    return httpClient.getUnwrapped<EntitlementsResponse>(
+      `${ENDPOINT}/entitlements`,
+      { _skipErrorNotification: true },
+    );
+  },
+
+  /** The signed-in person's verified identity for the support chat. */
+  getSupportIdentity(): Promise<SupportIdentityResponse> {
+    return httpClient.getUnwrapped<SupportIdentityResponse>(
+      `${ENDPOINT}/support-identity`,
+      { _skipErrorNotification: true },
+    );
+  },
+
+  /** Plan, status, usage and payments -- needs Billing:View. */
+  getCurrent(): Promise<BillingResponse> {
+    return httpClient.getUnwrapped<BillingResponse>(`${ENDPOINT}/current`);
+  },
+
+  /** Usage per company and the recommended plan -- slow (counts in other services), so loaded apart. */
+  getUsage(): Promise<UsageResponse> {
+    return httpClient.getUnwrapped<UsageResponse>(`${ENDPOINT}/usage`);
+  },
+
+  getPlans(): Promise<PlanResponse[]> {
+    return httpClient.getUnwrapped<PlanResponse[]>(`${ENDPOINT}/plans`);
+  },
+
+  /** Plan-limit refusals are shown by the caller (with the violations), not as a toast. */
+  requestChange(payload: PlanChangeRequest): Promise<PlanChangeQuoteResponse> {
+    return httpClient.postUnwrapped<PlanChangeQuoteResponse>(
+      `${ENDPOINT}/change`,
+      payload,
+      { _skipErrorNotification: true },
+    );
+  },
+
+  withdrawChange(): Promise<void> {
+    return httpClient.delete<void>(`${ENDPOINT}/change`);
+  },
+
+  cancel(): Promise<void> {
+    return httpClient.post<void>(`${ENDPOINT}/cancel`);
+  },
+
+  resume(): Promise<void> {
+    return httpClient.post<void>(`${ENDPOINT}/resume`);
+  },
+
+  /** Opens the payment gateway's page for what's due now -- needs Billing:Manage. */
+  startCheckout(): Promise<CheckoutStartedResponse> {
+    return httpClient.postUnwrapped<CheckoutStartedResponse>(
+      `${ENDPOINT}/checkout`,
+    );
+  },
+
+  /** Renew early: opens the payment page for the next period, which starts when this one ends -- needs Billing:Manage. */
+  startEarlyRenewal(): Promise<CheckoutStartedResponse> {
+    return httpClient.postUnwrapped<CheckoutStartedResponse>(
+      `${ENDPOINT}/renew-early`,
+    );
+  },
+
+  /** This company's storage: plan capacity, blocks held, usage, offerings -- needs Billing:View. */
+  getStorage(): Promise<StorageSummaryResponse> {
+    return httpClient.getUnwrapped<StorageSummaryResponse>(
+      `${ENDPOINT}/storage`,
+    );
+  },
+
+  /** Capacity and usage only, for the warning banners -- also open to the company's Admins. */
+  getStorageStatus(): Promise<StorageStatusResponse> {
+    return httpClient.getUnwrapped<StorageStatusResponse>(
+      `${ENDPOINT}/storage/status`,
+      { _skipErrorNotification: true },
+    );
+  },
+
+  /** The prorated price of more blocks -- needs Billing:Manage. */
+  quoteStorage(payload: StoragePurchaseRequest): Promise<StorageQuoteResponse> {
+    return httpClient.postUnwrapped<StorageQuoteResponse>(
+      `${ENDPOINT}/storage/quote`,
+      payload,
+    );
+  },
+
+  /** Opens the payment gateway's page for the blocks -- needs Billing:Manage. */
+  startStorageCheckout(
+    payload: StoragePurchaseRequest,
+  ): Promise<CheckoutStartedResponse> {
+    return httpClient.postUnwrapped<CheckoutStartedResponse>(
+      `${ENDPOINT}/storage/checkout`,
+      payload,
+    );
+  },
+
+  /** Turns auto renew on by paying what's due now; returns the payment to complete -- needs Billing:Manage. */
+  startAutoRenew(
+    payload: StartAutoRenewRequest,
+  ): Promise<AutoRenewStartedResponse> {
+    return httpClient.postUnwrapped<AutoRenewStartedResponse>(
+      `${ENDPOINT}/auto-renew`,
+      payload,
+    );
+  },
+
+  /** Pays auto renew's first invoice with a PayMongo card token or Maya. */
+  confirmAutoRenew(
+    checkoutId: string,
+    payload: ConfirmAutoRenewRequest,
+  ): Promise<AutoRenewConfirmedResponse> {
+    return httpClient.postUnwrapped<AutoRenewConfirmedResponse>(
+      `${ENDPOINT}/auto-renew/${checkoutId}/confirm`,
+      payload,
+    );
+  },
+
+  turnOffAutoRenew(target: AutoRenewTarget): Promise<void> {
+    return httpClient.delete<void>(`${ENDPOINT}/auto-renew/${target}`);
+  },
+
+  /** A failed automatic charge: charge the open invoice again on the saved card or Maya account. */
+  retryAutoRenew(target: AutoRenewTarget): Promise<AutoRenewRetriedResponse> {
+    return httpClient.postUnwrapped<AutoRenewRetriedResponse>(
+      `${ENDPOINT}/auto-renew/${target}/retry`,
+    );
+  },
+
+  /** Change the card (a PayMongo token, never card details) or Maya account auto renew charges. */
+  changeAutoRenewMethod(
+    target: AutoRenewTarget,
+    payload: ConfirmAutoRenewRequest,
+  ): Promise<AutoRenewMethodChangeResponse> {
+    return httpClient.putUnwrapped<AutoRenewMethodChangeResponse>(
+      `${ENDPOINT}/auto-renew/${target}/payment-method`,
+      payload,
+    );
+  },
+
+  /** After authorizing a new payment method: where the change stands. */
+  refreshAutoRenewMethod(
+    target: AutoRenewTarget,
+  ): Promise<AutoRenewMethodStateResponse> {
+    return httpClient.postUnwrapped<AutoRenewMethodStateResponse>(
+      `${ENDPOINT}/auto-renew/${target}/payment-method/refresh`,
+      undefined,
+      { _skipErrorNotification: true },
+    );
+  },
+
+  requestStorageReduction(payload: StorageReductionRequest): Promise<void> {
+    return httpClient.post<void>(`${ENDPOINT}/storage/reduction`, payload);
+  },
+
+  withdrawStorageReduction(addOnId: string): Promise<void> {
+    return httpClient.delete<void>(`${ENDPOINT}/storage/reduction/${addOnId}`);
+  },
+
+  /** Where an online payment stands; the server asks the gateway while it's unpaid. */
+  getCheckout(checkoutId: string): Promise<CheckoutResponse> {
+    return httpClient.getUnwrapped<CheckoutResponse>(
+      `${ENDPOINT}/checkout/${checkoutId}`,
+      { _skipErrorNotification: true },
+    );
+  },
+};
