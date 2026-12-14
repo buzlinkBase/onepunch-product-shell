@@ -19,7 +19,10 @@ export const ADMIN_ARTICLES: HelpArticle[] = [
         steps: [
           { text: "Open Company.", link: { label: "Company", to: "/company" } },
           {
-            text: "Change what you need in Profile, Address, Registration and tax, Classification and Regional settings, then click Save changes.",
+            text: "Change what you need in Profile, Address, Registration and tax, Classification, Branding and Regional settings, then click Save changes.",
+          },
+          {
+            text: "Branding: pick the brand color, or type a hex code like #2563EB. It previews as you pick and, once saved, themes every One Punch app for your company. Clear it for the default green.",
           },
         ],
         tips: [
@@ -285,6 +288,7 @@ export const ADMIN_ARTICLES: HelpArticle[] = [
       },
     ],
     related: [
+      "storage-manager",
       "billing-read-only",
       "auto-renew",
       "close-account",
@@ -481,5 +485,65 @@ export const ADMIN_ARTICLES: HelpArticle[] = [
       },
     ],
     related: ["billing-plans", "auto-renew", "close-account"],
+  },
+  {
+    id: "storage-manager",
+    title: "Storage: usage, add-ons and cleaning up files",
+    audience: "admin",
+    chapter: "Billing & storage",
+    summary:
+      "See file storage use, add more, and delete files you no longer need.",
+    purpose: [
+      "All your companies share your plan's capacity plus any added blocks. Photos, logos and attached files all count. A banner warns as it fills, and new uploads are blocked when full.",
+    ],
+    permission: ["Storage:View", "Storage:Manage"],
+    paths: ["/billing/storage"],
+    sections: [
+      {
+        heading: "See what is using it",
+        steps: [
+          {
+            text: "Open Subscription › Storage. The gauge shows used and total storage, split into plan storage and add-ons.",
+            link: { label: "Storage", to: "/billing/storage" },
+          },
+          {
+            text: "Used by company shows each company's share. Switch to a company to clean it up.",
+          },
+          {
+            text: "Open a category in the table to see the years its files were stored in.",
+          },
+        ],
+      },
+      {
+        heading: "Add or reduce storage",
+        steps: [
+          {
+            text: "Click Add storage, choose the number of blocks and Pay. You pay only for the days left in your billing period; renewals bill the blocks with your plan.",
+          },
+          {
+            text: "Click Reduce to keep fewer blocks from the end of the period. Keep these blocks cancels a pending reduction.",
+          },
+        ],
+        warning:
+          "If you'd be over the reduced storage, free up space before the renewal date or uploads will be blocked.",
+      },
+      {
+        heading: "Delete files you no longer need",
+        steps: [
+          {
+            text: "Click View files on a category, or Delete on a year to clear all of it. Tick files and click Delete selected.",
+          },
+          {
+            text: "Confirm. Only the files are deleted; the application or employee record stays.",
+          },
+        ],
+        tips: [
+          "Unused files belong to no record, such as an upload whose form was never saved.",
+          "Files on a decided record, such as an approved application, are tagged Decided record. Deleting them needs the confirmation word.",
+          "Without the Manage permission you can see usage but not delete.",
+        ],
+        warning: "Deleted files can't be recovered.",
+      },
+    ],
   },
 ];

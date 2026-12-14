@@ -26,7 +26,8 @@ import { toFormValues, toRequest } from "../../utils/company-details-form.util";
 import {
   useCompanyDetails,
   useUpdateCompanyDetails,
-} from "../../hooks/use-company-details-queries";
+} from "@onepunch/core/company/use-company-details";
+import { CompanyBrandField } from "@onepunch/ui/components/company-brand-field/company-brand-field";
 
 type TextField = Exclude<
   keyof CompanyDetailsFormValues,
@@ -39,6 +40,7 @@ type TextField = Exclude<
   | "subIndustryCode"
   | "businessType"
   | "companySize"
+  | "primaryColor"
 >;
 
 type DateField = "registrationDate" | "businessPermitExpiry";
@@ -264,6 +266,28 @@ export default function CompanyDetailsPage() {
                 subIndustryCode: errors.subIndustryCode?.message,
               }}
             />
+          </Section>
+
+          <Section title={COMPANY_LABEL.SECTION_BRANDING}>
+            <Form.Item
+              label={COMPANY_LABEL.BRAND_COLOR}
+              tooltip={COMPANY_LABEL.BRAND_COLOR_HELP}
+              validateStatus={errors.primaryColor ? "error" : ""}
+              help={errors.primaryColor?.message}
+            >
+              <Controller
+                name="primaryColor"
+                control={control}
+                render={({ field }) => (
+                  <CompanyBrandField
+                    value={field.value}
+                    onChange={field.onChange}
+                    savedColor={data?.primaryColor}
+                    disabled={readOnly}
+                  />
+                )}
+              />
+            </Form.Item>
           </Section>
 
           <Section title={COMPANY_LABEL.SECTION_REGIONAL}>

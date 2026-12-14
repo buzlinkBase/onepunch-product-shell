@@ -1131,3 +1131,13 @@ textarea:-webkit-autofill:focus {
     box-shadow: none !important;
   }
 }
+
+/* The side menu as a drawer on phones (AppShell). */
+.app-mobile-drawer .app-mobile-drawer-body {
+  padding: 0;
+  background: var(--bg-sider);
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+}

@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { Tooltip } from "antd";
 import { QuestionCircleOutlined } from "@ant-design/icons";
-import { Button } from "@onepunch/ui/components/button/button";
 import { ContextHelpDrawer } from "@onepunch/ui/help/context-help-drawer";
 import { useHelpArticles } from "../../hooks/use-help-articles";
 import { HELP_AUDIENCES } from "../../constants/help-audiences.const";
@@ -13,12 +12,14 @@ export function ContextHelp() {
   return (
     <>
       <Tooltip title="Help for this screen">
-        <Button
-          type="text"
-          icon={<QuestionCircleOutlined />}
+        <button
+          type="button"
+          className="header-collapse-trigger max-md:hidden!"
           aria-label="Help"
           onClick={() => setOpen(true)}
-        />
+        >
+          <QuestionCircleOutlined />
+        </button>
       </Tooltip>
       <ContextHelpDrawer
         open={open}

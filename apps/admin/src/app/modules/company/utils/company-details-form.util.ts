@@ -1,4 +1,4 @@
-import type { CompanyDetails } from "../models/api/company-details.model";
+import type { CompanyDetails } from "@onepunch/core/company/company-details.model";
 import type { CompanyDetailsFormValues } from "../models/forms/company-details-form.schema";
 
 const toDate = (value?: string | null) => (value ? value.slice(0, 10) : "");
@@ -33,6 +33,7 @@ export function toFormValues(
     companySize: details.companySize ?? "",
     timeZone: details.timeZone ?? "",
     currency: details.currency ?? "",
+    primaryColor: details.primaryColor ?? "",
   };
 }
 

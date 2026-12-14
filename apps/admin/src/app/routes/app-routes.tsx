@@ -114,6 +114,9 @@ const PaymentResult = lazy(
 const PaymentMethodResult = lazy(
   () => import("@/app/modules/billing/pages/payment-method-result"),
 );
+const StorageManager = lazy(
+  () => import("@/app/modules/billing/pages/storage-manager"),
+);
 const CloseAccount = lazy(
   () => import("@/app/modules/billing/pages/close-account"),
 );
@@ -355,6 +358,7 @@ const routeTree = rootRoute.addChildren([
     appPage("billing/plans", PlanSelection),
     appPage("billing/payment", PaymentResult),
     appPage("billing/payment-method", PaymentMethodResult),
+    appPage("billing/storage", StorageManager),
     appPage("billing/close", CloseAccount),
     appPage("billing/transfer-ownership", TransferOwnership),
   ]),

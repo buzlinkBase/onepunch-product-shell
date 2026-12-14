@@ -1,36 +1,42 @@
 import { useMemo } from "react";
-import { Layout, Menu, Typography, type MenuProps } from "antd";
-import { LogoutOutlined } from "@ant-design/icons";
+import { Menu, type MenuProps } from "antd";
 import { Outlet, useNavigate, useRouterState } from "@tanstack/react-router";
 import { authApi } from "@onepunch/core/auth/api/auth.api";
 import { authStorage } from "@onepunch/core/auth/auth-storage";
+import { stopImpersonation } from "@onepunch/core/auth/impersonation";
 import { useAuthUser } from "@onepunch/core/auth/use-auth-user";
-import { queryClient } from "@onepunch/core/query-client";
+import { useApplyCompanyBrand } from "@onepunch/core/company/use-apply-company-brand";
 import { useTenantHub } from "@onepunch/core/signalr/use-tenant-hub";
 import { useSubscriptionState } from "@onepunch/core/subscription/hooks/use-subscription-state";
-import { Button } from "@onepunch/ui/components/button/button";
+import { AppShell } from "@onepunch/ui/app-shell/app-shell";
+import { CompanySwitcher } from "@onepunch/ui/app-shell/company-switcher";
+import { ThemeToggle } from "@onepunch/ui/app-shell/theme-toggle";
 import { AppSwitcher } from "@onepunch/ui/components/app-switcher/app-switcher";
 import { ConnectionStatusBanner } from "@onepunch/ui/components/connection-status-banner/connection-status-banner";
 import { ImpersonationBanner } from "@onepunch/ui/components/impersonation-banner/impersonation-banner";
 import { SubscriptionBanner } from "@onepunch/ui/subscription/components/subscription-banner";
+import { StorageBanner } from "@onepunch/ui/subscription/components/storage-banner";
 import { PlanRestrictionModal } from "@onepunch/ui/subscription/components/plan-restriction-modal";
 import { TermsAcceptanceGate } from "@onepunch/ui/legal/components/terms-acceptance-gate";
+import { ContextHelp } from "@/app/modules/help/components/context-help/context-help";
 import { ADMIN_NAV, findNavItem } from "./navigation";
 import { TENANT_HUB_OPTIONS } from "./tenant-hub-options";
-import { ContextHelp } from "@/app/modules/help/components/context-help/context-help";
 
-const { Header, Sider, Content } = Layout;
-const { Text } = Typography;
+/** How long sign-out waits for the server to revoke the shared sign-in before leaving anyway. */
+const LOGOUT_REVOKE_WAIT_MS = 1500;
 
 function canSee(permission: string[] | undefined): boolean {
   return !permission || authStorage.hasAnyPermission(...permission);
 }
 
+/** The Admin app's frame: the same side menu and header as every One Punch app. */
 export function MainLayout() {
   const navigate = useNavigate();
   const user = useAuthUser();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   useTenantHub(TENANT_HUB_OPTIONS);
+  // The company's brand color and badge, set on the Company page, for every app.
+  useApplyCompanyBrand();
   const { lockFor } = useSubscriptionState();
 
   // Re-evaluated when the session changes (roles pushed by the hub re-mint the token).
@@ -56,61 +62,75 @@ export function MainLayout() {
     [user, lockFor],
   );
 
+  const current = findNavItem(pathname);
+  const group = ADMIN_NAV.find((g) => current && g.items.includes(current));
+  const crumbs = [
+    ...(group ? [{ label: group.label }] : []),
+    ...(current
+      ? [
+          {
+            label: current.label,
+            path: pathname === current.path ? undefined : current.path,
+          },
+        ]
+      : []),
+  ];
+
   const signOut = async () => {
-    // Revokes the shared refresh cookie: every One Punch app on this browser is signed out.
-    await authApi.logout().catch(() => {});
-    queryClient.clear();
+    // Ending an impersonation must not revoke the real sign-in.
+    if (authStorage.isImpersonating()) {
+      await stopImpersonation();
+      return;
+    }
+    // Revokes the shared refresh cookie: every One Punch app on this browser is signed out. Waits
+    // a moment so leaving doesn't abort the request, but never blocks the sign-out on it.
+    await Promise.race([
+      authApi.logout().catch(() => {}),
+      new Promise((resolve) => setTimeout(resolve, LOGOUT_REVOKE_WAIT_MS)),
+    ]);
     authStorage.clear();
-    navigate({ to: "/login", replace: true });
+    window.location.assign("/login");
   };
 
   return (
-    <Layout className="min-h-screen">
-      <ImpersonationBanner />
-      <Layout>
-        <Sider
-          width={240}
-          breakpoint="lg"
-          collapsedWidth={0}
-          className="border-r border-(--border-subtle)"
-        >
-          <div className="px-6 py-5">
-            <Text strong className="text-base">
-              One Punch Admin
-            </Text>
-          </div>
-          <Menu
-            mode="inline"
-            selectedKeys={[findNavItem(pathname)?.path ?? pathname]}
-            items={menuItems}
-            onClick={({ key }) => navigate({ to: key })}
+    <AppShell
+      appName={import.meta.env.VITE_APP_NAME ?? "One Punch Admin"}
+      appSubtitle="Administration"
+      topBanner={<ImpersonationBanner />}
+      menu={
+        <Menu
+          theme="light"
+          mode="inline"
+          inlineIndent={16}
+          className="app-menu"
+          selectedKeys={[current?.path ?? pathname]}
+          items={menuItems}
+          onClick={({ key }) => navigate({ to: key })}
+        />
+      }
+      crumbs={crumbs}
+      headerActions={
+        <>
+          <ContextHelp />
+          <AppSwitcher current="admin" />
+          <CompanySwitcher
+            onNewCompany={() => navigate({ to: "/create-tenant" })}
           />
-        </Sider>
-        <Layout>
-          <Header className="flex items-center justify-between gap-4 border-b border-(--border-subtle) px-6">
-            <Text type="secondary" className="truncate">
-              {user?.tenantName}
-            </Text>
-            <div className="flex items-center gap-2">
-              <ContextHelp />
-              <AppSwitcher current="admin" />
-              <Text type="secondary" className="hidden sm:inline">
-                {user?.name ?? user?.email}
-              </Text>
-              <Button icon={<LogoutOutlined />} onClick={signOut}>
-                Sign out
-              </Button>
-            </div>
-          </Header>
+          <ThemeToggle />
+        </>
+      }
+      banners={
+        <>
           <ConnectionStatusBanner />
           <SubscriptionBanner />
-          <Content className="p-6">
-            <Outlet />
-          </Content>
-        </Layout>
-      </Layout>
+          <StorageBanner />
+        </>
+      }
+      onSignOut={signOut}
+    >
+      <Outlet />
       <PlanRestrictionModal />
       <TermsAcceptanceGate />
-    </Layout>
+    </AppShell>
   );
 }

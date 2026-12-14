@@ -9,6 +9,7 @@
     "legal",
     "styles",
     "theme",
+    "app-shell",
     "components",
     "constants",
     "hooks",

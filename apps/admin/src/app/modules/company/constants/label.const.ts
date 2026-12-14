@@ -6,6 +6,10 @@ export const COMPANY_LABEL = {
   SECTION_REGISTRATION: "Registration and tax",
   SECTION_CLASSIFICATION: "Classification",
   SECTION_REGIONAL: "Regional settings",
+  SECTION_BRANDING: "Branding",
+  BRAND_COLOR: "Brand color",
+  BRAND_COLOR_HELP:
+    "The theme color of every One Punch app for your company. It previews as you pick.",
   NAME: "Company name",
   SHORT_NAME: "Short name",
   SHORT_NAME_HELP:

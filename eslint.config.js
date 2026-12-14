@@ -9,7 +9,7 @@ export default defineConfig([
   // .claude/worktrees holds full nested checkouts (each with its own tsconfig.json) that
   // Claude Code agents work in in isolation -- without this, typescript-eslint's parser finds
   // multiple candidate tsconfig roots under the repo and refuses to lint anything at all.
-  globalIgnores(["dist", ".claude"]),
+  globalIgnores(["**/dist", "**/node_modules", ".claude"]),
   {
     files: ["**/*.{ts,tsx}"],
     extends: [

@@ -46,6 +46,13 @@ export const companyDetailsFormSchema = z.object({
   companySize: optionalText,
   timeZone: optionalText,
   currency: optionalText,
+  // The brand color every app's theme uses; blank for the default teal.
+  primaryColor: z
+    .string()
+    .trim()
+    .regex(/^#[0-9a-fA-F]{6}$/, "Use a hex color like #2563EB")
+    .optional()
+    .or(z.literal("")),
 });
 
 export type CompanyDetailsFormValues = z.infer<typeof companyDetailsFormSchema>;

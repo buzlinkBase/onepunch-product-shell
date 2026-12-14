@@ -27,4 +27,6 @@ export interface CompanyDetails {
   companySize?: string | null;
   timeZone?: string | null;
   currency?: string | null;
+  /** The brand color (#RRGGBB) every app's theme uses; null for the default teal. */
+  primaryColor?: string | null;
 }
