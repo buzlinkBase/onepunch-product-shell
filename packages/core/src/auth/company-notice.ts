@@ -50,6 +50,7 @@ export function showPendingCompanyNotice(): void {
     title: "Company changed",
     description: message,
     duration: 0,
+    placement: "top",
   });
 }
 
