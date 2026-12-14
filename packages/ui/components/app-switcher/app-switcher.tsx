@@ -1,11 +1,15 @@
-import { Dropdown, Tooltip } from "antd";
+import { useState } from "react";
+import { Popover } from "antd";
 import { AppstoreOutlined, CheckOutlined } from "@ant-design/icons";
 import {
   availableProducts,
+  productUrl,
   type ProductKey,
 } from "@onepunch/core/products/products";
 import { useSubscriptionState } from "@onepunch/core/subscription/hooks/use-subscription-state";
-import { Button } from "../button/button";
+import { withCompany } from "@onepunch/core/auth/adopt-company-from-url";
+import { authStorage } from "@onepunch/core/auth/auth-storage";
+import { PRODUCT_ICONS } from "./product-icons";
 
 interface AppSwitcherProps {
   /** The app this header belongs to, marked as current. */
@@ -13,42 +17,83 @@ interface AppSwitcherProps {
 }
 
 /**
- * Moves between the One Punch apps the company's plan includes (Admin is always there). Hidden
- * when there is nowhere else to go.
+ * Moves between the One Punch apps the company's plan includes (Admin is always there): a header
+ * button that opens a panel of app tiles. Hidden when there is nowhere else to go.
  */
 export function AppSwitcher({ current }: AppSwitcherProps) {
+  const [open, setOpen] = useState(false);
   const { lockFor } = useSubscriptionState();
   const products = availableProducts((feature) => !lockFor([feature]));
   if (products.length < 2) return null;
 
+  const panel = (
+    <div className="w-72">
+      <p className="m-0 mb-2 px-1 text-xs font-semibold uppercase tracking-wider text-(--text-muted)">
+        One Punch apps
+      </p>
+      <ul className="m-0 flex list-none flex-col gap-1 p-0">
+        {products.map((product) => {
+          const isCurrent = product.key === current;
+          return (
+            <li key={product.key}>
+              <button
+                type="button"
+                className="app-switcher-tile"
+                aria-current={isCurrent}
+                onClick={() => {
+                  setOpen(false);
+                  const url = isCurrent ? undefined : productUrl(product.key);
+                  // The other app opens in this tab's company, not whichever its own tabs last used.
+                  if (url) {
+                    window.location.href = withCompany(
+                      url,
+                      authStorage.getTenantId(),
+                    );
+                  }
+                }}
+              >
+                <span className="app-switcher-tile-icon">
+                  {PRODUCT_ICONS[product.key]}
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-sm font-semibold">
+                    {product.name}
+                  </span>
+                  <span className="block truncate text-xs text-(--text-muted)">
+                    {product.description}
+                  </span>
+                </span>
+                {isCurrent && (
+                  <CheckOutlined className="mt-1 text-(--primary)" />
+                )}
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+
   return (
-    <Dropdown
-      trigger={["click"]}
-      menu={{
-        items: products.map((product) => ({
-          key: product.key,
-          label: (
-            <span className="flex items-center justify-between gap-6">
-              {product.name}
-              {product.key === current && (
-                <CheckOutlined className="text-(--primary)" />
-              )}
-            </span>
-          ),
-        })),
-        onClick: ({ key }) => {
-          if (key === current) return;
-          const target = products.find((product) => product.key === key);
-          if (target?.url) window.location.href = target.url;
-        },
-      }}
+    <Popover
+      trigger="click"
+      placement="bottomRight"
+      arrow={false}
+      open={open}
+      onOpenChange={setOpen}
+      content={panel}
     >
-      <Tooltip title="Switch app">
-        <Button type="text" icon={<AppstoreOutlined />} aria-label="Switch app">
-          {/* The label goes on small screens, where the header has no room. */}
-          <span className="max-sm:hidden">Apps</span>
-        </Button>
-      </Tooltip>
-    </Dropdown>
+      <button
+        type="button"
+        className="header-collapse-trigger header-trigger-labeled"
+        aria-label="Switch app"
+        aria-haspopup="dialog"
+        aria-expanded={open}
+      >
+        <AppstoreOutlined />
+        {/* The label goes on small screens, where the header has no room. */}
+        <span className="max-sm:hidden">Apps</span>
+      </button>
+    </Popover>
   );
 }

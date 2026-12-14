@@ -7,16 +7,23 @@ import {
 } from "./products";
 
 const products: Product[] = [
-  { key: "admin", name: "Admin", url: "https://admin.onepunch.site" },
+  {
+    key: "admin",
+    name: "Admin",
+    description: "",
+    url: "https://admin.onepunch.site",
+  },
   {
     key: "hris",
     name: "HRIS",
+    description: "",
     url: "https://hris.onepunch.site",
     feature: FEATURE_KEYS.HRMS_CORE,
   },
   {
     key: "accounting",
     name: "Accounting",
+    description: "",
     url: undefined,
     feature: FEATURE_KEYS.ACCOUNTING_CORE,
   },

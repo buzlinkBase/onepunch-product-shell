@@ -10,6 +10,7 @@ import { usePlanRestrictionStore } from "../../stores/plan-restriction.store";
 import { queryClient } from "../../query-client";
 import { SUBSCRIPTION_PROBLEM_TYPES } from "../../constants/entitlement-keys.const";
 import { toPlanRestriction } from "./plan-restriction";
+import { isCompanyChangedError } from "../../auth/company-notice";
 
 declare module "axios" {
   interface AxiosRequestConfig {
@@ -44,6 +45,9 @@ export function applyErrorInterceptor(instance: AxiosInstance): void {
       handled.add(error);
       // An aborted request (unmount, superseded refetch) is not an error to show anyone.
       if (error.code === "ERR_CANCELED") return Promise.reject(error);
+      // A request this tab refused to send for the wrong company: the tab is already reloading
+      // with its own notice; it's not a connection problem or an API error.
+      if (isCompanyChangedError(error)) return Promise.reject(error);
 
       const service = serviceKeyOf(error.config?.url);
       if (isConnectivityFailure(error)) {

@@ -15,6 +15,7 @@ describe("brand store per company", () => {
       primaryColor: null,
       shortNameByTenant: {},
       shortName: null,
+      lastTenantId: null,
     });
   });
 
@@ -61,14 +62,28 @@ describe("brand store per company", () => {
     expect(useBrandStore.getState().shortNameByTenant.t1).toBeUndefined();
   });
 
-  it("sign-out resets the color and short name but keeps the cache", () => {
+  it("sign-out keeps the last company's color, drops the short name and keeps the cache", () => {
     useBrandStore.getState().setPrimaryColor("#ff0000");
     useBrandStore.getState().setShortName("JDA");
+    tenant.id = null;
     useBrandStore.getState().reset();
 
-    expect(useBrandStore.getState().primaryColor).toBeNull();
+    expect(useBrandStore.getState().primaryColor).toBe("#ff0000");
     expect(useBrandStore.getState().shortName).toBeNull();
     useBrandStore.getState().activateTenant("t1");
     expect(useBrandStore.getState().shortName).toBe("JDA");
+  });
+
+  it("signed out after a reload, paints the last company's color", async () => {
+    useBrandStore.getState().setPrimaryColor("#00aa00");
+    tenant.id = null;
+    await useBrandStore.persist.rehydrate();
+    expect(useBrandStore.getState().primaryColor).toBe("#00aa00");
+  });
+
+  it("signed out, a company without a color still shows the default", () => {
+    useBrandStore.getState().activateTenant("t9");
+    useBrandStore.getState().activateTenant(null);
+    expect(useBrandStore.getState().primaryColor).toBeNull();
   });
 });

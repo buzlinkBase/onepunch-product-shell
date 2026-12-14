@@ -3,6 +3,11 @@ import { authStorage, mergeTenants, type AuthUser } from "./auth-storage";
 import { authApi } from "./api/auth.api";
 import { ImpersonationEndedError, leaveImpersonation } from "./impersonation";
 import { redirectToAuthPage } from "./sign-in-redirect";
+import {
+  CompanyChangedError,
+  lostCompanyMessage,
+  restartInCurrentCompany,
+} from "./company-notice";
 
 // True only when the server actually rejected the refresh token itself (401) -- a network
 // blip, timeout, or 5xx must not log the user out; the next request just retries the refresh
@@ -42,8 +47,22 @@ export function buildRefreshedUser(
   };
 }
 
-async function performRefresh(): Promise<string> {
-  const response = await authApi.refresh();
+/**
+ * Whether a refresh asked for one company and got another: the server re-checked the membership
+ * and the person no longer belongs to the company this tab was working in.
+ */
+export function lostTabCompany(
+  requested: string | null | undefined,
+  refreshed: AuthUser,
+): boolean {
+  return !!requested && refreshed.tenantId !== requested;
+}
+
+async function performRefresh(requestedTenantId?: string): Promise<string> {
+  const stored = authStorage.getUser();
+  // Each tab keeps its own company; the refresh cookie is shared by all of them, so say which.
+  const requested = requestedTenantId ?? stored?.tenantId ?? null;
+  const response = await authApi.refresh(requested);
   // The server's refresh response carries this user's full, current cross-tenant membership
   // list -- e.g. a membership an invite activated, or a company that finished provisioning,
   // since the last time this session read it. Silent refresh is the only thing that runs
@@ -57,14 +76,24 @@ async function performRefresh(): Promise<string> {
   // company even when the account-wide default moves (a switch on another device). It only
   // lands somewhere else when the user no longer belongs to that company -- then it's their
   // default company, and the token's claims below say so.
-  authStorage.save(
-    response.accessToken,
-    buildRefreshedUser(authStorage.getUser(), response),
-  );
+  const refreshed = buildRefreshedUser(stored, response);
+  // This tab only: a background refresh must not move the company new tabs open in.
+  authStorage.saveForTab(response.accessToken, refreshed);
+  if (lostTabCompany(requested, refreshed)) {
+    const lostName =
+      stored?.tenants?.find((t) => t.tenantId === requested)?.name ??
+      (stored?.tenantId === requested ? stored?.tenantName : null);
+    restartInCurrentCompany(lostCompanyMessage(lostName, refreshed.tenantName));
+    // The page still belongs to the old company: whatever asked for this token must not send.
+    throw new CompanyChangedError();
+  }
   return response.accessToken;
 }
 
-async function refreshOnce(force: boolean): Promise<string> {
+async function refreshOnce(
+  force: boolean,
+  requestedTenantId?: string,
+): Promise<string> {
   // Another caller may have already refreshed while we were waiting our turn (this tab's own
   // concurrent callers, or -- once the Web Locks branch below is available -- another tab
   // entirely). Reuse what's already in storage instead of spending the single-use refresh
@@ -80,7 +109,7 @@ async function refreshOnce(force: boolean): Promise<string> {
   if (!force && existing && !authStorage.isAccessTokenExpired()) {
     return existing;
   }
-  return performRefresh();
+  return performRefresh(requestedTenantId);
 }
 
 // Shared by every concurrent caller IN THIS TAB, regardless of whether Web Locks is available
@@ -130,4 +159,19 @@ export async function refreshAccessToken(force = false): Promise<string> {
   } finally {
     inFlight = null;
   }
+}
+
+/**
+ * Moves this tab into another of the person's companies, e.g. when it was opened from another app's
+ * tab working in that company. The server re-checks the membership; when it's gone the tab reloads
+ * with a notice instead (see performRefresh).
+ */
+export async function refreshIntoCompany(tenantId: string): Promise<void> {
+  if (authStorage.isImpersonating()) return;
+  const run = () => performRefresh(tenantId);
+  if (typeof navigator !== "undefined" && navigator.locks) {
+    await navigator.locks.request("auth-refresh", run);
+    return;
+  }
+  await run();
 }

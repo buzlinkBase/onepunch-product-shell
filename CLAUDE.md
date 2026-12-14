@@ -12,6 +12,10 @@ See README.md for the packages and how products consume them.
 - **Relative imports inside a package.** There is no `@/` alias, because it would resolve to the
   consuming app's `src`. Across packages, use `@onepunch/core/...`.
 - **Layering:** `ui` may import `core`, and `core` imports neither.
+- **Sessions are per tab** (`core/src/auth/auth-storage.ts`): a tab's token and company live in
+  sessionStorage, and localStorage is only the seed new tabs start from. `save` is for a session the
+  person chose (it writes the seed too); `saveForTab` is for silent refreshes. Never read or write
+  the `auth_*` keys directly, and never let one tab's company change another's.
 - **Source is the published artifact.** Packages ship TypeScript, and apps list them in
   `optimizeDeps.exclude`. Don't add a build step that inlines `import.meta.env`.
 - Public paths are part of the API. Moving or renaming a file is a breaking change: add a changeset

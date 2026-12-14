@@ -54,7 +54,6 @@ export default function Impersonate() {
         <div className="login-icon-placeholder" aria-label="Sign-in failed">
           <CloseCircleOutlined />
         </div>
-        <Text className="login-kicker">One Punch HRIS</Text>
         <Title level={3} className="login-title">
           This sign-in link is no longer valid
         </Title>

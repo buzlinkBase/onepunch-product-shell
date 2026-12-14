@@ -841,35 +841,24 @@ textarea:-webkit-autofill:focus {
 }
 
 /* ─── Auth ───────────────────────────────────────────── */
+/* Minimal: a plain page, a flat bordered card and a small mark in the company's brand color. */
 .auth-bg {
-  background:
-    radial-gradient(
-      circle at top left,
-      rgba(34, 181, 147, 0.16),
-      transparent 36%
-    ),
-    radial-gradient(
-      circle at bottom right,
-      rgba(34, 181, 147, 0.13),
-      transparent 34%
-    ),
-    var(--bg-body);
+  background: var(--bg-body);
 }
 
 .auth-card {
-  @apply rounded-[18px];
+  @apply rounded-xl;
   background: var(--bg-surface);
-  box-shadow: 0 22px 44px rgba(34, 181, 147, 0.14);
-}
-
-.dark .auth-card {
-  background: var(--bg-surface);
-  box-shadow: 0 22px 44px rgba(0, 0, 0, 0.35);
+  box-shadow: none;
 }
 
 .login-card {
   @apply overflow-hidden;
-  border: 1px solid var(--border-subtle);
+  border: 1px solid var(--border-subtle) !important;
+}
+
+.login-card > .ant-card-body {
+  @apply p-6 sm:p-8;
 }
 
 /* Shared image picker (shared/components/image-upload): the photo/logo with a camera overlay
@@ -910,39 +899,27 @@ textarea:-webkit-autofill:focus {
 }
 
 .login-header {
-  @apply flex flex-col items-center text-center gap-2 mb-6;
+  @apply flex flex-col items-center text-center gap-1 mb-6;
 }
 
 .login-icon-placeholder {
-  @apply w-[74px] h-[74px] inline-flex items-center justify-center rounded-[20px] text-[28px];
-  border: 1px dashed var(--border-chip);
-  background:
-    radial-gradient(
-      circle at 30% 25%,
-      rgba(var(--primary-rgb), 0.15),
-      transparent 50%
-    ),
-    var(--bg-chip);
+  @apply mb-2 inline-flex size-10 items-center justify-center rounded-[10px] text-lg;
+  background: var(--primary-soft);
   color: var(--primary);
 }
 
-.login-kicker {
-  @apply text-[11px] font-semibold uppercase tracking-[0.14em];
-  color: var(--text-chip);
-}
-
 .login-title {
-  @apply m-0!;
+  @apply m-0! text-xl! font-semibold!;
   color: var(--text-heading) !important;
 }
 
 .login-subtitle {
-  @apply max-w-[280px] leading-[1.45];
+  @apply max-w-[300px] text-[13px] leading-[1.45];
   color: var(--text-secondary);
 }
 
 .login-form-item .ant-form-item-label > label {
-  @apply font-semibold;
+  @apply font-medium;
   color: var(--text-base);
 }
 
@@ -1140,4 +1117,33 @@ textarea:-webkit-autofill:focus {
   flex-direction: column;
   height: 100%;
   overflow: hidden;
+}
+
+/* A header button with a short label next to its icon (e.g. "Apps"), same look as the icon ones. */
+.header-collapse-trigger.header-trigger-labeled {
+  @apply w-auto gap-1.5 px-2.5 text-[13px] font-medium;
+}
+
+/* The app switcher's panel: one tile per One Punch app. */
+.app-switcher-tile {
+  @apply flex w-full cursor-pointer items-start gap-3 rounded-xl px-3 py-2.5 text-left transition-colors duration-150;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-base);
+}
+
+.app-switcher-tile:hover {
+  background: var(--bg-hover);
+  border-color: var(--border-hover);
+}
+
+.app-switcher-tile[aria-current="true"] {
+  background: var(--bg-selected);
+  border-color: var(--border-chip);
+  cursor: default;
+}
+
+.app-switcher-tile-icon {
+  @apply inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-base text-white;
+  background: var(--primary);
 }

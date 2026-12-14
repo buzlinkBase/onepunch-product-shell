@@ -28,6 +28,8 @@ import {
   useUpdateCompanyDetails,
 } from "@onepunch/core/company/use-company-details";
 import { CompanyBrandField } from "@onepunch/ui/components/company-brand-field/company-brand-field";
+import { SectionTabs } from "@onepunch/ui/components/section-nav/section-tabs";
+import type { SectionNavGroup } from "@onepunch/ui/components/section-nav/section-nav";
 
 type TextField = Exclude<
   keyof CompanyDetailsFormValues,
@@ -45,6 +47,65 @@ type TextField = Exclude<
 
 type DateField = "registrationDate" | "businessPermitExpiry";
 type SelectField = "country" | "timeZone" | "currency";
+
+type SectionKey =
+  | "profile"
+  | "address"
+  | "registration"
+  | "classification"
+  | "branding"
+  | "regional";
+
+// The fields each section holds, so the section list can count the errors a save turns up.
+const SECTION_FIELDS: Record<SectionKey, (keyof CompanyDetailsFormValues)[]> = {
+  profile: [
+    "name",
+    "shortName",
+    "registeredName",
+    "email",
+    "phone",
+    "secondaryPhone",
+    "website",
+  ],
+  address: ["address", "barangay", "city", "province", "zipCode", "country"],
+  registration: [
+    "tin",
+    "tinBranchCode",
+    "rdoCode",
+    "secDtiNumber",
+    "registrationDate",
+    "businessPermitNo",
+    "businessPermitExpiry",
+  ],
+  classification: [
+    "industryCode",
+    "subIndustryCode",
+    "businessType",
+    "companySize",
+  ],
+  branding: ["primaryColor"],
+  regional: ["timeZone", "currency"],
+};
+
+const SECTION_LABEL: Record<SectionKey, string> = {
+  profile: COMPANY_LABEL.SECTION_PROFILE,
+  address: COMPANY_LABEL.SECTION_ADDRESS,
+  registration: COMPANY_LABEL.SECTION_REGISTRATION,
+  classification: COMPANY_LABEL.SECTION_CLASSIFICATION,
+  branding: COMPANY_LABEL.SECTION_BRANDING,
+  regional: COMPANY_LABEL.SECTION_REGIONAL,
+};
+
+const SECTION_GROUPS: { title: string; items: SectionKey[] }[] = [
+  {
+    title: COMPANY_LABEL.GROUP_COMPANY,
+    items: ["profile", "address", "registration", "classification"],
+  },
+  { title: COMPANY_LABEL.GROUP_PREFERENCES, items: ["branding", "regional"] },
+];
+
+// One form spans every section, so all stay mounted and unsaved edits survive a switch.
+const KEEP_MOUNTED = Object.keys(SECTION_FIELDS);
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -161,6 +222,109 @@ export default function CompanyDetailsPage() {
     </Form.Item>
   );
 
+  const panes: Record<SectionKey, ReactNode> = {
+    profile: (
+      <Section title={COMPANY_LABEL.SECTION_PROFILE}>
+        {text("name", COMPANY_LABEL.NAME, { required: true })}
+        {text("shortName", COMPANY_LABEL.SHORT_NAME, {
+          help: COMPANY_LABEL.SHORT_NAME_HELP,
+        })}
+        {text("registeredName", COMPANY_LABEL.REGISTERED_NAME)}
+        {text("email", COMPANY_LABEL.EMAIL)}
+        {text("phone", COMPANY_LABEL.PHONE)}
+        {text("secondaryPhone", COMPANY_LABEL.SECONDARY_PHONE)}
+        {text("website", COMPANY_LABEL.WEBSITE, { wide: true })}
+      </Section>
+    ),
+    address: (
+      <Section title={COMPANY_LABEL.SECTION_ADDRESS}>
+        {text("address", COMPANY_LABEL.ADDRESS, { wide: true })}
+        {text("barangay", COMPANY_LABEL.BARANGAY)}
+        {text("city", COMPANY_LABEL.CITY)}
+        {text("province", COMPANY_LABEL.PROVINCE)}
+        {text("zipCode", COMPANY_LABEL.ZIP_CODE)}
+        {select("country", COMPANY_LABEL.COUNTRY, COUNTRY_OPTIONS)}
+      </Section>
+    ),
+    registration: (
+      <Section title={COMPANY_LABEL.SECTION_REGISTRATION}>
+        {text("tin", COMPANY_LABEL.TIN)}
+        {text("tinBranchCode", COMPANY_LABEL.TIN_BRANCH_CODE)}
+        {text("rdoCode", COMPANY_LABEL.RDO_CODE)}
+        {text("secDtiNumber", COMPANY_LABEL.SEC_DTI)}
+        {date("registrationDate", COMPANY_LABEL.REGISTRATION_DATE)}
+        {text("businessPermitNo", COMPANY_LABEL.BUSINESS_PERMIT)}
+        {date("businessPermitExpiry", COMPANY_LABEL.BUSINESS_PERMIT_EXPIRY)}
+      </Section>
+    ),
+    classification: (
+      <Section title={COMPANY_LABEL.SECTION_CLASSIFICATION}>
+        <CompanyClassificationFields
+          value={{
+            industryCode,
+            subIndustryCode,
+            businessType,
+            companySize,
+          }}
+          onChange={(next) => {
+            const options = {
+              shouldDirty: true,
+              shouldValidate: isSubmitted,
+            };
+            setValue("industryCode", next.industryCode ?? "", options);
+            setValue("subIndustryCode", next.subIndustryCode ?? "", options);
+            setValue("businessType", next.businessType ?? "", options);
+            setValue("companySize", next.companySize ?? "", options);
+          }}
+          disabled={readOnly}
+          required
+          errors={{
+            industryCode: errors.industryCode?.message,
+            subIndustryCode: errors.subIndustryCode?.message,
+          }}
+        />
+      </Section>
+    ),
+    branding: (
+      <Section title={COMPANY_LABEL.SECTION_BRANDING}>
+        <Form.Item
+          label={COMPANY_LABEL.BRAND_COLOR}
+          tooltip={COMPANY_LABEL.BRAND_COLOR_HELP}
+          validateStatus={errors.primaryColor ? "error" : ""}
+          help={errors.primaryColor?.message}
+        >
+          <Controller
+            name="primaryColor"
+            control={control}
+            render={({ field }) => (
+              <CompanyBrandField
+                value={field.value}
+                onChange={field.onChange}
+                savedColor={data?.primaryColor}
+                disabled={readOnly}
+              />
+            )}
+          />
+        </Form.Item>
+      </Section>
+    ),
+    regional: (
+      <Section title={COMPANY_LABEL.SECTION_REGIONAL}>
+        {select("timeZone", COMPANY_LABEL.TIME_ZONE, TIME_ZONE_OPTIONS)}
+        {select("currency", COMPANY_LABEL.CURRENCY, CURRENCY_OPTIONS)}
+      </Section>
+    ),
+  };
+
+  const sectionGroups: SectionNavGroup[] = SECTION_GROUPS.map((group) => ({
+    title: group.title,
+    items: group.items.map((key) => ({
+      key,
+      label: SECTION_LABEL[key],
+      errorCount: SECTION_FIELDS[key].filter((field) => errors[field]).length,
+    })),
+  }));
+
   return (
     <div className="content-page">
       <div className="page-toolbar">
@@ -206,94 +370,11 @@ export default function CompanyDetailsPage() {
             <Alert type="info" showIcon message={COMPANY_LABEL.READ_ONLY} />
           )}
 
-          <Section title={COMPANY_LABEL.SECTION_PROFILE}>
-            {text("name", COMPANY_LABEL.NAME, { required: true })}
-            {text("shortName", COMPANY_LABEL.SHORT_NAME, {
-              help: COMPANY_LABEL.SHORT_NAME_HELP,
-            })}
-            {text("registeredName", COMPANY_LABEL.REGISTERED_NAME)}
-            {text("email", COMPANY_LABEL.EMAIL)}
-            {text("phone", COMPANY_LABEL.PHONE)}
-            {text("secondaryPhone", COMPANY_LABEL.SECONDARY_PHONE)}
-            {text("website", COMPANY_LABEL.WEBSITE, { wide: true })}
-          </Section>
-
-          <Section title={COMPANY_LABEL.SECTION_ADDRESS}>
-            {text("address", COMPANY_LABEL.ADDRESS, { wide: true })}
-            {text("barangay", COMPANY_LABEL.BARANGAY)}
-            {text("city", COMPANY_LABEL.CITY)}
-            {text("province", COMPANY_LABEL.PROVINCE)}
-            {text("zipCode", COMPANY_LABEL.ZIP_CODE)}
-            {select("country", COMPANY_LABEL.COUNTRY, COUNTRY_OPTIONS)}
-          </Section>
-
-          <Section title={COMPANY_LABEL.SECTION_REGISTRATION}>
-            {text("tin", COMPANY_LABEL.TIN)}
-            {text("tinBranchCode", COMPANY_LABEL.TIN_BRANCH_CODE)}
-            {text("rdoCode", COMPANY_LABEL.RDO_CODE)}
-            {text("secDtiNumber", COMPANY_LABEL.SEC_DTI)}
-            {date("registrationDate", COMPANY_LABEL.REGISTRATION_DATE)}
-            {text("businessPermitNo", COMPANY_LABEL.BUSINESS_PERMIT)}
-            {date("businessPermitExpiry", COMPANY_LABEL.BUSINESS_PERMIT_EXPIRY)}
-          </Section>
-
-          <Section title={COMPANY_LABEL.SECTION_CLASSIFICATION}>
-            <CompanyClassificationFields
-              value={{
-                industryCode,
-                subIndustryCode,
-                businessType,
-                companySize,
-              }}
-              onChange={(next) => {
-                const options = {
-                  shouldDirty: true,
-                  shouldValidate: isSubmitted,
-                };
-                setValue("industryCode", next.industryCode ?? "", options);
-                setValue(
-                  "subIndustryCode",
-                  next.subIndustryCode ?? "",
-                  options,
-                );
-                setValue("businessType", next.businessType ?? "", options);
-                setValue("companySize", next.companySize ?? "", options);
-              }}
-              disabled={readOnly}
-              required
-              errors={{
-                industryCode: errors.industryCode?.message,
-                subIndustryCode: errors.subIndustryCode?.message,
-              }}
-            />
-          </Section>
-
-          <Section title={COMPANY_LABEL.SECTION_BRANDING}>
-            <Form.Item
-              label={COMPANY_LABEL.BRAND_COLOR}
-              tooltip={COMPANY_LABEL.BRAND_COLOR_HELP}
-              validateStatus={errors.primaryColor ? "error" : ""}
-              help={errors.primaryColor?.message}
-            >
-              <Controller
-                name="primaryColor"
-                control={control}
-                render={({ field }) => (
-                  <CompanyBrandField
-                    value={field.value}
-                    onChange={field.onChange}
-                    savedColor={data?.primaryColor}
-                    disabled={readOnly}
-                  />
-                )}
-              />
-            </Form.Item>
-          </Section>
-
-          <Section title={COMPANY_LABEL.SECTION_REGIONAL}>
-            {select("timeZone", COMPANY_LABEL.TIME_ZONE, TIME_ZONE_OPTIONS)}
-            {select("currency", COMPANY_LABEL.CURRENCY, CURRENCY_OPTIONS)}
-          </Section>
+          <SectionTabs
+            groups={sectionGroups}
+            panes={panes}
+            keepMounted={KEEP_MOUNTED}
+          />
         </Form>
       )}
     </div>

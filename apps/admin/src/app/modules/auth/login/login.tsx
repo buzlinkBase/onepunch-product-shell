@@ -191,7 +191,6 @@ export default function Login() {
         >
           <SafetyCertificateOutlined />
         </div>
-        <Text className="login-kicker">One Punch HRIS</Text>
         <Title level={3} className="login-title">
           Welcome Back
         </Title>

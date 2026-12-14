@@ -61,7 +61,6 @@ export default function SelectTenant() {
         >
           <BankOutlined />
         </div>
-        <Text className="login-kicker">One Punch HRIS</Text>
         <Title level={3} className="login-title">
           Select a Company
         </Title>

@@ -33,14 +33,22 @@ export const authApi = {
   // refreshing again), so it doesn't inherit that instance's timeout -- set one explicitly.
   // Without it, an unresponsive refresh holds auth-refresh.ts's cross-tab Web Lock forever,
   // stalling every request queued behind it (e.g. accept-invite's "Joining…" spinner).
-  refresh(): Promise<RefreshResponse> {
+  //
+  // `tenantId` is the company the calling tab is working in: the refresh cookie is shared by every
+  // tab, so without it the server would re-mint for whichever company was refreshed last. The
+  // server re-checks the membership and answers with the default company when it's gone.
+  refresh(tenantId?: string | null): Promise<RefreshResponse> {
     return axios
       .post<{
         data: RefreshResponse;
-      }>(`${import.meta.env.VITE_API_URL}${USERS_URL}/refresh`, undefined, {
-        withCredentials: true,
-        timeout: 30_000,
-      })
+      }>(
+        `${import.meta.env.VITE_API_URL}${USERS_URL}/refresh`,
+        tenantId ? { tenantId } : {},
+        {
+          withCredentials: true,
+          timeout: 30_000,
+        },
+      )
       .then((r) => r.data.data);
   },
   // Revokes the refresh-token cookie server-side (see UsersController.Logout, which reads it

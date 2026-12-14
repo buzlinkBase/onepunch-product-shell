@@ -19,7 +19,10 @@ export const ADMIN_ARTICLES: HelpArticle[] = [
         steps: [
           { text: "Open Company.", link: { label: "Company", to: "/company" } },
           {
-            text: "Change what you need in Profile, Address, Registration and tax, Classification, Branding and Regional settings, then click Save changes.",
+            text: "Pick a section from the list on the left (Profile, Address, Registration and tax, Classification, Branding, Regional settings) and change what you need. On a phone, pick it from Jump to section.",
+          },
+          {
+            text: "Click Save changes once: it saves every section. Edits stay while you switch sections. A red count beside a section shows how many of its fields need fixing.",
           },
           {
             text: "Branding: pick the brand color, or type a hex code like #2563EB. It previews as you pick and, once saved, themes every One Punch app for your company. Clear it for the default green.",

@@ -1,4 +1,5 @@
 import { getProduct, isAllowedReturnUrl } from "../products/products";
+import { withBrandHandoff } from "../theme/brand-handoff";
 
 /** Query parameter carrying where to go back to after signing in. */
 export const RETURN_TO_PARAM = "returnTo";
@@ -55,7 +56,9 @@ export function redirectToAuthPage(
   /** Where to come back to; defaults to the current page. */
   returnTo: string = window.location.href,
 ): void {
-  window.location.href = authPageUrl(page, query, returnTo);
+  const url = authPageUrl(page, query, returnTo);
+  // Another app's sign-in page opens in this company's color, not the default.
+  window.location.href = url.startsWith("/") ? url : withBrandHandoff(url);
 }
 
 /**

@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { authStorage } from "@onepunch/core/auth/auth-storage";
 import {
   FEATURE_KEYS,
   type FeatureKey,
@@ -34,6 +35,10 @@ export interface AdminNavItem {
 
 export interface AdminNavGroup {
   label: string;
+  /** The collapsible group's icon in the side menu. */
+  icon?: ReactNode;
+  /** Its pages sit at the top of the menu (like HRIS's Dashboard) instead of in a collapsible group. */
+  flat?: boolean;
   items: AdminNavItem[];
 }
 
@@ -44,6 +49,7 @@ const ORG_VIEW = ["Organization Setup:View"];
 export const ADMIN_NAV: AdminNavGroup[] = [
   {
     label: "Overview",
+    flat: true,
     items: [
       { label: "Home", path: "/", icon: <HomeOutlined /> },
       { label: "Company", path: "/company", icon: <BankOutlined /> },
@@ -51,6 +57,7 @@ export const ADMIN_NAV: AdminNavGroup[] = [
   },
   {
     label: "Organization",
+    icon: <ApartmentOutlined />,
     items: [
       {
         label: "Branches",
@@ -86,6 +93,7 @@ export const ADMIN_NAV: AdminNavGroup[] = [
   },
   {
     label: "Users & Access",
+    icon: <TeamOutlined />,
     items: [
       {
         label: "Users",
@@ -122,6 +130,7 @@ export const ADMIN_NAV: AdminNavGroup[] = [
   },
   {
     label: "Subscription",
+    icon: <CreditCardOutlined />,
     items: [
       {
         label: "Billing",
@@ -139,12 +148,26 @@ export const ADMIN_NAV: AdminNavGroup[] = [
   },
   {
     label: "Account",
+    icon: <UserOutlined />,
     items: [
       { label: "My Profile", path: "/profile", icon: <UserOutlined /> },
       { label: "Help Center", path: "/help", icon: <QuestionCircleOutlined /> },
     ],
   },
 ];
+
+/**
+ * Whether the signed-in person sees a menu page: they hold one of its permissions and the plan
+ * includes its feature. The side menu and Home's shortcuts both use it.
+ */
+export function canSeeNavItem(
+  item: AdminNavItem,
+  isLocked: (feature: FeatureKey) => boolean,
+): boolean {
+  const permitted =
+    !item.permission || authStorage.hasAnyPermission(...item.permission);
+  return permitted && !(item.feature && isLocked(item.feature));
+}
 
 const ITEMS = ADMIN_NAV.flatMap((group) => group.items);
 
@@ -155,6 +178,15 @@ export function findNavItem(pathname: string): AdminNavItem | undefined {
       pathname === item.path ||
       (item.path !== "/" && pathname.startsWith(`${item.path}/`)),
   ).sort((a, b) => b.path.length - a.path.length)[0];
+}
+
+/** The collapsible group a page sits in, if any. */
+export function findNavGroup(
+  item: AdminNavItem | undefined,
+): AdminNavGroup | undefined {
+  return item
+    ? ADMIN_NAV.find((group) => group.items.includes(item))
+    : undefined;
 }
 
 /** The icon of the menu page a route belongs to (see PageTitle). */

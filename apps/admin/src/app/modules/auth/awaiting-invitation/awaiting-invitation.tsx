@@ -100,7 +100,6 @@ export default function AwaitingInvitation() {
         >
           <ClockCircleOutlined />
         </div>
-        <Text className="login-kicker">One Punch HRIS</Text>
         <Title level={3} className="login-title">
           Awaiting Confirmation
         </Title>

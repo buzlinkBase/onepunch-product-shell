@@ -2,6 +2,7 @@ import {
   FEATURE_KEYS,
   type FeatureKey,
 } from "../constants/entitlement-keys.const";
+import { withBrandHandoff } from "../theme/brand-handoff";
 
 export type ProductKey = "admin" | "hris" | "accounting" | "procurement";
 
@@ -9,6 +10,8 @@ export type ProductKey = "admin" | "hris" | "accounting" | "procurement";
 export interface Product {
   key: ProductKey;
   name: string;
+  /** One line on what the app is for, shown in the app switcher. */
+  description: string;
   /** Where the app is served, from `VITE_PRODUCT_URL_*`. Unset: the app isn't deployed here. */
   url: string | undefined;
   /** The plan feature that includes the app. None: every company has it (Admin). */
@@ -26,23 +29,27 @@ export const PRODUCTS: readonly Product[] = [
   {
     key: "admin",
     name: "Admin",
+    description: "Company, users, access and billing",
     url: trimSlash(import.meta.env.VITE_PRODUCT_URL_ADMIN),
   },
   {
     key: "hris",
     name: "HRIS",
+    description: "People, time and payroll",
     url: trimSlash(import.meta.env.VITE_PRODUCT_URL_HRIS),
     feature: FEATURE_KEYS.HRMS_CORE,
   },
   {
     key: "accounting",
     name: "Accounting",
+    description: "Books, invoices and reports",
     url: trimSlash(import.meta.env.VITE_PRODUCT_URL_ACCOUNTING),
     feature: FEATURE_KEYS.ACCOUNTING_CORE,
   },
   {
     key: "procurement",
     name: "Procurement",
+    description: "Requests, orders and suppliers",
     url: trimSlash(import.meta.env.VITE_PRODUCT_URL_PROCUREMENT),
     feature: FEATURE_KEYS.PROCUREMENT_CORE,
   },
@@ -52,11 +59,14 @@ export function getProduct(key: ProductKey): Product | undefined {
   return PRODUCTS.find((product) => product.key === key);
 }
 
-/** An absolute link into another app, e.g. productUrl("admin", "/security/users"). */
+/**
+ * An absolute link into another app, e.g. productUrl("admin", "/security/users"). It carries the
+ * active company's brand, so the app opens in that color instead of flashing the default.
+ */
 export function productUrl(key: ProductKey, path = "/"): string | undefined {
   const base = getProduct(key)?.url;
   if (!base) return undefined;
-  return `${base}${path.startsWith("/") ? path : `/${path}`}`;
+  return withBrandHandoff(`${base}${path.startsWith("/") ? path : `/${path}`}`);
 }
 
 /**

@@ -88,7 +88,6 @@ export default function ResetPassword() {
         >
           <KeyOutlined />
         </div>
-        <Text className="login-kicker">One Punch HRIS</Text>
         <Title level={3} className="login-title">
           Reset Password
         </Title>

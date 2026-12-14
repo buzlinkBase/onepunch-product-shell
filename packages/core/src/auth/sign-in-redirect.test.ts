@@ -5,8 +5,13 @@ const admin = { url: "https://admin.onepunch.site" as string | undefined };
 vi.mock("../products/products", async (importOriginal) => {
   const actual = await importOriginal<typeof import("../products/products")>();
   const products = () => [
-    { key: "admin" as const, name: "Admin", url: admin.url },
-    { key: "hris" as const, name: "HRIS", url: "https://hris.onepunch.site" },
+    { key: "admin" as const, name: "Admin", description: "", url: admin.url },
+    {
+      key: "hris" as const,
+      name: "HRIS",
+      description: "",
+      url: "https://hris.onepunch.site",
+    },
   ];
   return {
     ...actual,

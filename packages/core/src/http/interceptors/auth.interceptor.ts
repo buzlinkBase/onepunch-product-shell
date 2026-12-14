@@ -1,6 +1,23 @@
 import type { AxiosInstance } from "axios";
 import { authStorage } from "../../auth/auth-storage";
 import { refreshAccessToken } from "../../auth/auth-refresh";
+import {
+  CompanyChangedError,
+  restartInCurrentCompany,
+} from "../../auth/company-notice";
+
+/**
+ * Whether a token is for the company this tab says it is working in. The two are always saved
+ * together, so a mismatch means something went wrong: the request is refused rather than sent for a
+ * company the page isn't showing. A side without a company (still choosing one) can't mismatch.
+ */
+export function tokenMatchesTabCompany(
+  token: string,
+  tabTenantId: string | null | undefined,
+): boolean {
+  const claim = authStorage.getTenantClaims(token).tenantId;
+  return !claim || !tabTenantId || claim === tabTenantId;
+}
 
 export function applyAuthInterceptor(instance: AxiosInstance): void {
   instance.interceptors.request.use(async (config) => {
@@ -11,6 +28,12 @@ export function applyAuthInterceptor(instance: AxiosInstance): void {
     }
 
     if (token) {
+      if (!tokenMatchesTabCompany(token, authStorage.getTenantId())) {
+        restartInCurrentCompany(
+          "This tab's company changed, so it was reloaded. Nothing was sent for the other company.",
+        );
+        throw new CompanyChangedError();
+      }
       config.headers.Authorization = `Bearer ${token}`;
     }
 

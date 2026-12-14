@@ -83,7 +83,6 @@ export default function PortalHandoff() {
         <div className="login-icon-placeholder" aria-label="Sign-in failed">
           <CloseCircleOutlined />
         </div>
-        <Text className="login-kicker">One Punch HRIS</Text>
         <Title level={3} className="login-title">
           {canRetry
             ? "We couldn't sign you in"

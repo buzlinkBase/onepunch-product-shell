@@ -11,11 +11,17 @@ interface ThemeStore {
   toggle: () => void;
   /** Switches to a company's saved mode (unchanged when it has none yet). */
   activateTenant: (tenantId: string | null) => void;
+  /**
+   * Records a company's mode handed over by another app (see brand-handoff.ts), and applies it when
+   * that company is the active one or none is signed in here yet.
+   */
+  seedTenant: (tenantId: string, mode: ThemeMode) => void;
 }
 
 /** First-visit default follows the OS setting; a saved choice always wins (persist rehydrates over it). */
 function systemMode(): ThemeMode {
-  return window.matchMedia("(prefers-color-scheme: dark)").matches
+  // matchMedia is missing outside a real browser (e.g. jsdom): fall back to light.
+  return window.matchMedia?.("(prefers-color-scheme: dark)").matches
     ? "dark"
     : "light";
 }
@@ -38,6 +44,13 @@ export const useThemeStore = create<ThemeStore>()(
       activateTenant: (tenantId) => {
         const saved = tenantId ? get().byTenant[tenantId] : undefined;
         if (saved && saved !== get().mode) set({ mode: saved });
+      },
+      seedTenant: (tenantId, mode) => {
+        const active = authStorage.getTenantId();
+        set({
+          byTenant: { ...get().byTenant, [tenantId]: mode },
+          ...(!active || active === tenantId ? { mode } : {}),
+        });
       },
     }),
     {

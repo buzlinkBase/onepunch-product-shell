@@ -76,7 +76,6 @@ export default function ForgotPassword() {
         >
           <LockOutlined />
         </div>
-        <Text className="login-kicker">One Punch HRIS</Text>
         <Title level={3} className="login-title">
           Forgot Password
         </Title>

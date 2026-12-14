@@ -30,12 +30,77 @@ function readImpersonation(): ImpersonationInfo | null {
 }
 
 /**
- * Where the session lives. A normal session is shared by every tab in localStorage; an impersonation
- * session stays in this tab's sessionStorage only -- never written to localStorage, so it can't leak
- * into (or overwrite) the real session in other tabs, and closing the tab wipes it.
+ * Each tab keeps its own session, and so its own company, in sessionStorage: a company switch in one
+ * tab never changes what another tab is working in or sends requests for. localStorage holds the
+ * "seed": the session of the last sign-in or company switch, which a new tab starts from (a reload or
+ * a duplicated tab keeps its own). Silent refreshes stay in their tab (see saveForTab).
+ *
+ * An impersonation session is tab-only too, but never seeds or reads the seed: it can't leak into
+ * (or overwrite) the real session in other tabs, and closing the tab wipes it.
  */
+function seedTabFromShared(): void {
+  if (readImpersonation()) return;
+  try {
+    if (
+      sessionStorage.getItem(KEYS.user) !== null ||
+      sessionStorage.getItem(KEYS.token) !== null
+    ) {
+      return;
+    }
+    const token = localStorage.getItem(KEYS.token);
+    const user = localStorage.getItem(KEYS.user);
+    // Token and user always travel together: a half session would name one company and hold a
+    // token for another.
+    if (token === null || user === null) return;
+    sessionStorage.setItem(KEYS.token, token);
+    sessionStorage.setItem(KEYS.user, user);
+  } catch {
+    // Storage blocked: the tab simply starts signed out.
+  }
+}
+
 function store(): Storage {
-  return readImpersonation() ? sessionStorage : localStorage;
+  seedTabFromShared();
+  return sessionStorage;
+}
+
+/** The seed new tabs start from; null in an impersonation tab, which must never touch it. */
+function sharedStore(): Storage | null {
+  return readImpersonation() ? null : localStorage;
+}
+
+function parseUser(raw: string | null): AuthUser | null {
+  if (!raw) return null;
+  let parsed: AuthUser & { role?: string };
+  try {
+    parsed = JSON.parse(raw) as AuthUser & { role?: string };
+  } catch {
+    // Corrupt session data would otherwise throw inside the root route guard on every
+    // navigation; treat it as signed out.
+    return null;
+  }
+  // Migrate old sessions that stored role: string instead of roles: string[]
+  if (!parsed.roles && parsed.role) {
+    parsed.roles = [parsed.role];
+  }
+  parsed.roles ??= [];
+  parsed.permissions ??= [];
+  return parsed;
+}
+
+/**
+ * Applies an account-level change (the company list: a rename, a lost membership, a finished
+ * database) to this tab's session and to the seed, each to its own copy -- the seed may be working in
+ * another company, so only the change is shared, never this tab's company.
+ */
+function updateUserEverywhere(change: (user: AuthUser) => AuthUser): void {
+  const tabUser = parseUser(store().getItem(KEYS.user));
+  if (tabUser) store().setItem(KEYS.user, JSON.stringify(change(tabUser)));
+  const shared = sharedStore();
+  const sharedUser = shared ? parseUser(shared.getItem(KEYS.user)) : null;
+  if (shared && sharedUser) {
+    shared.setItem(KEYS.user, JSON.stringify(change(sharedUser)));
+  }
 }
 
 export interface AuthUser {
@@ -135,9 +200,56 @@ export const authStorage = {
     sessionStorage.setItem(IMPERSONATION_KEY, JSON.stringify(info));
   },
 
+  /**
+   * A session the person chose (sign-in, company switch or selection, invite, new company): this
+   * tab's, and the seed new tabs start from. Other open tabs keep their own company.
+   */
   save(token: string, user: AuthUser) {
+    const json = JSON.stringify(user);
+    store().setItem(KEYS.token, token);
+    store().setItem(KEYS.user, json);
+    const shared = sharedStore();
+    shared?.setItem(KEYS.token, token);
+    shared?.setItem(KEYS.user, json);
+    notify();
+  },
+
+  /**
+   * A silent refresh: this tab's session only. A background refresh in one tab must not change
+   * the company new tabs open in.
+   */
+  saveForTab(token: string, user: AuthUser) {
     store().setItem(KEYS.token, token);
     store().setItem(KEYS.user, JSON.stringify(user));
+    notify();
+  },
+
+  /** The seed's account (see store()), for following a sign-out or account change in another tab. */
+  getSharedUser(): AuthUser | null {
+    try {
+      return parseUser(localStorage.getItem(KEYS.user));
+    } catch {
+      return null;
+    }
+  },
+
+  /** This tab's own session as it stands, without starting it from the seed (see store()). */
+  getTabUser(): AuthUser | null {
+    try {
+      return parseUser(sessionStorage.getItem(KEYS.user));
+    } catch {
+      return null;
+    }
+  },
+
+  /** Forgets this tab's own session (not the seed), so its next load starts from the seed again. */
+  dropTabSession() {
+    try {
+      sessionStorage.removeItem(KEYS.token);
+      sessionStorage.removeItem(KEYS.user);
+    } catch {
+      // Storage blocked: nothing to remove.
+    }
     notify();
   },
 
@@ -146,23 +258,7 @@ export const authStorage = {
   },
 
   getUser(): AuthUser | null {
-    const raw = store().getItem(KEYS.user);
-    if (!raw) return null;
-    let parsed: AuthUser & { role?: string };
-    try {
-      parsed = JSON.parse(raw) as AuthUser & { role?: string };
-    } catch {
-      // Corrupt session data would otherwise throw inside the root route guard on every
-      // navigation; treat it as signed out.
-      return null;
-    }
-    // Migrate old sessions that stored role: string instead of roles: string[]
-    if (!parsed.roles && parsed.role) {
-      parsed.roles = [parsed.role];
-    }
-    parsed.roles ??= [];
-    parsed.permissions ??= [];
-    return parsed;
+    return parseUser(store().getItem(KEYS.user));
   },
 
   getTenants(): TenantSummary[] {
@@ -214,6 +310,7 @@ export const authStorage = {
     return this.getUser()?.tenantName ?? null;
   },
 
+  /** This tab's company name/id fix-up only: the seed's token may be for another company. */
   setTenant(tenantId: string, tenantName?: string | null) {
     const user = this.getUser();
     if (!user) return;
@@ -230,16 +327,13 @@ export const authStorage = {
    * company switcher show it immediately instead of after the next token refresh.
    */
   renameTenant(tenantId: string, name: string) {
-    const user = this.getUser();
-    if (!user) return;
-    const nextUser = {
+    updateUserEverywhere((user) => ({
       ...user,
       tenants: (user.tenants ?? []).map((t) =>
         t.tenantId === tenantId ? { ...t, name } : t,
       ),
       tenantName: user.tenantId === tenantId ? name : user.tenantName,
-    };
-    store().setItem(KEYS.user, JSON.stringify(nextUser));
+    }));
     notify();
   },
 
@@ -250,19 +344,17 @@ export const authStorage = {
    * the session isn't currently using shouldn't disturb what it's actively working in.
    */
   removeTenant(tenantId: string) {
-    const user = this.getUser();
-    if (!user) return;
-    const tenants = (user.tenants ?? []).filter((t) => t.tenantId !== tenantId);
-    const wasActiveTenant = user.tenantId === tenantId;
-    const nextUser = {
-      ...user,
-      tenants,
-      tenantId: wasActiveTenant ? null : user.tenantId,
-      tenantName: wasActiveTenant ? null : user.tenantName,
-      roles: wasActiveTenant ? [] : user.roles,
-      permissions: wasActiveTenant ? [] : user.permissions,
-    };
-    store().setItem(KEYS.user, JSON.stringify(nextUser));
+    updateUserEverywhere((user) => {
+      const wasActiveTenant = user.tenantId === tenantId;
+      return {
+        ...user,
+        tenants: (user.tenants ?? []).filter((t) => t.tenantId !== tenantId),
+        tenantId: wasActiveTenant ? null : user.tenantId,
+        tenantName: wasActiveTenant ? null : user.tenantName,
+        roles: wasActiveTenant ? [] : user.roles,
+        permissions: wasActiveTenant ? [] : user.permissions,
+      };
+    });
     notify();
   },
 
@@ -290,19 +382,19 @@ export const authStorage = {
     hrDbStatus: string | null,
     hrDbReady: boolean,
   ) {
-    const user = this.getUser();
-    if (!user?.tenants) return;
-    const idx = user.tenants.findIndex((t) => t.tenantId === tenantId);
-    if (idx === -1) return;
-    const tenants = [...user.tenants];
-    const current = tenants[idx];
-    tenants[idx] = {
-      ...current,
-      hrDbStatus,
-      hrDbReady,
-      state: hrDbReady ? "Created" : current.state,
-    };
-    store().setItem(KEYS.user, JSON.stringify({ ...user, tenants }));
+    updateUserEverywhere((user) => ({
+      ...user,
+      tenants: user.tenants?.map((t) =>
+        t.tenantId === tenantId
+          ? {
+              ...t,
+              hrDbStatus,
+              hrDbReady,
+              state: hrDbReady ? "Created" : t.state,
+            }
+          : t,
+      ),
+    }));
     notify();
   },
 
@@ -329,8 +421,20 @@ export const authStorage = {
     return Date.now() >= expiryMs;
   },
 
+  /**
+   * Signs this tab out, and with it the seed, so other tabs follow (auth-session-sync.ts). An
+   * impersonation tab clears only itself: leaving it must not sign the operator's real tabs out.
+   */
   clear() {
-    Object.values(KEYS).forEach((key) => store().removeItem(key));
+    const shared = sharedStore();
+    try {
+      Object.values(KEYS).forEach((key) => {
+        sessionStorage.removeItem(key);
+        shared?.removeItem(key);
+      });
+    } catch {
+      // Storage blocked: nothing to remove.
+    }
     try {
       sessionStorage.removeItem(IMPERSONATION_KEY);
     } catch {

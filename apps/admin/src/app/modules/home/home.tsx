@@ -1,39 +1,33 @@
-import { Card, Descriptions, Tag, Typography } from "antd";
-import { useAuthUser } from "@onepunch/core/auth/use-auth-user";
+import { FEATURE_KEYS } from "@onepunch/core/constants/entitlement-keys.const";
+import { useHasPermission } from "@onepunch/core/hooks/use-has-permission";
+import { useSubscriptionState } from "@onepunch/core/subscription/hooks/use-subscription-state";
+import { CompanyProfileCard } from "./components/company-profile-card/company-profile-card";
+import { PlanCard } from "./components/plan-card/plan-card";
+import { QuickLinks } from "./components/quick-links/quick-links";
+import { RecentActivity } from "./components/recent-activity/recent-activity";
+import { StatTiles } from "./components/stat-tiles/stat-tiles";
+import { WelcomeBanner } from "./components/welcome-banner/welcome-banner";
 
-const { Title, Text } = Typography;
-
+/** The Admin app's landing page: who you are, the company at a glance, and where to go next. */
 export default function Home() {
-  const user = useAuthUser();
+  const canSeeAudit = useHasPermission("Audit Trail:View");
+  const { lockFor } = useSubscriptionState();
+  const showActivity = canSeeAudit && !lockFor([FEATURE_KEYS.AUDIT_TRAIL]);
 
   return (
-    <div className="mx-auto flex max-w-3xl flex-col gap-4">
-      <div>
-        <Title level={3} className="!mb-1">
-          Welcome{user?.name ? `, ${user.name}` : ""}
-        </Title>
-        <Text type="secondary">
-          Company, users, roles and subscription settings will appear here as
-          they move out of HRIS.
-        </Text>
+    <div className="mx-auto flex max-w-7xl flex-col gap-4">
+      <WelcomeBanner />
+      <StatTiles />
+      <div className="grid gap-4 lg:grid-cols-3">
+        <div className="flex min-w-0 flex-col gap-4 lg:col-span-2">
+          <QuickLinks />
+          {showActivity && <RecentActivity />}
+        </div>
+        <div className="flex min-w-0 flex-col gap-4">
+          <PlanCard />
+          <CompanyProfileCard />
+        </div>
       </div>
-
-      <Card title="Your session">
-        <Descriptions column={1} size="small">
-          <Descriptions.Item label="Email">{user?.email}</Descriptions.Item>
-          <Descriptions.Item label="Company">
-            {user?.tenantName ?? "—"}
-          </Descriptions.Item>
-          <Descriptions.Item label="Roles">
-            {user?.roles?.length
-              ? user.roles.map((role) => <Tag key={role}>{role}</Tag>)
-              : "—"}
-          </Descriptions.Item>
-          <Descriptions.Item label="Companies">
-            {user?.tenants?.length ?? 0}
-          </Descriptions.Item>
-        </Descriptions>
-      </Card>
     </div>
   );
 }

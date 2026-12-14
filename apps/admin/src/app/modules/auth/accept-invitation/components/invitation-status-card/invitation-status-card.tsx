@@ -35,7 +35,6 @@ export default function InvitationStatusCard({
             {icon}
           </div>
         )}
-        <Text className="login-kicker">One Punch HRIS</Text>
         <Title level={3} className="login-title">
           {title}
         </Title>

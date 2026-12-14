@@ -14,6 +14,7 @@ interface CompanySwitcherProps {
 export function CompanySwitcher({ onNewCompany }: CompanySwitcherProps) {
   const user = useAuthUser();
   const [switching, setSwitching] = useState<string | null>(null);
+  const [menuOpen, setMenuOpen] = useState(false);
   const companies = user?.tenants ?? [];
   if (companies.length === 0) return null;
 
@@ -39,10 +40,13 @@ export function CompanySwitcher({ onNewCompany }: CompanySwitcherProps) {
   };
 
   return (
-    <Tooltip title={activeName}>
+    // The tooltip names the active company, but steps aside while the list is open: it would
+    // otherwise sit on top of the first company.
+    <Tooltip title={activeName} open={menuOpen ? false : undefined}>
       <Dropdown
         trigger={["click"]}
         placement="bottomRight"
+        onOpenChange={setMenuOpen}
         menu={{
           className: "min-w-56",
           items: [

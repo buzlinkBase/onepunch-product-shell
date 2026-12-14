@@ -148,7 +148,6 @@ export default function Register() {
           >
             <MailOutlined />
           </div>
-          <Text className="login-kicker">One Punch HRIS</Text>
           <Title level={3} className="login-title">
             Check your email
           </Title>
@@ -173,7 +172,6 @@ export default function Register() {
         >
           <UserAddOutlined />
         </div>
-        <Text className="login-kicker">One Punch HRIS</Text>
         <Title level={3} className="login-title">
           Create Account
         </Title>

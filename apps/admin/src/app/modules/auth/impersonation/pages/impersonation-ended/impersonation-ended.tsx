@@ -12,7 +12,6 @@ export default function ImpersonationEnded() {
         <div className="login-icon-placeholder" aria-label="Session ended">
           <CheckCircleOutlined />
         </div>
-        <Text className="login-kicker">One Punch HRIS</Text>
         <Title level={3} className="login-title">
           Impersonation session ended
         </Title>

@@ -53,60 +53,67 @@ describe("classifySessionChange", () => {
 });
 
 describe("handleSessionStorageEvent", () => {
-  const makeDeps = (session: AuthUser | null): SessionSyncDeps => ({
-    readSession: () => session,
+  const makeDeps = (
+    tab: AuthUser | null,
+    shared: AuthUser | null,
+  ): SessionSyncDeps => ({
+    readTabSession: () => tab,
+    readSharedSession: () => shared,
+    dropTabSession: vi.fn(),
     clearCache: vi.fn(),
     restart: vi.fn(),
-    notifyChange: vi.fn(),
   });
 
-  it("clears the cache and restarts the tab when another tab signs in as someone else", () => {
-    const other = user({ email: "b@example.com", tenantId: null });
-    const deps = makeDeps(other);
+  it("leaves this tab in its own company when another tab switches company", () => {
+    const deps = makeDeps(user({ tenantId: "t1" }), user({ tenantId: "t2" }));
 
-    const known = handleSessionStorageEvent("auth_user", user(), deps);
+    const change = handleSessionStorageEvent("auth_user", deps);
 
-    expect(deps.clearCache).toHaveBeenCalledOnce();
-    expect(deps.restart).toHaveBeenCalledOnce();
-    expect(known).toBe(other);
-  });
-
-  it("restarts the tab when another tab signs out (storage cleared)", () => {
-    const deps = makeDeps(null);
-
-    handleSessionStorageEvent(null, user(), deps);
-
-    expect(deps.restart).toHaveBeenCalledOnce();
-  });
-
-  it("only re-notifies on a same-account refresh, without restarting", () => {
-    const refreshed = user({ permissions: ["Dashboard:View"] });
-    const deps = makeDeps(refreshed);
-
-    handleSessionStorageEvent("auth_token", user(), deps);
-
-    expect(deps.notifyChange).toHaveBeenCalledOnce();
+    expect(change).toBe("tenant-changed");
     expect(deps.restart).not.toHaveBeenCalled();
+    expect(deps.dropTabSession).not.toHaveBeenCalled();
     expect(deps.clearCache).not.toHaveBeenCalled();
   });
 
-  it("ignores storage keys that are not the session", () => {
-    const deps = makeDeps(user({ email: "b@example.com" }));
-    const original = user();
+  it("leaves this tab alone when another tab refreshes or updates the company list", () => {
+    const deps = makeDeps(user(), user({ permissions: ["Dashboard:View"] }));
 
-    const known = handleSessionStorageEvent("theme", original, deps);
+    handleSessionStorageEvent("auth_token", deps);
 
-    expect(known).toBe(original);
     expect(deps.restart).not.toHaveBeenCalled();
-    expect(deps.notifyChange).not.toHaveBeenCalled();
   });
 
-  it("does nothing when the session did not actually change", () => {
-    const deps = makeDeps(user());
+  it("drops this tab's session, clears the cache and restarts when another tab signs in as someone else", () => {
+    const deps = makeDeps(user(), user({ email: "b@example.com" }));
 
-    handleSessionStorageEvent("auth_user", user(), deps);
+    const change = handleSessionStorageEvent("auth_user", deps);
 
+    expect(change).toBe("account-switched");
+    expect(deps.dropTabSession).toHaveBeenCalledOnce();
+    expect(deps.clearCache).toHaveBeenCalledOnce();
+    expect(deps.restart).toHaveBeenCalledOnce();
+  });
+
+  it("signs this tab out too when another tab signs out (storage cleared)", () => {
+    const deps = makeDeps(user(), null);
+
+    handleSessionStorageEvent(null, deps);
+
+    expect(deps.dropTabSession).toHaveBeenCalledOnce();
+    expect(deps.restart).toHaveBeenCalledOnce();
+  });
+
+  it("restarts a signed-out tab when another tab signs in", () => {
+    const deps = makeDeps(null, user());
+
+    expect(handleSessionStorageEvent("auth_user", deps)).toBe("signed-in");
+    expect(deps.restart).toHaveBeenCalledOnce();
+  });
+
+  it("ignores storage keys that are not the session", () => {
+    const deps = makeDeps(user(), null);
+
+    expect(handleSessionStorageEvent("theme", deps)).toBe("none");
     expect(deps.restart).not.toHaveBeenCalled();
-    expect(deps.notifyChange).not.toHaveBeenCalled();
   });
 });

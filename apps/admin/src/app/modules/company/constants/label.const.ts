@@ -1,6 +1,8 @@
 export const COMPANY_LABEL = {
   TITLE: "Company",
   INFO: "Your company's name, contact details, address, registration and tax identity, shared by every One Punch app.",
+  GROUP_COMPANY: "Company",
+  GROUP_PREFERENCES: "Preferences",
   SECTION_PROFILE: "Profile",
   SECTION_ADDRESS: "Address",
   SECTION_REGISTRATION: "Registration and tax",

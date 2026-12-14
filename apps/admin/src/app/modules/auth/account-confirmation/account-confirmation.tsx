@@ -23,7 +23,6 @@ export default function AccountConfirmation() {
         >
           {isError ? <CloseCircleOutlined /> : <CheckCircleOutlined />}
         </div>
-        <Text className="login-kicker">One Punch HRIS</Text>
         <Title level={3} className="login-title">
           {isError ? "Confirmation failed" : "Account confirmed"}
         </Title>

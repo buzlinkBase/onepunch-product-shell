@@ -16,6 +16,7 @@ import {
 import { authStorage } from "@onepunch/core/auth/auth-storage";
 import { refreshAccessToken } from "@onepunch/core/auth/auth-refresh";
 import { resolveTenantDestination } from "@onepunch/core/auth/tenant-routing";
+import { withBrandHandoff } from "@onepunch/core/theme/brand-handoff";
 import {
   RETURN_TO_PARAM,
   rememberReturnTo,
@@ -287,7 +288,8 @@ const handBackRoute = createRoute({
   beforeLoad: async () => {
     const returnTo = takeReturnTo();
     if (returnTo) {
-      window.location.replace(returnTo);
+      // Carries the company's brand, so the app opens in its color, not the default.
+      window.location.replace(withBrandHandoff(returnTo));
       // Leaving the page: keep the router from rendering anything meanwhile.
       await new Promise(() => {});
     }

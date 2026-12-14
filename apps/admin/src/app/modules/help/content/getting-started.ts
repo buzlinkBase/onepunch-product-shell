@@ -36,6 +36,25 @@ export const GETTING_STARTED_ARTICLES: HelpArticle[] = [
         ],
       },
       {
+        heading: "Your Home page",
+        steps: [
+          {
+            text: "The figures at the top show your users, roles, organization units and storage. Click one to open its page.",
+          },
+          {
+            text: "Shortcuts lists every page you can open. Recent activity shows the latest entries of the audit trail.",
+          },
+          {
+            text: "Subscription shows your plan, when it renews or the trial ends, and the apps it includes. Click an app to open it.",
+          },
+          {
+            text: "Company profile shows how much of the company's details are filled in and what's still missing.",
+            link: { label: "Company", to: "/company" },
+          },
+        ],
+        tips: ["You only see the figures and shortcuts your role allows."],
+      },
+      {
         heading: "Move between the apps",
         steps: [
           {
@@ -125,6 +144,15 @@ export const GETTING_STARTED_ARTICLES: HelpArticle[] = [
         steps: [
           {
             text: "Click the company icon in the top bar and pick a company. Company data stays separate, and the screens reload for that company.",
+          },
+          {
+            text: "Each browser tab keeps its own company. Switching in one tab doesn't change your other open tabs, so you can work in two companies side by side. New tabs open in the company you chose last.",
+          },
+          {
+            text: "The Apps button opens the other app in the company you're working in.",
+          },
+          {
+            text: "If you lose access to a company while a tab is open, that tab reloads in another of your companies and says why. Unsaved changes on that page are never sent to the other company.",
           },
         ],
       },

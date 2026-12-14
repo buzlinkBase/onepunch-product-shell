@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Menu, type MenuProps } from "antd";
 import { Outlet, useNavigate, useRouterState } from "@tanstack/react-router";
 import { authApi } from "@onepunch/core/auth/api/auth.api";
@@ -19,15 +19,18 @@ import { StorageBanner } from "@onepunch/ui/subscription/components/storage-bann
 import { PlanRestrictionModal } from "@onepunch/ui/subscription/components/plan-restriction-modal";
 import { TermsAcceptanceGate } from "@onepunch/ui/legal/components/terms-acceptance-gate";
 import { ContextHelp } from "@/app/modules/help/components/context-help/context-help";
-import { ADMIN_NAV, findNavItem } from "./navigation";
+import {
+  ADMIN_NAV,
+  canSeeNavItem,
+  findNavGroup,
+  findNavItem,
+} from "./navigation";
 import { TENANT_HUB_OPTIONS } from "./tenant-hub-options";
 
 /** How long sign-out waits for the server to revoke the shared sign-in before leaving anyway. */
 const LOGOUT_REVOKE_WAIT_MS = 1500;
 
-function canSee(permission: string[] | undefined): boolean {
-  return !permission || authStorage.hasAnyPermission(...permission);
-}
+type MenuItem = Required<MenuProps>["items"][number];
 
 /** The Admin app's frame: the same side menu and header as every One Punch app. */
 export function MainLayout() {
@@ -39,31 +42,54 @@ export function MainLayout() {
   useApplyCompanyBrand();
   const { lockFor } = useSubscriptionState();
 
-  // Re-evaluated when the session changes (roles pushed by the hub re-mint the token).
+  // The same menu as HRIS: top-level pages first, then collapsible groups. Re-evaluated when the
+  // session changes (roles pushed by the hub re-mint the token).
   const menuItems = useMemo<MenuProps["items"]>(
     () =>
-      ADMIN_NAV.map((group) => ({
-        type: "group" as const,
-        key: group.label,
-        label: group.label,
-        children: group.items
-          .filter(
-            (item) =>
-              canSee(item.permission) &&
-              !(item.feature && lockFor([item.feature])),
+      ADMIN_NAV.flatMap((group): MenuItem[] => {
+        const pages = group.items
+          .filter((item) =>
+            canSeeNavItem(item, (feature) => !!lockFor([feature])),
           )
           .map((item) => ({
             key: item.path,
             icon: item.icon,
-            label: item.label,
-          })),
-      })).filter((group) => group.children.length > 0),
+            label: (
+              <span className="block overflow-hidden text-ellipsis">
+                {item.label}
+              </span>
+            ),
+          }));
+        if (pages.length === 0) return [];
+        if (group.flat) return pages;
+        return [
+          {
+            key: group.label,
+            icon: group.icon,
+            label: group.label,
+            children: pages,
+          },
+        ];
+      }),
     // eslint-disable-next-line react-hooks/exhaustive-deps -- user: re-filter on session change
     [user, lockFor],
   );
 
   const current = findNavItem(pathname);
-  const group = ADMIN_NAV.find((g) => current && g.items.includes(current));
+  const group = findNavGroup(current);
+
+  // The current page's group opens; opening another group closes the rest (like HRIS).
+  const [openKeys, setOpenKeys] = useState<string[]>(() =>
+    group && !group.flat ? [group.label] : [],
+  );
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- follow navigation
+    if (group && !group.flat) setOpenKeys([group.label]);
+  }, [group]);
+  const handleOpenChange = (keys: string[]) => {
+    const opened = keys.find((key) => !openKeys.includes(key));
+    setOpenKeys(opened ? [opened] : keys);
+  };
   const crumbs = [
     ...(group ? [{ label: group.label }] : []),
     ...(current
@@ -104,6 +130,8 @@ export function MainLayout() {
           inlineIndent={16}
           className="app-menu"
           selectedKeys={[current?.path ?? pathname]}
+          openKeys={openKeys}
+          onOpenChange={handleOpenChange}
           items={menuItems}
           onClick={({ key }) => navigate({ to: key })}
         />
