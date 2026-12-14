@@ -73,6 +73,9 @@ const CompanyDetails = lazy(
 const OrgUnitList = lazy(
   () => import("@/app/modules/organization/pages/org-unit-list/org-unit-list"),
 );
+const PeopleList = lazy(
+  () => import("@/app/modules/people/pages/people-list/people-list"),
+);
 const HelpCenter = lazy(
   () => import("@/app/modules/help/pages/help-center/help-center"),
 );
@@ -343,6 +346,7 @@ const routeTree = rootRoute.addChildren([
       "positions",
       "project-sites",
     ].map((kind) => appPage(`organization/${kind}`, OrgUnitList)),
+    appPage("people", PeopleList),
     appPage("profile", Profile),
     appPage("help", HelpCenter),
     appPage("help/$articleId", HelpCenter),

@@ -38,6 +38,36 @@ export const ADMIN_ARTICLES: HelpArticle[] = [
     related: ["organization"],
   },
   {
+    id: "people",
+    title: "People",
+    audience: "admin",
+    chapter: "Company",
+    summary: "Add the people in your company and their basic details.",
+    purpose: [
+      "Every One Punch app uses the same basic details. A person doesn't need a sign-in; to give one access, invite them under Users & Access.",
+    ],
+    permission: "Organization Setup:View",
+    paths: ["/people"],
+    sections: [
+      {
+        heading: "Add or edit a person",
+        steps: [
+          {
+            text: "Open People.",
+            link: { label: "People", to: "/people" },
+          },
+          {
+            text: "Click Add person, enter the employee number and name, pick the branch, department and position if you have them, and click Save.",
+          },
+          {
+            text: "When someone leaves, edit them and turn Active off.",
+          },
+        ],
+      },
+    ],
+    related: ["organization"],
+  },
+  {
     id: "organization",
     title: "Organization: branches, departments and sites",
     audience: "admin",
