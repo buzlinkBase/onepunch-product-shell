@@ -106,7 +106,6 @@ export default function CloseAccount() {
       });
       notification.success({
         message: CLOSURE_LABEL.REQUESTED,
-        placement: "topRight",
       });
       setOpen(false);
       form.reset();

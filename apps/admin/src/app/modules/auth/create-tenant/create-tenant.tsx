@@ -218,7 +218,6 @@ export default function CreateTenant() {
           notification.error({
             message: "Setup failed",
             description: `We couldn't finish setting up "${tenantName}". Please try again.`,
-            placement: "topRight",
           });
           return;
         }
@@ -230,7 +229,6 @@ export default function CreateTenant() {
             message: "Still setting up",
             description:
               "Your company is finishing setup in the background — we'll notify you once it's ready.",
-            placement: "topRight",
           });
         }
       }
@@ -352,7 +350,6 @@ export default function CreateTenant() {
       notification.error({
         message: "Couldn't create company",
         description: "Failed to create company. Please try again.",
-        placement: "topRight",
       });
     }
   };

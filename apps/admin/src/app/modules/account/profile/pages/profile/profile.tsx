@@ -59,7 +59,6 @@ function ProfileDetailsCard() {
       await updateProfile(values);
       notification.success({
         message: "Profile updated",
-        placement: "topRight",
       });
     } catch (err) {
       notification.error({
@@ -68,7 +67,6 @@ function ProfileDetailsCard() {
           err,
           "Failed to update profile. Please try again.",
         ),
-        placement: "topRight",
       });
     }
   };
@@ -155,7 +153,6 @@ function ChangePasswordForm({ email }: { email: string }) {
         message: "Password changed",
         description:
           "You've been signed out on your other devices. This one stays signed in.",
-        placement: "topRight",
       });
       reset();
     } catch (err) {
@@ -165,7 +162,6 @@ function ChangePasswordForm({ email }: { email: string }) {
           err,
           "Failed to change password. Please check your current password and try again.",
         ),
-        placement: "topRight",
       });
     }
   };
@@ -238,7 +234,7 @@ function SetPasswordForm() {
   const onSubmit = async (values: SetPasswordFormValues) => {
     try {
       await setPassword(values);
-      notification.success({ message: "Password set", placement: "topRight" });
+      notification.success({ message: "Password set" });
       reset();
     } catch (err) {
       notification.error({
@@ -247,7 +243,6 @@ function SetPasswordForm() {
           err,
           "Failed to set a password. Please try again.",
         ),
-        placement: "topRight",
       });
     }
   };

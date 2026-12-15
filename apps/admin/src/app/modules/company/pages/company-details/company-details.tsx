@@ -150,13 +150,11 @@ export default function CompanyDetailsPage() {
       getNotify().success({
         message: COMPANY_LABEL.SAVED,
         description: COMPANY_LABEL.SAVED_DESCRIPTION,
-        placement: "topRight",
       });
     } catch (err) {
       getNotify().error({
         message: COMPANY_LABEL.SAVE_FAILED,
         description: apiErrorMessage(err, COMPANY_LABEL.SAVE_FAILED_RETRY),
-        placement: "topRight",
       });
     }
   };

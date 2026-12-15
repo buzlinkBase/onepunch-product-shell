@@ -94,7 +94,6 @@ export default function UserDetail() {
       getNotify().error({
         message: "Member update failed",
         description,
-        placement: "topRight",
       });
     }
   };

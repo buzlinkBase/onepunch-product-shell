@@ -200,7 +200,6 @@ export default function BatchInviteModal({
         if (result.failed.length === 0) {
           notification.success({
             message: `Successfully sent ${result.sent} invitation(s).`,
-            placement: "topRight",
           });
           close();
         } else {
@@ -211,7 +210,6 @@ export default function BatchInviteModal({
         notification.error({
           message: "Invitations not sent",
           description: errorMessage(err),
-          placement: "topRight",
         }),
     };
 

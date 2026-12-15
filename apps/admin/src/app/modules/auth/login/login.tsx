@@ -94,7 +94,6 @@ export default function Login() {
           guardCode(err) === "INVITATION_EMAIL_MISMATCH"
             ? "This invitation was sent to a different email address than the one you just signed in with."
             : "You're signed in, but we couldn't automatically accept your pending invitation. You can try again from your invitations.",
-        placement: "topRight",
       });
     }
   };
@@ -124,7 +123,6 @@ export default function Login() {
       getNotify().error({
         message: "Login failed",
         description: authErrorMessage(err, "Invalid email or password."),
-        placement: "topRight",
       });
     }
   };

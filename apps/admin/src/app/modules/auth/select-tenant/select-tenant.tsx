@@ -45,7 +45,6 @@ export default function SelectTenant() {
       notification.error({
         message: "Couldn't switch company",
         description,
-        placement: "topRight",
       });
     } finally {
       setLoadingTenant(null);

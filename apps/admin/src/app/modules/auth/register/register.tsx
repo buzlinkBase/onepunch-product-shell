@@ -91,7 +91,6 @@ export default function Register() {
           err,
           "Registration failed. Please try again.",
         ),
-        placement: "topRight",
       });
     }
   };

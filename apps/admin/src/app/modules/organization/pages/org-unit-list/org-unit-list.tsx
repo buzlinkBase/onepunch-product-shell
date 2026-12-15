@@ -77,13 +77,11 @@ function OrgUnitList({ config }: { config: OrgUnitKindConfig }) {
       await remove(unit.id);
       getNotify().success({
         message: ORG_UNIT_LABEL.DELETED,
-        placement: "topRight",
       });
     } catch (err) {
       getNotify().error({
         message: ORG_UNIT_LABEL.DELETE_FAILED,
         description: apiErrorMessage(err, ORG_UNIT_LABEL.TRY_AGAIN),
-        placement: "topRight",
       });
     }
   };

@@ -40,7 +40,6 @@ export default function ForgotPassword() {
           err,
           "Failed to send reset email. Please try again.",
         ),
-        placement: "topRight",
       });
     }
   };

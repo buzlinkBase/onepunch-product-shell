@@ -83,7 +83,6 @@ export default function NewAccountForm({
           notification.error({
             message: "Couldn't accept invitation",
             description: problemDetail(err, "Failed to accept invitation."),
-            placement: "topRight",
           }),
       },
     );

@@ -143,7 +143,6 @@ export function useTenantHub(options: TenantHubOptions = {}) {
       notification.info({
         message: notice.title,
         description: notice.description,
-        placement: "topRight",
       });
     };
 

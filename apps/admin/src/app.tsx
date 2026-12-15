@@ -1,7 +1,7 @@
 import { useLayoutEffect, useMemo } from "react";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { RouterProvider } from "@tanstack/react-router";
-import { ConfigProvider } from "antd";
+import { ConfigProvider, notification } from "antd";
 import { GoogleOAuthProvider } from "@react-oauth/google";
 import { InfoCircleOutlined } from "@ant-design/icons";
 import { queryClient } from "@onepunch/core/query-client";
@@ -14,6 +14,9 @@ import { useThemeStore } from "@onepunch/core/stores/theme.store";
 import { NotificationProvider } from "@onepunch/ui/components/notification-provider";
 import { buildAntdTheme } from "@onepunch/ui/theme/antd-theme";
 import router from "@/app/routes/app-routes";
+
+// Top center, so a pop-up never covers the header's menu on the right.
+notification.config({ placement: "top" });
 
 export default function App() {
   const mode = useThemeStore((s) => s.mode);
@@ -37,7 +40,7 @@ export default function App() {
         theme={buildAntdTheme(palette, mode === "dark")}
       >
         <QueryClientProvider client={queryClient}>
-          <NotificationProvider />
+          <NotificationProvider placement="top" />
           <RouterProvider router={router} />
         </QueryClientProvider>
       </ConfigProvider>

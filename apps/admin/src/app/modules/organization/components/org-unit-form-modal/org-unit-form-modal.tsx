@@ -74,14 +74,12 @@ export function OrgUnitFormModal({ config, unit, open, onClose }: Props) {
       await save({ id: unit?.id, data });
       getNotify().success({
         message: ORG_UNIT_LABEL.SAVED,
-        placement: "topRight",
       });
       onClose();
     } catch (err) {
       getNotify().error({
         message: ORG_UNIT_LABEL.SAVE_FAILED,
         description: apiErrorMessage(err, ORG_UNIT_LABEL.TRY_AGAIN),
-        placement: "topRight",
       });
     }
   };

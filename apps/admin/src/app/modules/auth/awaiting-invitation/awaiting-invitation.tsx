@@ -31,7 +31,6 @@ export default function AwaitingInvitation() {
         notification.info({
           message: "Invitation resolved",
           description: "Please sign in again to refresh your access.",
-          placement: "topRight",
         });
         authStorage.clear();
         navigate({ to: "/login", replace: true });
@@ -75,7 +74,6 @@ export default function AwaitingInvitation() {
       notification.error({
         message: "Acceptance failed",
         description,
-        placement: "topRight",
       });
     } finally {
       setAccepting(false);

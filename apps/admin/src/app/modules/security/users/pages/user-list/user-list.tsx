@@ -130,7 +130,6 @@ export default function UserList() {
             description: row.portal
               ? "This user has been removed from the client."
               : "This member has been removed from the company.",
-            placement: "topRight",
           });
         },
         onError: (error) => {
@@ -142,7 +141,6 @@ export default function UserList() {
                 ? "This user could not be removed from the client."
                 : "This member could not be removed from the company.",
             ),
-            placement: "topRight",
           });
         },
       },
@@ -158,14 +156,12 @@ export default function UserList() {
             message:
               status === "Active" ? "User activated" : "User access revoked",
             description: record.fullName || record.email,
-            placement: "topRight",
           });
         },
         onError: () => {
           notification.error({
             message: "Unable to update user",
             description: `${record.fullName || record.email} could not be updated.`,
-            placement: "topRight",
           });
         },
       },
@@ -179,7 +175,6 @@ export default function UserList() {
       message: USER_BULK_LABEL.DONE(done, result.succeeded),
       description:
         result.failed > 0 ? USER_BULK_LABEL.PARTIAL(result.failed) : undefined,
-      placement: "topRight",
     });
     setSelectedIds([]);
   };

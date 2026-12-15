@@ -71,7 +71,6 @@ export default function InviteUserModal({
           notification.success({
             message: "Invitation sent",
             description: `An invitation email has been sent to ${values.email}.`,
-            placement: "topRight",
           });
           onClose();
         },
@@ -82,7 +81,6 @@ export default function InviteUserModal({
               err,
               "Could not send the invitation. Please try again.",
             ),
-            placement: "topRight",
           });
         },
       },

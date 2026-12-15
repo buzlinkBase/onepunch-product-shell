@@ -136,7 +136,6 @@ export default function TransferOwnership() {
       });
       notification.success({
         message: OWNERSHIP_LABEL.REQUESTED,
-        placement: "topRight",
       });
       form.reset();
     } catch {
@@ -149,7 +148,6 @@ export default function TransferOwnership() {
       await cancel.mutateAsync();
       notification.success({
         message: OWNERSHIP_LABEL.WITHDRAWN,
-        placement: "topRight",
       });
     } catch {
       // Shown by the HTTP client.

@@ -52,7 +52,6 @@ export default function ResetPassword() {
           err,
           "Failed to reset password. Please try again.",
         ),
-        placement: "topRight",
       });
     }
   };

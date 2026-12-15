@@ -91,7 +91,7 @@ export function applyErrorInterceptor(instance: AxiosInstance): void {
           : (problemDetails?.title ?? getStatusTitle(error.response?.status));
 
       try {
-        getNotify().error({ message, description, placement: "topRight" });
+        getNotify().error({ message, description });
       } catch {
         // NotificationProvider not yet mounted (e.g. network error on initial load)
       }
