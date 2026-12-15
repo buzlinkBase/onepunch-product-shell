@@ -9,6 +9,8 @@ export type ProductKey = "admin" | "hris" | "accounting" | "procurement";
 /** One One Punch app the signed-in person can move between. */
 export interface Product {
   key: ProductKey;
+  /** The product's code in the API when it differs from the key (HRIS is "hrms"). */
+  code?: string;
   name: string;
   /** One line on what the app is for, shown in the app switcher. */
   description: string;
@@ -34,6 +36,7 @@ export const PRODUCTS: readonly Product[] = [
   },
   {
     key: "hris",
+    code: "hrms",
     name: "HRIS",
     description: "People, time and payroll",
     url: trimSlash(import.meta.env.VITE_PRODUCT_URL_HRIS),
@@ -94,6 +97,26 @@ export function isAllowedReturnUrl(
       return false;
     }
   });
+}
+
+/** The code the API uses for a product. */
+export const productCode = (product: Product): string =>
+  product.code ?? product.key;
+
+/**
+ * The products a new customer may choose to try at sign-up: deployed here, and on sale (the API says
+ * which). Admin comes with every account, so it isn't a choice.
+ */
+export function signUpProducts(
+  onSale: readonly string[],
+  products: readonly Product[] = PRODUCTS,
+): Product[] {
+  return products.filter(
+    (product) =>
+      product.key !== "admin" &&
+      !!product.url &&
+      onSale.includes(productCode(product)),
+  );
 }
 
 /** The products a company's plan includes (and that are deployed), for the app switcher. */

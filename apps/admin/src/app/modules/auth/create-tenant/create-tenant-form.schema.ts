@@ -34,6 +34,8 @@ const baseCreateTenantFormSchema = z.object({
   // The owner agrees to the Terms of Service for the company being created (never sent with it:
   // see toRequest; the acceptance is recorded once the company exists -- TermsAcceptanceGate).
   agreeToTerms: z.boolean(),
+  // The products the account's first company tries (API codes). Not shown, and not sent, for a later company.
+  products: z.array(z.string()).min(1, "Choose at least one product"),
 });
 
 /** The Terms box is required only while the Terms of Service are live (useTermsLive). */

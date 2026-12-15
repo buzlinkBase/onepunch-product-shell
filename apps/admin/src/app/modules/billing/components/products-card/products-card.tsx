@@ -102,8 +102,59 @@ export function ProductsCard({
             align: "right" as const,
             fixed: "right" as const,
             render: (_: unknown, row: HeldProductResponse) => {
-              // The first product is the base of the subscription: its plan changes on the plan screen.
-              if (row.product === data.held[0]?.product) return null;
+              // The first product's plan changes on the plan screen. It can be removed when others remain: the
+              // subscription then moves to one of them when the paid period ends.
+              if (row.product === data.held[0]?.product) {
+                const others = data.held.slice(1).filter((h) => !h.changeAtUtc);
+                if (row.changeAtUtc) {
+                  return (
+                    <Button
+                      size="small"
+                      loading={
+                        withdraw.isPending && withdraw.variables === row.product
+                      }
+                      onClick={() => withdraw.mutate(row.product)}
+                    >
+                      {PRODUCT_LABEL.WITHDRAW}
+                    </Button>
+                  );
+                }
+                if (others.length === 0) return null;
+                if (others.length > 1) {
+                  return (
+                    <Dropdown
+                      menu={{
+                        items: others.map((o) => ({
+                          key: o.product,
+                          label: `${PRODUCT_LABEL.CHOOSE_FIRST}: ${productName(o.product)}`,
+                        })),
+                        onClick: ({ key }) =>
+                          schedule.mutate({
+                            product: row.product,
+                            newBaseProduct: key,
+                          }),
+                      }}
+                    >
+                      <Button size="small" danger>
+                        {PRODUCT_LABEL.REMOVE_FIRST}
+                      </Button>
+                    </Dropdown>
+                  );
+                }
+                return (
+                  <Popconfirm
+                    title={PRODUCT_LABEL.REMOVE_TITLE}
+                    description={PRODUCT_LABEL.REMOVE_FIRST_HINT}
+                    okText={PRODUCT_LABEL.REMOVE_FIRST}
+                    okButtonProps={{ danger: true }}
+                    onConfirm={() => schedule.mutate({ product: row.product })}
+                  >
+                    <Button size="small" danger>
+                      {PRODUCT_LABEL.REMOVE_FIRST}
+                    </Button>
+                  </Popconfirm>
+                );
+              }
               if (row.changeAtUtc) {
                 return (
                   <Button

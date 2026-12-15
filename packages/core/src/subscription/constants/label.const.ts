@@ -260,6 +260,10 @@ export const PRODUCT_LABEL = {
   REMOVE: "Remove at period end",
   DOWNGRADE: "Move to a cheaper plan",
   WITHDRAW: "Keep it",
+  REMOVE_FIRST: "Remove at period end",
+  CHOOSE_FIRST: "Remove, and make this the first product",
+  REMOVE_FIRST_HINT:
+    "Your subscription keeps the other product, at the price you pay for it. You keep this one until the end of the period you've paid for.",
   REMOVE_TITLE: "Remove this product?",
   REMOVE_HINT:
     "You keep it until the end of the period you've paid for. Its features lock after that; your data stays, under the usual retention rules.",

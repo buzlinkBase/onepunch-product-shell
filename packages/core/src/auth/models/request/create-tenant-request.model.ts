@@ -18,4 +18,9 @@ export interface CreateTenantRequest {
   acquisitionSourceOther?: string;
   // Omitted = the HRIS default (Compounded).
   otNdCalculationMethod?: string;
+  /**
+   * The products to try (API codes: "hrms", "accounting", ...), chosen by the account's first company only.
+   * Omitted = HRIS.
+   */
+  products?: string[];
 }

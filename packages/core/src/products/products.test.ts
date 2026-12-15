@@ -3,6 +3,8 @@ import { FEATURE_KEYS } from "../constants/entitlement-keys.const";
 import {
   availableProducts,
   isAllowedReturnUrl,
+  productCode,
+  signUpProducts,
   type Product,
 } from "./products";
 
@@ -28,6 +30,39 @@ const products: Product[] = [
     feature: FEATURE_KEYS.ACCOUNTING_CORE,
   },
 ];
+
+describe("signUpProducts", () => {
+  const withCode: Product[] = [
+    ...products.map((p) => (p.key === "hris" ? { ...p, code: "hrms" } : p)),
+    {
+      key: "procurement",
+      name: "Procurement",
+      description: "",
+      url: "https://procurement.onepunch.site",
+      feature: FEATURE_KEYS.PROCUREMENT_CORE,
+    },
+  ];
+
+  it("offers what is on sale and deployed, never Admin", () => {
+    const offered = signUpProducts(
+      ["hrms", "accounting", "procurement"],
+      withCode,
+    );
+
+    expect(offered.map((p) => p.key)).toEqual(["hris", "procurement"]);
+  });
+
+  it("leaves out what is deployed but not on sale", () => {
+    expect(signUpProducts(["hrms"], withCode).map((p) => p.key)).toEqual([
+      "hris",
+    ]);
+  });
+
+  it("names HRIS by the API's code", () => {
+    expect(productCode(withCode[1])).toBe("hrms");
+    expect(productCode(withCode[2])).toBe("accounting");
+  });
+});
 
 describe("isAllowedReturnUrl", () => {
   it("allows a page of a known app", () => {

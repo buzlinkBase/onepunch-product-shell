@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import {
   Alert,
   Card,
+  Checkbox,
   Collapse,
   Form,
   Input,
@@ -23,6 +24,8 @@ import {
   useFetchTenantCreationStatus,
 } from "@onepunch/core/auth/hooks/use-auth-mutations";
 import { authStorage } from "@onepunch/core/auth/auth-storage";
+import { productCode, signUpProducts } from "@onepunch/core/products/products";
+import { useProductsOnSale } from "@onepunch/core/subscription/hooks/use-product-catalog";
 import { TermsAgreementCheckbox } from "@onepunch/ui/legal/components/terms-agreement";
 import {
   usePublishedTerms,
@@ -67,6 +70,7 @@ type OptionalFieldName = Exclude<
   | "tenantName"
   | "agreeToTerms"
   | "otNdCalculationMethod"
+  | "products"
   | (typeof CLASSIFICATION_FIELDS)[number]
 >;
 
@@ -120,10 +124,15 @@ const OPTIONAL_SECTIONS: {
 ];
 
 // Blank optional fields are dropped so the server only receives what the user actually entered.
-const toRequest = (values: CreateTenantFormValues): CreateTenantRequest => {
+const toRequest = (
+  values: CreateTenantFormValues,
+  includeProducts: boolean,
+): CreateTenantRequest => {
   const request: CreateTenantRequest = {
     tenantName: values.tenantName.trim(),
   };
+  // Only the account's first company chooses; and only when there was a choice to make.
+  if (includeProducts) request.products = values.products;
   for (const section of OPTIONAL_SECTIONS) {
     for (const { name } of section.fields) {
       const value = values[name]?.trim();
@@ -175,8 +184,12 @@ export default function CreateTenant() {
       subIndustryCode: "",
       agreeToTerms: false,
       otNdCalculationMethod: DEFAULT_OT_ND_CALCULATION_METHOD,
+      products: ["hrms"],
     },
   });
+  // What the first company may try: only products on sale and deployed, and only worth asking when there is a choice.
+  const { data: onSale } = useProductsOnSale(!hasExistingTenants);
+  const productChoices = hasExistingTenants ? [] : signUpProducts(onSale ?? []);
   const otNdCalculationMethod = useWatch({
     control,
     name: "otNdCalculationMethod",
@@ -289,7 +302,9 @@ export default function CreateTenant() {
     try {
       // Recorded against the company on the first screen after setup (TermsAcceptanceGate).
       if (terms) pendingTermsAcceptance.set(terms.version);
-      const result = await createTenant(toRequest(values));
+      const result = await createTenant(
+        toRequest(values, !hasExistingTenants && productChoices.length > 1),
+      );
       const claims = authStorage.getTenantClaims(result.accessToken);
       const currentUser = authStorage.getUser()!;
 
@@ -566,6 +581,34 @@ export default function CreateTenant() {
             }}
           />
         </div>
+
+        {productChoices.length > 1 && (
+          <Form.Item
+            label="Products to try"
+            validateStatus={errors.products ? "error" : ""}
+            help={
+              errors.products?.message ??
+              "You can add or remove products later from Billing."
+            }
+            className="login-form-item"
+          >
+            <Controller
+              name="products"
+              control={control}
+              render={({ field }) => (
+                <Checkbox.Group
+                  value={field.value}
+                  onChange={field.onChange}
+                  disabled={provisioning}
+                  options={productChoices.map((p) => ({
+                    value: productCode(p),
+                    label: p.name,
+                  }))}
+                />
+              )}
+            />
+          </Form.Item>
+        )}
 
         <Collapse
           ghost
