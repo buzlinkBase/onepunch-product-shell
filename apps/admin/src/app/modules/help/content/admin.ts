@@ -71,6 +71,46 @@ export const ADMIN_ARTICLES: HelpArticle[] = [
     related: ["company-details"],
   },
   {
+    id: "employees",
+    title: "Employees",
+    audience: "admin",
+    chapter: "Company",
+    summary: "Keep the list of people who work for the company.",
+    purpose: [
+      "Employees are shared by every One Punch app. With HRIS you can add and edit them in either app; pay and HR details stay in HRIS.",
+    ],
+    permission: "Workforce Setup:View",
+    paths: ["/employees"],
+    sections: [
+      {
+        heading: "Add an employee",
+        steps: [
+          {
+            text: "Open Organization › Employees.",
+            link: { label: "Employees", to: "/employees" },
+          },
+          {
+            text: "Click Add employee, enter at least the first and last name, and click Save.",
+          },
+        ],
+        tips: [
+          "Add branches, departments and positions first to pick them here.",
+          "Employee numbers and emails can't be shared by two employees.",
+          "With HRIS, a person added here is left out of DTR and payroll until HR completes and saves their record there.",
+        ],
+      },
+      {
+        heading: "When someone leaves",
+        steps: [{ text: "Edit the employee, tick Separated and click Save." }],
+        tips: [
+          "Separated employees don't count toward your plan's limit. Delete only a record added by mistake.",
+          "With HRIS, separate, rehire or delete the employee in HRIS instead.",
+        ],
+      },
+    ],
+    related: ["organization"],
+  },
+  {
     id: "audit-trail",
     title: "Audit trail",
     audience: "admin",

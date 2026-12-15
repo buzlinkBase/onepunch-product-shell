@@ -1,10 +1,11 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { orgUnitApi } from "../services/org-unit.api";
 import type { OrgUnitInput } from "../models/api/org-unit.model";
+import type { OrgUnitSlug } from "../constants/org-unit-kinds.const";
 
 export const ORG_UNITS_QUERY_KEY = ["org-units"] as const;
 
-export function useOrgUnits(slug: string | undefined) {
+export function useOrgUnits(slug: OrgUnitSlug | undefined) {
   return useQuery({
     queryKey: [...ORG_UNITS_QUERY_KEY, slug],
     queryFn: () => orgUnitApi.list(slug!),

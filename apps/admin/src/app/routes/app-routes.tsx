@@ -70,6 +70,9 @@ const Home = lazy(() => import("@/app/modules/home/home"));
 const CompanyDetails = lazy(
   () => import("@/app/modules/company/pages/company-details/company-details"),
 );
+const EmployeeList = lazy(
+  () => import("@/app/modules/employees/pages/employee-list/employee-list"),
+);
 const OrgUnitList = lazy(
   () => import("@/app/modules/organization/pages/org-unit-list/org-unit-list"),
 );
@@ -336,6 +339,7 @@ const routeTree = rootRoute.addChildren([
   appRoute.addChildren([
     appPage("/", Home),
     appPage("company", CompanyDetails),
+    appPage("employees", EmployeeList),
     ...[
       "branches",
       "departments",

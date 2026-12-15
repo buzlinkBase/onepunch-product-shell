@@ -1,10 +1,14 @@
 import type { OrgUnitKind } from "../models/api/org-unit.model";
 
+/** The API path segments TenantApi accepts (singular, unlike the Admin routes). */
+export type OrgUnitSlug =
+  "branch" | "department" | "section" | "position" | "project-site";
+
 /** What each kind of organization unit has; mirrors Tenant Service's OrgUnitKinds. */
 export interface OrgUnitKindConfig {
   kind: OrgUnitKind;
   /** The API path segment: org-units/{slug}. */
-  slug: string;
+  slug: OrgUnitSlug;
   /** The Admin route: /organization/{route}. */
   route: string;
   title: string;

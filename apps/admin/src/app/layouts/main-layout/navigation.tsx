@@ -9,6 +9,7 @@ import {
   AuditOutlined,
   BankOutlined,
   CloudServerOutlined,
+  ContactsOutlined,
   EnvironmentOutlined,
   IdcardOutlined,
   PartitionOutlined,
@@ -59,6 +60,12 @@ export const ADMIN_NAV: AdminNavGroup[] = [
     label: "Organization",
     icon: <ApartmentOutlined />,
     items: [
+      {
+        label: "Employees",
+        path: "/employees",
+        icon: <ContactsOutlined />,
+        permission: ["Workforce Setup:View"],
+      },
       {
         label: "Branches",
         path: "/organization/branches",
