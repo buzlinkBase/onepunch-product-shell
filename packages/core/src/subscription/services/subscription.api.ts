@@ -2,6 +2,19 @@ import httpClient from "../../http/http-client";
 import { PLATFORM_API_PREFIX, buildApiUrl } from "../../http/api-url.util";
 import type { PlanChangeRequest } from "../models/api/request/plan-change-request.model";
 import type {
+  ProductPlanRequest,
+  ScheduleProductRequest,
+} from "../models/api/request/product-request.model";
+import type {
+  AddOnQuoteResponse,
+  AddOnsResponse,
+} from "../models/api/response/addon-response.model";
+import type {
+  ProductChangeQuoteResponse,
+  ProductsResponse,
+  ScheduledProductChangeResponse,
+} from "../models/api/response/product-response.model";
+import type {
   ConfirmAutoRenewRequest,
   StartAutoRenewRequest,
 } from "../models/api/request/auto-renew-request.model";
@@ -192,6 +205,84 @@ export const subscriptionApi = {
 
   withdrawStorageReduction(addOnId: string): Promise<void> {
     return httpClient.delete<void>(`${ENDPOINT}/storage/reduction/${addOnId}`);
+  },
+
+  /** The products the account holds and the plans of other products it may add -- needs Billing:View. */
+  getProducts(): Promise<ProductsResponse> {
+    return httpClient.getUnwrapped<ProductsResponse>(`${ENDPOINT}/products`);
+  },
+
+  /** What adding a product, or moving one to a higher plan, costs today. Changes nothing -- needs Billing:Manage. */
+  quoteProduct(
+    payload: ProductPlanRequest,
+  ): Promise<ProductChangeQuoteResponse> {
+    return httpClient.postUnwrapped<ProductChangeQuoteResponse>(
+      `${ENDPOINT}/products/quote`,
+      payload,
+      { _skipErrorNotification: true },
+    );
+  },
+
+  /** Opens the payment gateway's page for the days left; with no page the product is already in effect -- needs Billing:Manage. */
+  startProductCheckout(
+    payload: ProductPlanRequest,
+  ): Promise<CheckoutStartedResponse> {
+    return httpClient.postUnwrapped<CheckoutStartedResponse>(
+      `${ENDPOINT}/products/checkout`,
+      payload,
+    );
+  },
+
+  /** Removes a product, or moves it to a cheaper plan, at the end of the paid period -- needs Billing:Manage. */
+  scheduleProductChange(
+    payload: ScheduleProductRequest,
+  ): Promise<ScheduledProductChangeResponse> {
+    return httpClient.postUnwrapped<ScheduledProductChangeResponse>(
+      `${ENDPOINT}/products/schedule`,
+      payload,
+    );
+  },
+
+  withdrawProductChange(product: string): Promise<void> {
+    return httpClient.delete<void>(`${ENDPOINT}/products/${product}/schedule`);
+  },
+
+  /** The add-ons the account holds and those it may buy, at the price it would pay -- needs Billing:View. */
+  getAddOns(): Promise<AddOnsResponse> {
+    return httpClient.getUnwrapped<AddOnsResponse>(`${ENDPOINT}/addons`);
+  },
+
+  /** What an add-on costs today (the days left of the paid period). Changes nothing -- needs Billing:Manage. */
+  quoteAddOn(code: string): Promise<AddOnQuoteResponse> {
+    return httpClient.postUnwrapped<AddOnQuoteResponse>(
+      `${ENDPOINT}/addons/quote`,
+      { code },
+      { _skipErrorNotification: true },
+    );
+  },
+
+  /** Opens the payment gateway's page; with no page the add-on is already in effect -- needs Billing:Manage. */
+  startAddOnCheckout(code: string): Promise<CheckoutStartedResponse> {
+    return httpClient.postUnwrapped<CheckoutStartedResponse>(
+      `${ENDPOINT}/addons/checkout`,
+      { code },
+    );
+  },
+
+  /** Ends an add-on at the end of the paid period. */
+  removeAddOn(code: string): Promise<void> {
+    return httpClient.delete<void>(`${ENDPOINT}/addons/${code}`);
+  },
+
+  keepAddOn(code: string): Promise<void> {
+    return httpClient.post<void>(`${ENDPOINT}/addons/${code}/keep`);
+  },
+
+  /** Agrees to keep an add-on at its list price when its agreed price ends. */
+  acceptAddOnListPrice(code: string): Promise<void> {
+    return httpClient.post<void>(
+      `${ENDPOINT}/addons/${code}/accept-list-price`,
+    );
   },
 
   /** Where an online payment stands; the server asks the gateway while it's unpaid. */

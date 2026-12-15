@@ -17,6 +17,10 @@ import type {
 } from "../models/api/response/subscription-response.model";
 import { tokenizeCard } from "../services/paymongo-card.api";
 import type {
+  ProductPlanRequest,
+  ScheduleProductRequest,
+} from "../models/api/request/product-request.model";
+import type {
   StoragePurchaseRequest,
   StorageReductionRequest,
 } from "../models/api/request/storage-request.model";
@@ -304,6 +308,90 @@ export function useRequestStorageReduction() {
 export function useWithdrawStorageReduction() {
   return useSubscriptionMutation((addOnId: string) =>
     subscriptionApi.withdrawStorageReduction(addOnId),
+  );
+}
+
+/** The add-ons the account holds and may buy -- only for callers with Billing:View. */
+export function useAddOns(enabled = true) {
+  const tenantId = authStorage.getTenantId();
+  return useQuery({
+    queryKey: [...SUBSCRIPTION_QUERY_KEY, "addons", tenantId],
+    queryFn: () => subscriptionApi.getAddOns(),
+    enabled: enabled && !!tenantId,
+  });
+}
+
+/** Prices an add-on (the days left). Nothing changes until it's paid. */
+export function useQuoteAddOn() {
+  return useMutation({
+    mutationFn: (code: string) => subscriptionApi.quoteAddOn(code),
+  });
+}
+
+/** Pay online for an add-on: opens the gateway's page -- the browser leaves the app for it. */
+export function useStartAddOnCheckout() {
+  const onStarted = usePaymentStarted();
+  return useMutation({
+    mutationFn: (code: string) => subscriptionApi.startAddOnCheckout(code),
+    onSuccess: onStarted,
+  });
+}
+
+export function useRemoveAddOn() {
+  return useSubscriptionMutation((code: string) =>
+    subscriptionApi.removeAddOn(code),
+  );
+}
+
+export function useKeepAddOn() {
+  return useSubscriptionMutation((code: string) =>
+    subscriptionApi.keepAddOn(code),
+  );
+}
+
+export function useAcceptAddOnListPrice() {
+  return useSubscriptionMutation((code: string) =>
+    subscriptionApi.acceptAddOnListPrice(code),
+  );
+}
+
+/** The products the account holds and the plans it may add -- only for callers with Billing:View. */
+export function useProducts(enabled = true) {
+  const tenantId = authStorage.getTenantId();
+  return useQuery({
+    queryKey: [...SUBSCRIPTION_QUERY_KEY, "products", tenantId],
+    queryFn: () => subscriptionApi.getProducts(),
+    enabled: enabled && !!tenantId,
+  });
+}
+
+/** Prices adding a product or a higher plan (the days left). Nothing changes until it's paid. */
+export function useQuoteProduct() {
+  return useMutation({
+    mutationFn: (payload: ProductPlanRequest) =>
+      subscriptionApi.quoteProduct(payload),
+  });
+}
+
+/** Pay online for a product: opens the gateway's page -- the browser leaves the app for it. */
+export function useStartProductCheckout() {
+  const onStarted = usePaymentStarted();
+  return useMutation({
+    mutationFn: (payload: ProductPlanRequest) =>
+      subscriptionApi.startProductCheckout(payload),
+    onSuccess: onStarted,
+  });
+}
+
+export function useScheduleProductChange() {
+  return useSubscriptionMutation((payload: ScheduleProductRequest) =>
+    subscriptionApi.scheduleProductChange(payload),
+  );
+}
+
+export function useWithdrawProductChange() {
+  return useSubscriptionMutation((product: string) =>
+    subscriptionApi.withdrawProductChange(product),
   );
 }
 

@@ -19,6 +19,8 @@ import { useHasPermission } from "@onepunch/core/hooks/use-has-permission";
 import { PaymentDueAlert } from "../../components/payment-due-alert";
 import { CLOSURE_LABEL } from "../../constants/closure-label.const";
 import { OWNERSHIP_LABEL } from "../../constants/ownership-label.const";
+import { AddOnsCard } from "../../components/add-ons-card";
+import { ProductsCard } from "../../components/products-card";
 import { StorageCard } from "../../components/storage-card";
 import {
   BILLING_LABEL,
@@ -437,6 +439,19 @@ export default function BillingOverview() {
             </Space>
           )}
         </Card>
+
+        <ProductsCard
+          canManage={canManage}
+          onlinePaymentEnabled={billing.onlinePaymentEnabled}
+          currency={billing.currency}
+          billingCycle={billing.billingCycle}
+        />
+
+        <AddOnsCard
+          canManage={canManage}
+          onlinePaymentEnabled={billing.onlinePaymentEnabled}
+          currency={billing.currency}
+        />
 
         <StorageCard
           canManage={canManage}

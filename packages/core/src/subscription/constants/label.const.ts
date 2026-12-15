@@ -237,6 +237,68 @@ export const LIMIT_SHORT_LABELS: Record<string, string> = {
   [LIMIT_KEYS.BIOMETRIC_DEVICES_MAX]: "Devices",
 };
 
+/** What each product is called, by the name the API gives it. */
+export const PRODUCT_NAME: Record<string, string> = {
+  hrms: "HRIS",
+  accounting: "Accounting",
+  procurement: "Procurement",
+  billing: "Billing",
+};
+
+export const productName = (product: string): string =>
+  PRODUCT_NAME[product] ?? product;
+
+export const PRODUCT_LABEL = {
+  TITLE: "Products",
+  SUBTITLE:
+    "Each product has one plan. Adding one, or moving to a higher plan, is charged only for the days left in your paid period and never changes your renewal date. Removing or downgrading takes effect when the paid period ends.",
+  ADD: "Add a product",
+  PRICE: "Price per period",
+  NEXT_CHANGE: "Next change",
+  ENDS: "Ends",
+  MOVES_TO: "Moves to",
+  REMOVE: "Remove at period end",
+  DOWNGRADE: "Move to a cheaper plan",
+  WITHDRAW: "Keep it",
+  REMOVE_TITLE: "Remove this product?",
+  REMOVE_HINT:
+    "You keep it until the end of the period you've paid for. Its features lock after that; your data stays, under the usual retention rules.",
+  NONE_AVAILABLE: "There are no other products on sale for your account yet.",
+  CHOOSE_PLAN: "Choose a plan",
+  DUE_NOW: "Due now",
+  NEXT_RENEWAL: "Next renewal",
+  DAYS_LEFT: "days left in this period, which still ends on",
+  PAY: "Pay",
+  ADDED_FREE: "Added. There was nothing to pay for the days left.",
+  UNAVAILABLE:
+    "Online payment isn't available yet. Please contact support to add a product.",
+} as const;
+
+export const ADDON_LABEL = {
+  TITLE: "Add-ons",
+  SUBTITLE:
+    "Extra features on top of your plan, billed with it. Adding one is charged for the days left in your paid period and never changes your renewal date. Discounts on your plan don't apply to add-ons.",
+  PRICE: "Price per period",
+  AGREED: "Agreed price",
+  FREE: "Free",
+  INCLUDED: "In your plan",
+  ADD: "Add an add-on",
+  ENDS: "Ends",
+  REMOVE: "Remove at period end",
+  KEEP: "Keep it",
+  REMOVE_TITLE: "Remove this add-on?",
+  REMOVE_HINT: "You keep it until the end of the period you've paid for.",
+  NONE_AVAILABLE: "No add-ons are available for your account right now.",
+  PRICE_ENDS: "Your agreed price ends on",
+  PRICE_ENDED: "Your agreed price has ended.",
+  ACCEPT: "Keep it at the list price",
+  ACCEPT_HINT: "Otherwise this add-on ends when the agreed price does.",
+  LIST_PRICE: "List price",
+  DUE_NOW: "Due now",
+  NEXT_RENEWAL: "Next renewal",
+  PAY: "Pay",
+} as const;
+
 export const STORAGE_LABEL = {
   TITLE: "Storage",
   SUBTITLE:
