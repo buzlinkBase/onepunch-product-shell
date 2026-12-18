@@ -253,20 +253,35 @@ export const subscriptionApi = {
   },
 
   /** What an add-on costs today (the days left of the paid period). Changes nothing -- needs Billing:Manage. */
-  quoteAddOn(code: string): Promise<AddOnQuoteResponse> {
+  quoteAddOn(code: string, quantity = 1): Promise<AddOnQuoteResponse> {
     return httpClient.postUnwrapped<AddOnQuoteResponse>(
       `${ENDPOINT}/addons/quote`,
-      { code },
+      { code, quantity },
       { _skipErrorNotification: true },
     );
   },
 
   /** Opens the payment gateway's page; with no page the add-on is already in effect -- needs Billing:Manage. */
-  startAddOnCheckout(code: string): Promise<CheckoutStartedResponse> {
+  startAddOnCheckout(
+    code: string,
+    quantity = 1,
+  ): Promise<CheckoutStartedResponse> {
     return httpClient.postUnwrapped<CheckoutStartedResponse>(
       `${ENDPOINT}/addons/checkout`,
-      { code },
+      { code, quantity },
     );
+  },
+
+  /** Holds fewer units of an add-on paid on every renewal from the end of the paid period (0 ends it). */
+  scheduleAddOnQuantity(code: string, quantity: number): Promise<void> {
+    return httpClient.put<void>(`${ENDPOINT}/addons/${code}/quantity`, {
+      quantity,
+    });
+  },
+
+  /** Keeps the units a scheduled reduction would have removed. */
+  keepAddOnQuantity(code: string): Promise<void> {
+    return httpClient.delete<void>(`${ENDPOINT}/addons/${code}/quantity`);
   },
 
   /** Ends an add-on at the end of the paid period. */

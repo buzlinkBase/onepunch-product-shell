@@ -324,7 +324,8 @@ export function useAddOns(enabled = true) {
 /** Prices an add-on (the days left). Nothing changes until it's paid. */
 export function useQuoteAddOn() {
   return useMutation({
-    mutationFn: (code: string) => subscriptionApi.quoteAddOn(code),
+    mutationFn: ({ code, quantity }: { code: string; quantity?: number }) =>
+      subscriptionApi.quoteAddOn(code, quantity),
   });
 }
 
@@ -332,7 +333,8 @@ export function useQuoteAddOn() {
 export function useStartAddOnCheckout() {
   const onStarted = usePaymentStarted();
   return useMutation({
-    mutationFn: (code: string) => subscriptionApi.startAddOnCheckout(code),
+    mutationFn: ({ code, quantity }: { code: string; quantity?: number }) =>
+      subscriptionApi.startAddOnCheckout(code, quantity),
     onSuccess: onStarted,
   });
 }
@@ -340,6 +342,20 @@ export function useStartAddOnCheckout() {
 export function useRemoveAddOn() {
   return useSubscriptionMutation((code: string) =>
     subscriptionApi.removeAddOn(code),
+  );
+}
+
+/** Hold fewer units of an add-on paid on every renewal, from the end of the paid period. */
+export function useScheduleAddOnQuantity() {
+  return useSubscriptionMutation(
+    ({ code, quantity }: { code: string; quantity: number }) =>
+      subscriptionApi.scheduleAddOnQuantity(code, quantity),
+  );
+}
+
+export function useKeepAddOnQuantity() {
+  return useSubscriptionMutation((code: string) =>
+    subscriptionApi.keepAddOnQuantity(code),
   );
 }
 

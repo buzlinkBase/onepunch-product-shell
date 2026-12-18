@@ -4,7 +4,8 @@ import {
 } from "../constants/entitlement-keys.const";
 import { withBrandHandoff } from "../theme/brand-handoff";
 
-export type ProductKey = "admin" | "hris" | "accounting" | "procurement";
+export type ProductKey =
+  "admin" | "hris" | "accounting" | "procurement" | "waterworks";
 
 /** One One Punch app the signed-in person can move between. */
 export interface Product {
@@ -55,6 +56,13 @@ export const PRODUCTS: readonly Product[] = [
     description: "Requests, orders and suppliers",
     url: trimSlash(import.meta.env.VITE_PRODUCT_URL_PROCUREMENT),
     feature: FEATURE_KEYS.PROCUREMENT_CORE,
+  },
+  {
+    key: "waterworks",
+    name: "Water Works",
+    description: "Water billing, readings and collections",
+    url: trimSlash(import.meta.env.VITE_PRODUCT_URL_WATERWORKS),
+    feature: FEATURE_KEYS.WATERWORKS_CORE,
   },
 ];
 

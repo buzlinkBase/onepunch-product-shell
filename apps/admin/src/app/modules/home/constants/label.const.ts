@@ -19,11 +19,6 @@ export const HOME_LABEL = {
 
   SHORTCUTS: "Shortcuts",
 
-  ACTIVITY: "Recent activity",
-  ACTIVITY_EMPTY: "Nothing recorded yet.",
-  ACTIVITY_VIEW_ALL: "View audit trail",
-  ACTIVITY_SOMEONE: "System",
-
   PLAN: "Subscription",
   PLAN_NONE: "No plan",
   TRIAL_ENDS: (date: string) => `Free trial ends ${date}`,

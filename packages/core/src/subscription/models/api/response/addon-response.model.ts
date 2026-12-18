@@ -21,7 +21,18 @@ export interface HeldAddOnResponse {
   removesAtUtc: string | null;
   /** The plan already includes the feature, so nothing is charged. */
   included: boolean;
+  /** Units held, for an add-on sold by quantity (extra companies). 1 otherwise. */
+  quantity: number;
+  /** Paid once when bought: nothing on renewals, and it can't be reduced here. */
+  oneTime: boolean;
+  /** Units to hold from `pendingEffectiveAtUtc` on (a reduction at the end of the paid period). */
+  pendingQuantity: number | null;
+  pendingEffectiveAtUtc: string | null;
+  /** The limit one unit raises (e.g. "companies.max"), or null for a feature add-on. */
+  limitKey: string | null;
 }
+
+export type AddOnBillingKind = "Recurring" | "OneTime";
 
 /** An add-on the account may buy, at the price it would pay. */
 export interface AvailableAddOnResponse {
@@ -34,6 +45,13 @@ export interface AvailableAddOnResponse {
   terms: string | null;
   currency: string;
   pricesIncludeVat: boolean;
+  billingKind: AddOnBillingKind;
+  /** The most units one account may hold; null means no cap. */
+  maxQuantity: number | null;
+  /** The limit one unit raises, or null for a feature add-on: the add-on is then sold by quantity. */
+  limitKey: string | null;
+  /** Units the account already holds of this add-on (more can be added). */
+  heldQuantity: number;
 }
 
 export interface AddOnsResponse {
@@ -56,4 +74,7 @@ export interface AddOnQuoteResponse {
   currency: string;
   pricesIncludeVat: boolean;
   lines: ProductChangeLineResponse[];
+  quantity: number;
+  /** Paid in full now, with nothing on renewals. */
+  oneTime: boolean;
 }

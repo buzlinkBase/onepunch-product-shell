@@ -17,4 +17,5 @@ interface ImportMetaEnv {
   readonly VITE_PRODUCT_URL_HRIS?: string;
   readonly VITE_PRODUCT_URL_ACCOUNTING?: string;
   readonly VITE_PRODUCT_URL_PROCUREMENT?: string;
+  readonly VITE_PRODUCT_URL_WATERWORKS?: string;
 }

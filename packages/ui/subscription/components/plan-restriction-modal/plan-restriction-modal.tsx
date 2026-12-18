@@ -10,6 +10,7 @@ import {
   SUBSCRIPTION_PROBLEM_TYPES,
 } from "@onepunch/core/constants/entitlement-keys.const";
 import {
+  ADDON_LABEL,
   BILLING_LABEL,
   FEATURE_LABELS,
   LIMIT_LABELS,
@@ -80,8 +81,17 @@ export function PlanRestrictionModal() {
   const isStorage =
     restriction.type === SUBSCRIPTION_PROBLEM_TYPES.PLAN_LIMIT_REACHED &&
     restriction.limit === LIMIT_KEYS.STORAGE_MAX_MB;
+  // Another company isn't a bigger plan either: every plan includes one, and more are the Extra companies add-on on Billing.
+  const isCompanies =
+    restriction.type === SUBSCRIPTION_PROBLEM_TYPES.PLAN_LIMIT_REACHED &&
+    restriction.limit === LIMIT_KEYS.COMPANIES_MAX;
   const goToPlans = () => {
     clear();
+    if (isCompanies) {
+      // Straight to choosing extra companies, not just the billing page.
+      navigate({ to: "/billing", search: { buy: "extra-companies" } as never });
+      return;
+    }
     navigate({ to: isStorage ? "/billing" : "/billing/plans" });
   };
 
@@ -94,7 +104,9 @@ export function PlanRestrictionModal() {
           <LockOutlined className="text-(--ant-color-primary)" />
           {isStorage
             ? STORAGE_LABEL.FULL_TITLE
-            : (TITLES[restriction.type] ?? "Not available")}
+            : isCompanies
+              ? ADDON_LABEL.COMPANIES_TITLE
+              : (TITLES[restriction.type] ?? "Not available")}
         </span>
       }
       footer={[
@@ -103,7 +115,11 @@ export function PlanRestrictionModal() {
         </Button>,
         canViewBilling && (
           <Button key="plans" type="primary" onClick={goToPlans}>
-            {isStorage ? STORAGE_LABEL.UPGRADE : BILLING_LABEL.CHOOSE_PLAN}
+            {isStorage
+              ? STORAGE_LABEL.UPGRADE
+              : isCompanies
+                ? ADDON_LABEL.BUY_COMPANIES
+                : BILLING_LABEL.CHOOSE_PLAN}
           </Button>
         ),
       ]}
@@ -112,7 +128,9 @@ export function PlanRestrictionModal() {
       <Paragraph className="mt-2 mb-0">{restriction.detail}</Paragraph>
       {!canViewBilling && (
         <Paragraph type="secondary" className="mt-3 mb-0">
-          Ask your company&apos;s owner or billing admin to change the plan.
+          {isCompanies
+            ? ADDON_LABEL.COMPANIES_ASK_OWNER
+            : "Ask your company’s owner or billing admin to change the plan."}
         </Paragraph>
       )}
     </Modal>

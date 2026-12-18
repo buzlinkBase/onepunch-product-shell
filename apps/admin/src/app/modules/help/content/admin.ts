@@ -530,6 +530,49 @@ export const ADMIN_ARTICLES: HelpArticle[] = [
     related: ["billing-plans", "auto-renew", "close-account"],
   },
   {
+    id: "extra-companies",
+    title: "Extra companies",
+    audience: "admin",
+    chapter: "Billing & storage",
+    summary: "Your account includes one company. Buy more when you need them.",
+    purpose: [
+      "Every plan includes one company. Each extra company is an add-on, bought by quantity, so the plan you choose never limits how many companies you can run.",
+    ],
+    permission: ["Billing:View", "Billing:Manage"],
+    paths: ["/billing"],
+    sections: [
+      {
+        heading: "Buy extra companies",
+        steps: [
+          {
+            text: "Open Subscription › Billing, go to Add-ons and click Add an add-on.",
+            link: { label: "Billing", to: "/billing" },
+          },
+          {
+            text: "Choose Extra companies, enter how many and click Pay. If it is billed on every renewal, you pay only for the days left in your period and it is added to your renewals. If it is paid once, you pay the full price now and nothing is added to renewals.",
+          },
+          {
+            text: "Buying more later adds to what you have, at the price you already pay for each.",
+          },
+        ],
+        tips: [
+          "Don’t see Extra companies? It is offered to chosen accounts. Contact support.",
+        ],
+      },
+      {
+        heading: "Reduce them",
+        steps: [
+          {
+            text: "On the Extra companies row click Change how many, enter the lower number and Save. It applies from the end of the period you’ve paid for. Keep them cancels it.",
+          },
+        ],
+        warning:
+          "You can’t go below the companies you own: close or move companies first. Extra companies paid once stay with your subscription and can’t be reduced here.",
+      },
+    ],
+    related: ["billing-plans", "storage-manager"],
+  },
+  {
     id: "storage-manager",
     title: "Storage: usage, add-ons and cleaning up files",
     audience: "admin",

@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { FEATURE_KEYS } from "../constants/entitlement-keys.const";
 import {
+  PRODUCTS,
   availableProducts,
+  getProduct,
   isAllowedReturnUrl,
   productCode,
   signUpProducts,
@@ -107,5 +109,20 @@ describe("availableProducts", () => {
       products,
     ).map((p) => p.key);
     expect(keys).toEqual(["admin"]);
+  });
+});
+
+describe("the Water Works product", () => {
+  it("is registered with its own entitlement", () => {
+    expect(PRODUCTS.map((p) => p.key)).toContain("waterworks");
+    expect(getProduct("waterworks")?.feature).toBe(
+      FEATURE_KEYS.WATERWORKS_CORE,
+    );
+    expect(FEATURE_KEYS.WATERWORKS_CORE).toBe("waterworks.core");
+  });
+
+  it("is named by its own key in the API", () => {
+    const waterworks = getProduct("waterworks");
+    expect(waterworks && productCode(waterworks)).toBe("waterworks");
   });
 });

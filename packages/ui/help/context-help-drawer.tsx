@@ -52,7 +52,7 @@ export function ContextHelpDrawer({
       title="Help"
       open={open}
       onClose={close}
-      width="min(560px, 100vw)"
+      size="min(560px, 100vw)"
       extra={
         <Button
           icon={<BookOutlined />}

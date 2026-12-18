@@ -95,19 +95,21 @@ function StorageTile() {
       }
       hint={
         measured ? (
-          <>
-            {HOME_LABEL.STORAGE_OF(
-              formatStorage(data.usedMb),
-              formatStorage(data.limitMb),
-            )}
+          <div className="flex flex-col gap-1">
+            <span className="truncate">
+              {HOME_LABEL.STORAGE_OF(
+                formatStorage(data.usedMb),
+                formatStorage(data.limitMb),
+              )}
+            </span>
             <Progress
               percent={gaugePercent(data.percentUsed)}
               showInfo={false}
-              size="small"
+              size={{ height: 6 }}
               strokeColor={token[STORAGE_LEVEL_COLOR[data.level]]}
-              className="m-0!"
+              className="m-0! block! leading-none!"
             />
-          </>
+          </div>
         ) : (
           HOME_LABEL.STORAGE_UNLIMITED
         )

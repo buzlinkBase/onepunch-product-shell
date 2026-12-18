@@ -192,7 +192,7 @@ export const FEATURE_LABELS: Record<string, string> = {
   [FEATURE_KEYS.HRMS_CORE]: "HRMS",
   [FEATURE_KEYS.PROCUREMENT_CORE]: "Procurement",
   [FEATURE_KEYS.ACCOUNTING_CORE]: "Accounting",
-  [FEATURE_KEYS.BILLING_CORE]: "Billing",
+  [FEATURE_KEYS.WATERWORKS_CORE]: "Water Works",
   [FEATURE_KEYS.CLIENT_PORTAL_CORE]: "Client Portal",
   [FEATURE_KEYS.DOLE_DEVIATION_LOG]: "DOLE Deviation Log",
   [FEATURE_KEYS.BACKUP_DATA]: "Show Data Backup",
@@ -217,9 +217,9 @@ export const SYSTEM_FEATURE_KEYS: string[] = [
 
 /** Entitlement keys plan cards never list, in either section (e.g. a system not offered for now). */
 export const UNLISTED_PLAN_FEATURE_KEYS: ReadonlySet<string> = new Set<string>([
-  FEATURE_KEYS.BILLING_CORE,
   FEATURE_KEYS.PROCUREMENT_CORE,
   FEATURE_KEYS.ACCOUNTING_CORE,
+  FEATURE_KEYS.WATERWORKS_CORE,
 ]);
 
 export const LIMIT_LABELS: Record<string, string> = {
@@ -241,6 +241,7 @@ export const LIMIT_SHORT_LABELS: Record<string, string> = {
 export const PRODUCT_NAME: Record<string, string> = {
   hrms: "HRIS",
   accounting: "Accounting",
+  waterworks: "Water Works",
   procurement: "Procurement",
   billing: "Billing",
 };
@@ -301,6 +302,24 @@ export const ADDON_LABEL = {
   DUE_NOW: "Due now",
   NEXT_RENEWAL: "Next renewal",
   PAY: "Pay",
+  QUANTITY: "How many",
+  UNITS: "Units",
+  PER_UNIT: "each",
+  ONE_TIME: "One time",
+  PAID_ONCE: "Paid once. It stays with your subscription.",
+  ONE_TIME_HINT: "You pay this once. Nothing is added to your renewals.",
+  HOLDING_MORE: "You have {n}. Added units cost what you already pay for each.",
+  AT_MOST: "At most {n} in total.",
+  CHANGE_QUANTITY: "Change how many",
+  CHANGE_QUANTITY_HINT:
+    "Fewer units apply from the end of the period you've paid for. You can't go below the companies you own.",
+  SAVE: "Save",
+  REDUCES_TO: "Goes to {n} on",
+  KEEP_UNITS: "Keep them",
+  COMPANIES_TITLE: "Company limit reached",
+  BUY_COMPANIES: "Buy extra companies",
+  COMPANIES_ASK_OWNER:
+    "Ask your company's owner or billing admin to buy extra companies.",
 } as const;
 
 export const STORAGE_LABEL = {

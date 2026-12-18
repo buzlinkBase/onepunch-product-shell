@@ -8,6 +8,12 @@ import { useAuthUser } from "@onepunch/core/auth/use-auth-user";
 import { useApplyCompanyBrand } from "@onepunch/core/company/use-apply-company-brand";
 import { useTenantHub } from "@onepunch/core/signalr/use-tenant-hub";
 import { useSubscriptionState } from "@onepunch/core/subscription/hooks/use-subscription-state";
+import { usePlanRestrictionStore } from "@onepunch/core/stores/plan-restriction.store";
+import {
+  LIMIT_KEYS,
+  SUBSCRIPTION_PROBLEM_TYPES,
+  UNLIMITED,
+} from "@onepunch/core/constants/entitlement-keys.const";
 import { AppShell } from "@onepunch/ui/app-shell/app-shell";
 import { CompanySwitcher } from "@onepunch/ui/app-shell/company-switcher";
 import { ThemeToggle } from "@onepunch/ui/app-shell/theme-toggle";
@@ -40,7 +46,30 @@ export function MainLayout() {
   useTenantHub(TENANT_HUB_OPTIONS);
   // The company's brand color and badge, set on the Company page, for every app.
   useApplyCompanyBrand();
-  const { lockFor } = useSubscriptionState();
+  const { lockFor, snapshot } = useSubscriptionState();
+  const showRestriction = usePlanRestrictionStore((s) => s.show);
+
+  // One company is included; more are the Extra companies add-on. Say so before the form, not after filling it in
+  // (the server refuses too). The limit is known here only when the current company is one this user owns.
+  const handleNewCompany = () => {
+    const max = snapshot?.limits[LIMIT_KEYS.COMPANIES_MAX] ?? UNLIMITED;
+    const tenants = user?.tenants ?? [];
+    const ownsCurrent = tenants.some(
+      (t) => t.tenantId === user?.tenantId && t.roles.includes("Owner"),
+    );
+    const owned = tenants.filter((t) => t.roles.includes("Owner")).length;
+    if (!ownsCurrent || max === UNLIMITED || owned < max) {
+      navigate({ to: "/create-tenant" });
+      return;
+    }
+    showRestriction({
+      type: SUBSCRIPTION_PROBLEM_TYPES.PLAN_LIMIT_REACHED,
+      detail: `Your account includes ${max} ${max === 1 ? "company" : "companies"}. Buy extra companies on the Billing page to add another.`,
+      limit: LIMIT_KEYS.COMPANIES_MAX,
+      max,
+      used: owned,
+    });
+  };
 
   // The same menu as HRIS: top-level pages first, then collapsible groups. Re-evaluated when the
   // session changes (roles pushed by the hub re-mint the token).
@@ -141,9 +170,7 @@ export function MainLayout() {
         <>
           <ContextHelp />
           <AppSwitcher current="admin" />
-          <CompanySwitcher
-            onNewCompany={() => navigate({ to: "/create-tenant" })}
-          />
+          <CompanySwitcher onNewCompany={handleNewCompany} />
           <ThemeToggle />
         </>
       }

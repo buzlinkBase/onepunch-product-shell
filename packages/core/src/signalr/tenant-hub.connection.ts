@@ -2,6 +2,7 @@ import * as signalR from "@microsoft/signalr";
 import { PLATFORM_API_PREFIX, buildHubUrl } from "../http/api-url.util";
 import { getHubAccessToken } from "./hub-access-token";
 import { persistentRetryPolicy } from "./hub-retry";
+import { hubTransportOptions } from "./hub-transport";
 import {
   TENANT_HUB_METHODS,
   type TenantCreatedNotification,
@@ -12,13 +13,27 @@ const HUB_URL = buildHubUrl(PLATFORM_API_PREFIX.auth, "hubs/tenant");
 
 let connection: signalR.HubConnection | null = null;
 
+/**
+ * SignalR logs the stop-during-start of StrictMode's thrown-away first mount (dev only) as an
+ * error even though `startWithRetry` handles it. Drop that one message, keep every other warning.
+ */
+const hubLogger: signalR.ILogger = {
+  log(level, message) {
+    if (level < signalR.LogLevel.Warning) return;
+    if (message.includes("before stop() was called")) return;
+    if (level >= signalR.LogLevel.Error) console.error(message);
+    else console.warn(message);
+  },
+};
+
 function createConnection(): signalR.HubConnection {
   return new signalR.HubConnectionBuilder()
     .withUrl(HUB_URL, {
+      ...hubTransportOptions,
       accessTokenFactory: getHubAccessToken,
     })
     .withAutomaticReconnect(persistentRetryPolicy)
-    .configureLogging(signalR.LogLevel.Warning)
+    .configureLogging(hubLogger)
     .build();
 }
 
