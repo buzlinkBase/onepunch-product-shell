@@ -317,10 +317,11 @@ export const ADMIN_ARTICLES: HelpArticle[] = [
         ],
         tips: [
           "A bundle replaces your plans for its products and is billed as one line from the next renewal.",
+          "A bundle that costs less than you pay now can be added mid-period if it lowers none of your plans. Nothing is charged, and unused paid time isn't refunded.",
           "While you have a bundle, its products can't be changed or removed one by one. Contact support to leave it.",
           "A product on trial shows Free trial and its end date on Billing. It isn't in your next renewal amount until you buy it.",
           "Keeping only some products? During your free trial, click Remove at trial end on Billing for each one you don't want. You aren't charged for it, and Keep it undoes this before the trial ends. If you remove the first product, another takes its place at once, and Choose a plan then shows that product's plans.",
-          "A product still on the Free Trial plan isn't included in your first payment. It ends with your trial unless you buy it under Other products.",
+          "The Free Trial plan is never part of a paid subscription. A product still on it when you pay ends with your trial (at once if the trial is over) unless you buy it under Other products.",
         ],
       },
       {

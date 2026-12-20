@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { apiErrorMessage } from "@onepunch/core/http/api-error";
 import { Alert, Descriptions, Modal } from "antd";
 import { Button } from "@onepunch/ui/components/button/button";
 import { SupportContact } from "@onepunch/ui/components/support-contact/support-contact";
@@ -79,12 +80,12 @@ export function AddGroupModal({
           <Alert
             type="error"
             showIcon
-            message={
-              quote.error instanceof Error
-                ? quote.error.message
-                : GROUP_LABEL.UNAVAILABLE
-            }
+            message={apiErrorMessage(quote.error, GROUP_LABEL.UNAVAILABLE)}
           />
+        )}
+
+        {data?.warning && (
+          <Alert type="warning" showIcon message={data.warning} />
         )}
 
         {data && (

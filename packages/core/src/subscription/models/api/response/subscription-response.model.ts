@@ -87,6 +87,8 @@ export interface PlanResponse {
   supportTier: string | null;
   /** Badge beside the annual price; null shows none. */
   annualPromoLabel: string | null;
+  /** The product the plan sells (an API code, e.g. "hrms" or "waterworks"). */
+  product: string;
 }
 
 export interface PendingChangeResponse {

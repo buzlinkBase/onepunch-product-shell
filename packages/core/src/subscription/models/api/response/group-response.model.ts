@@ -45,4 +45,6 @@ export interface PlanGroupQuoteResponse {
   pricesIncludeVat: boolean;
   products: string[];
   lines: ProductChangeLineResponse[];
+  /** Something to know before going ahead, e.g. that unused paid time isn't refunded. */
+  warning?: string | null;
 }

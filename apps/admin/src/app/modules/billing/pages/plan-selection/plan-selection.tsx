@@ -280,6 +280,7 @@ export default function PlanSelection() {
           <div className="mb-6 flex justify-center">
             <Segmented
               size="large"
+              className="[&_.ant-segmented-group]:gap-2 [&_.ant-segmented-item-label]:px-5!"
               value={activeTab}
               onChange={(value) => setTab(value as ScreenTab)}
               options={[

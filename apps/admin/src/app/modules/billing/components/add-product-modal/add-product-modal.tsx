@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { apiErrorMessage } from "@onepunch/core/http/api-error";
 import { Alert, Descriptions, Modal, Select } from "antd";
 import { Button } from "@onepunch/ui/components/button/button";
 import { SupportContact } from "@onepunch/ui/components/support-contact/support-contact";
@@ -97,11 +98,7 @@ export function AddProductModal({
           <Alert
             type="error"
             showIcon
-            message={
-              quote.error instanceof Error
-                ? quote.error.message
-                : PRODUCT_LABEL.UNAVAILABLE
-            }
+            message={apiErrorMessage(quote.error, PRODUCT_LABEL.UNAVAILABLE)}
           />
         )}
 

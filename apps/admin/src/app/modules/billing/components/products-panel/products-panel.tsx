@@ -116,7 +116,6 @@ export function ProductsPanel({
                   <PlanCard
                     key={plan.code}
                     plan={plan}
-                    product={product}
                     cycle={cycle}
                     highlighted={false}
                     isCurrent={bought}

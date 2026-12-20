@@ -134,7 +134,12 @@ export function ProductsCard({
               // The first product's plan changes on the plan screen. It can be removed when others remain: the
               // subscription then moves to one of them when the paid period ends.
               if (row.product === data.held[0]?.product) {
-                const others = data.held.slice(1).filter((h) => !h.changeAtUtc);
+                // Once paid, a product being tried can't take over as the first.
+                const others = data.held
+                  .slice(1)
+                  .filter(
+                    (h) => !h.changeAtUtc && (trialing || !h.trialEndsAtUtc),
+                  );
                 if (row.changeAtUtc) {
                   return (
                     <Button

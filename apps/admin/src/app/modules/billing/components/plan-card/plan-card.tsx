@@ -41,11 +41,6 @@ interface PlanCardProps {
   canChoose: boolean;
   choosing: boolean;
   onChoose: (plan: PlanResponse) => void;
-  /**
-   * The product the plan sells (an API code). Unset or HRIS: the full card. Another product: only what applies to it --
-   * the account-wide limits and storage -- since the HRIS systems, features and limits mean nothing for it.
-   */
-  product?: string;
   /** What the action reads. Unset: "Choose {plan}". */
   actionLabel?: string;
   /** Why the plan can't be chosen yet: the action shows disabled, with this under it. */
@@ -85,11 +80,12 @@ export function PlanCard({
   canChoose,
   choosing,
   onChoose,
-  product,
   actionLabel,
   blockedReason,
 }: PlanCardProps) {
-  const isHrms = !product || product === "hrms";
+  // HRIS plans get the full card. Another product's gets only what applies to it: the HRIS
+  // systems, features and limits mean nothing for it.
+  const isHrms = plan.product === "hrms";
   // Admins are the account's, so every product's plan shows them; employees and devices are HRIS's own.
   const limitKeys = isHrms ? LIMIT_ORDER : [LIMIT_KEYS.ADMINS_MAX];
   const includedFeatures = FEATURE_ORDER.filter(
