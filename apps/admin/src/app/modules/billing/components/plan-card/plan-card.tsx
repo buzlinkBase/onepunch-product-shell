@@ -47,7 +47,7 @@ interface PlanCardProps {
   blockedReason?: string;
 }
 
-// The systems get their own section; what's left are the HRMS features.
+// The systems aren't shown for now; what's left are the HRMS features.
 // Opt-in features are in no plan, and unlisted keys aren't offered, so a plan card never lists them.
 const FEATURE_ORDER = Object.values(FEATURE_KEYS).filter(
   (key) =>
@@ -89,9 +89,6 @@ export function PlanCard({
   // Admins are the account's, so every product's plan shows them; employees and devices are HRIS's own.
   const limitKeys = isHrms ? LIMIT_ORDER : [LIMIT_KEYS.ADMINS_MAX];
   const includedFeatures = FEATURE_ORDER.filter(
-    (key) => plan.features[key],
-  ).length;
-  const includedSystems = SYSTEM_FEATURE_KEYS.filter(
     (key) => plan.features[key],
   ).length;
 
@@ -242,11 +239,6 @@ export function PlanCard({
               onOpenSectionsChange(Array.isArray(keys) ? keys : [keys])
             }
             items={[
-              {
-                key: PLAN_SECTION.SYSTEMS,
-                label: `${BILLING_LABEL.SYSTEMS_TITLE} (${includedSystems}/${SYSTEM_FEATURE_KEYS.length})`,
-                children: renderFeatures(SYSTEM_FEATURE_KEYS, "font-semibold"),
-              },
               {
                 key: PLAN_SECTION.FEATURES,
                 label: `${BILLING_LABEL.FEATURES_TITLE} (${includedFeatures}/${FEATURE_ORDER.length})`,

@@ -125,11 +125,11 @@ export default function PlanSelection() {
   const [cycle, setCycle] = useState<BillingCycle>(
     () => billing?.billingCycle ?? "Monthly",
   );
-  // Open sections are the same on every card so plans stay comparable; both start expanded.
-  const [openSections, setOpenSections] = useState<string[]>([
-    PLAN_SECTION.SYSTEMS,
-    PLAN_SECTION.FEATURES,
-  ]);
+  // Open sections are the same on every card so plans stay comparable. Features start collapsed,
+  // unless the person came here for one of them (it is highlighted in the list).
+  const [openSections, setOpenSections] = useState<string[]>(() =>
+    focusFeature ? [PLAN_SECTION.FEATURES] : [],
+  );
   // What the screen shows: the first product's plans, the other products on offer, or bundles.
   const [tab, setTab] = useState<ScreenTab>("plans");
   // A tab with nothing behind it (a bundle was withdrawn while open) falls back to the plans.
