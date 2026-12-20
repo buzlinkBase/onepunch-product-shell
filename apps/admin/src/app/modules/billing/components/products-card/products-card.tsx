@@ -31,6 +31,8 @@ interface ProductsCardProps {
   onlinePaymentEnabled: boolean;
   currency: string;
   billingCycle: BillingCycle | null;
+  /** The account's status: products change once paid, and can be removed during the trial. */
+  status: string;
 }
 
 /**
@@ -43,7 +45,13 @@ export function ProductsCard({
   onlinePaymentEnabled,
   currency,
   billingCycle,
+  status,
 }: ProductsCardProps) {
+  const trialing = status === "Trialing";
+  const paid = status === "Active";
+  const removeText = trialing
+    ? PRODUCT_LABEL.REMOVE_AT_TRIAL_END
+    : PRODUCT_LABEL.REMOVE;
   const { data, isLoading } = useProducts();
   const [adding, setAdding] = useState(false);
   const schedule = useScheduleProductChange();
@@ -115,7 +123,7 @@ export function ProductsCard({
           "—"
         ),
     },
-    ...(canManage
+    ...(canManage && (paid || trialing)
       ? [
           {
             title: "Actions",
@@ -157,7 +165,7 @@ export function ProductsCard({
                       }}
                     >
                       <Button size="small" danger>
-                        {PRODUCT_LABEL.REMOVE_FIRST}
+                        {removeText}
                       </Button>
                     </Dropdown>
                   );
@@ -165,13 +173,17 @@ export function ProductsCard({
                 return (
                   <Popconfirm
                     title={PRODUCT_LABEL.REMOVE_TITLE}
-                    description={PRODUCT_LABEL.REMOVE_FIRST_HINT}
-                    okText={PRODUCT_LABEL.REMOVE_FIRST}
+                    description={
+                      trialing
+                        ? PRODUCT_LABEL.REMOVE_FIRST_TRIAL_HINT
+                        : PRODUCT_LABEL.REMOVE_FIRST_HINT
+                    }
+                    okText={removeText}
                     okButtonProps={{ danger: true }}
                     onConfirm={() => schedule.mutate({ product: row.product })}
                   >
                     <Button size="small" danger>
-                      {PRODUCT_LABEL.REMOVE_FIRST}
+                      {removeText}
                     </Button>
                   </Popconfirm>
                 );
@@ -189,7 +201,7 @@ export function ProductsCard({
                   </Button>
                 );
               }
-              const cheaper = cheaperPlans(row, data);
+              const cheaper = trialing ? [] : cheaperPlans(row, data);
               return (
                 <div className="flex justify-end gap-2">
                   {cheaper.length > 0 && (
@@ -211,8 +223,12 @@ export function ProductsCard({
                   )}
                   <Popconfirm
                     title={PRODUCT_LABEL.REMOVE_TITLE}
-                    description={PRODUCT_LABEL.REMOVE_HINT}
-                    okText={PRODUCT_LABEL.REMOVE}
+                    description={
+                      trialing
+                        ? PRODUCT_LABEL.REMOVE_TRIAL_HINT
+                        : PRODUCT_LABEL.REMOVE_HINT
+                    }
+                    okText={removeText}
                     okButtonProps={{ danger: true }}
                     onConfirm={() => schedule.mutate({ product: row.product })}
                   >
@@ -224,7 +240,7 @@ export function ProductsCard({
                         schedule.variables?.product === row.product
                       }
                     >
-                      {PRODUCT_LABEL.REMOVE}
+                      {removeText}
                     </Button>
                   </Popconfirm>
                 </div>
@@ -250,6 +266,7 @@ export function ProductsCard({
             type="primary"
             size="large"
             icon={<PlusCircleOutlined />}
+            disabled={!paid}
             onClick={() => setAdding(true)}
           >
             {PRODUCT_LABEL.ADD}
@@ -265,6 +282,11 @@ export function ProductsCard({
         pagination={false}
         scroll={{ x: "max-content" }}
       />
+      {canManage && !paid && data.available.length > 0 && (
+        <p className="mb-0 mt-3 text-sm text-(--ant-color-text-secondary)">
+          {PRODUCT_LABEL.ADD_AFTER_PAID}
+        </p>
+      )}
       {canManage && data.available.length === 0 && (
         <p className="mb-0 mt-3 text-sm text-(--ant-color-text-secondary)">
           {PRODUCT_LABEL.NONE_AVAILABLE}

@@ -48,6 +48,8 @@ interface PlanCardProps {
   product?: string;
   /** What the action reads. Unset: "Choose {plan}". */
   actionLabel?: string;
+  /** Why the plan can't be chosen yet: the action shows disabled, with this under it. */
+  blockedReason?: string;
 }
 
 // The systems get their own section; what's left are the HRMS features.
@@ -85,6 +87,7 @@ export function PlanCard({
   onChoose,
   product,
   actionLabel,
+  blockedReason,
 }: PlanCardProps) {
   const isHrms = !product || product === "hrms";
   // Admins are the account's, so every product's plan shows them; employees and devices are HRIS's own.
@@ -124,6 +127,7 @@ export function PlanCard({
   );
   const annual = cycle === "Annual";
   const price = annual ? plan.annualPrice : plan.monthlyPrice;
+  const actionText = actionLabel ?? `${BILLING_LABEL.SELECT} ${plan.name}`;
 
   return (
     <Card
@@ -176,6 +180,15 @@ export function PlanCard({
           <Button block size="large" disabled>
             {BILLING_LABEL.CURRENT}
           </Button>
+        ) : blockedReason ? (
+          <div className="flex flex-col gap-1">
+            <Button block size="large" disabled>
+              {actionText}
+            </Button>
+            <span className="text-center text-xs text-(--ant-color-text-secondary)">
+              {blockedReason}
+            </span>
+          </div>
         ) : (
           canChoose && (
             <Button
@@ -185,7 +198,7 @@ export function PlanCard({
               loading={choosing}
               onClick={() => onChoose(plan)}
             >
-              {actionLabel ?? `${BILLING_LABEL.SELECT} ${plan.name}`}
+              {actionText}
             </Button>
           )
         )}

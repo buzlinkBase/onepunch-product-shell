@@ -268,6 +268,12 @@ export const PRODUCT_LABEL = {
   REMOVE_TITLE: "Remove this product?",
   REMOVE_HINT:
     "You keep it until the end of the period you've paid for. Its features lock after that; your data stays, under the usual retention rules.",
+  REMOVE_AT_TRIAL_END: "Remove at trial end",
+  REMOVE_TRIAL_HINT:
+    "You keep it until your trial ends and aren't charged for it. Its features lock after that; your data stays, under the usual retention rules.",
+  REMOVE_FIRST_TRIAL_HINT:
+    "The other product becomes your first one now. You keep this one until your trial ends and aren't charged for it.",
+  ADD_AFTER_PAID: "You can add a product once your plan is paid.",
   NONE_AVAILABLE: "There are no other products on sale for your account yet.",
   CHOOSE_PLAN: "Choose a plan",
   DUE_NOW: "Due now",
@@ -292,6 +298,7 @@ export const PLAN_SCREEN_LABEL = {
   ADDED_TO_TRIAL: "Added to your trial.",
   BUY_AFTER_PAID:
     "You can buy another product once your plan is paid. Trying one is free in the meantime.",
+  PAY_PLAN_FIRST: "Pay your plan on the Plans tab first.",
   NO_PRODUCTS: "There are no other products on sale for your account yet.",
   NO_BUNDLES: "There are no bundles on offer for your account yet.",
 } as const;

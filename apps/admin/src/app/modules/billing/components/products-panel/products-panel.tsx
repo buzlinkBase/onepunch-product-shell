@@ -123,6 +123,11 @@ export function ProductsPanel({
                     openSections={openSections}
                     onOpenSectionsChange={onOpenSectionsChange}
                     canChoose={canManage && isPaidActive}
+                    blockedReason={
+                      canManage && !isPaidActive
+                        ? PLAN_SCREEN_LABEL.PAY_PLAN_FIRST
+                        : undefined
+                    }
                     choosing={false}
                     onChoose={onBuy}
                     actionLabel={

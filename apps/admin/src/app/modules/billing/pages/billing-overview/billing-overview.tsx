@@ -445,6 +445,7 @@ export default function BillingOverview() {
           onlinePaymentEnabled={billing.onlinePaymentEnabled}
           currency={billing.currency}
           billingCycle={billing.billingCycle}
+          status={status}
         />
 
         <AddOnsCard
