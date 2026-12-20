@@ -22,6 +22,10 @@ import {
   rememberReturnTo,
   takeReturnTo,
 } from "@onepunch/core/auth/sign-in-redirect";
+import {
+  PRODUCT_PARAM,
+  rememberEntryProduct,
+} from "@onepunch/core/auth/entry-product";
 import AuthLayout from "@/app/layouts/auth-layout";
 import LegalLayout from "@/app/layouts/legal-layout";
 import { MainLayout } from "@/app/layouts/main-layout/main-layout";
@@ -229,6 +233,11 @@ const loginRoute = createRoute({
   beforeLoad: async ({ search }) => {
     // Another app sent the person here to sign in: remember where to send them back.
     rememberReturnTo(search[RETURN_TO_PARAM]);
+    // ...and which product they came for, so their first company trials that one.
+    rememberEntryProduct({
+      product: search[PRODUCT_PARAM],
+      returnTo: search[RETURN_TO_PARAM],
+    });
     if (!authStorage.getToken()) return;
     // Sent here by another app, which found no valid session (e.g. it just signed out and revoked
     // the shared refresh cookie): this app's stored token may be stale, so check it with the server
@@ -258,7 +267,14 @@ const loginIndexRoute = createRoute({
 const registerRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "register",
-  beforeLoad: async () => {
+  validateSearch: (search: Record<string, unknown>) =>
+    search as Record<string, string>,
+  beforeLoad: async ({ search }) => {
+    // A sign-up link may name the product it is for (?product=) or come from that product's app.
+    rememberEntryProduct({
+      product: search[PRODUCT_PARAM],
+      returnTo: search[RETURN_TO_PARAM],
+    });
     if (!authStorage.getToken()) return;
     const destination = await resolveTenantDestination();
     throw redirect({ to: destination ?? "/dashboard" });

@@ -41,6 +41,13 @@ interface PlanCardProps {
   canChoose: boolean;
   choosing: boolean;
   onChoose: (plan: PlanResponse) => void;
+  /**
+   * The product the plan sells (an API code). Unset or HRIS: the full card. Another product: only what applies to it --
+   * the account-wide limits and storage -- since the HRIS systems, features and limits mean nothing for it.
+   */
+  product?: string;
+  /** What the action reads. Unset: "Choose {plan}". */
+  actionLabel?: string;
 }
 
 // The systems get their own section; what's left are the HRMS features.
@@ -76,7 +83,12 @@ export function PlanCard({
   canChoose,
   choosing,
   onChoose,
+  product,
+  actionLabel,
 }: PlanCardProps) {
+  const isHrms = !product || product === "hrms";
+  // Admins are the account's, so every product's plan shows them; employees and devices are HRIS's own.
+  const limitKeys = isHrms ? LIMIT_ORDER : [LIMIT_KEYS.ADMINS_MAX];
   const includedFeatures = FEATURE_ORDER.filter(
     (key) => plan.features[key],
   ).length;
@@ -173,13 +185,13 @@ export function PlanCard({
               loading={choosing}
               onClick={() => onChoose(plan)}
             >
-              {BILLING_LABEL.SELECT} {plan.name}
+              {actionLabel ?? `${BILLING_LABEL.SELECT} ${plan.name}`}
             </Button>
           )
         )}
 
         <ul className="m-0 flex list-none flex-col gap-2 rounded-lg bg-(--ant-color-fill-quaternary) p-4 text-sm">
-          {LIMIT_ORDER.map((key) => (
+          {limitKeys.map((key) => (
             <li key={key} className="flex justify-between gap-2">
               <span className="text-(--ant-color-text-secondary)">
                 {LIMIT_LABELS[key]}
@@ -211,27 +223,31 @@ export function PlanCard({
           </span>
         </div>
 
-        <Collapse
-          ghost
-          size="small"
-          className="flex-1"
-          activeKey={openSections}
-          onChange={(keys) =>
-            onOpenSectionsChange(Array.isArray(keys) ? keys : [keys])
-          }
-          items={[
-            {
-              key: PLAN_SECTION.SYSTEMS,
-              label: `${BILLING_LABEL.SYSTEMS_TITLE} (${includedSystems}/${SYSTEM_FEATURE_KEYS.length})`,
-              children: renderFeatures(SYSTEM_FEATURE_KEYS, "font-semibold"),
-            },
-            {
-              key: PLAN_SECTION.FEATURES,
-              label: `${BILLING_LABEL.FEATURES_TITLE} (${includedFeatures}/${FEATURE_ORDER.length})`,
-              children: renderFeatures(FEATURE_ORDER, ""),
-            },
-          ]}
-        />
+        {isHrms ? (
+          <Collapse
+            ghost
+            size="small"
+            className="flex-1"
+            activeKey={openSections}
+            onChange={(keys) =>
+              onOpenSectionsChange(Array.isArray(keys) ? keys : [keys])
+            }
+            items={[
+              {
+                key: PLAN_SECTION.SYSTEMS,
+                label: `${BILLING_LABEL.SYSTEMS_TITLE} (${includedSystems}/${SYSTEM_FEATURE_KEYS.length})`,
+                children: renderFeatures(SYSTEM_FEATURE_KEYS, "font-semibold"),
+              },
+              {
+                key: PLAN_SECTION.FEATURES,
+                label: `${BILLING_LABEL.FEATURES_TITLE} (${includedFeatures}/${FEATURE_ORDER.length})`,
+                children: renderFeatures(FEATURE_ORDER, ""),
+              },
+            ]}
+          />
+        ) : (
+          <div className="flex-1" />
+        )}
 
         {plan.supportTier && (
           <div className="flex items-start gap-2 text-sm">

@@ -17,6 +17,7 @@ import type {
 } from "../models/api/response/subscription-response.model";
 import { tokenizeCard } from "../services/paymongo-card.api";
 import type {
+  GroupRequest,
   ProductPlanRequest,
   ScheduleProductRequest,
 } from "../models/api/request/product-request.model";
@@ -402,6 +403,40 @@ export function useStartProductCheckout() {
 export function useScheduleProductChange() {
   return useSubscriptionMutation((payload: ScheduleProductRequest) =>
     subscriptionApi.scheduleProductChange(payload),
+  );
+}
+
+/** The bundles the account may buy or holds -- only for callers with Billing:View. */
+export function useGroups(enabled = true) {
+  const tenantId = authStorage.getTenantId();
+  return useQuery({
+    queryKey: [...SUBSCRIPTION_QUERY_KEY, "groups", tenantId],
+    queryFn: () => subscriptionApi.getGroups(),
+    enabled: enabled && !!tenantId,
+  });
+}
+
+/** Prices a bundle (the days left on what it adds to the bill). Nothing changes until it's paid. */
+export function useQuoteGroup() {
+  return useMutation({
+    mutationFn: (payload: GroupRequest) => subscriptionApi.quoteGroup(payload),
+  });
+}
+
+/** Pay online for a bundle: opens the gateway's page -- the browser leaves the app for it. */
+export function useStartGroupCheckout() {
+  const onStarted = usePaymentStarted();
+  return useMutation({
+    mutationFn: (payload: GroupRequest) =>
+      subscriptionApi.startGroupCheckout(payload),
+    onSuccess: onStarted,
+  });
+}
+
+/** Takes a product on trial: nothing is charged, and a paid-up account's trial runs on its own days. */
+export function useStartProductTrial() {
+  return useSubscriptionMutation((product: string) =>
+    subscriptionApi.startProductTrial(product),
   );
 }
 

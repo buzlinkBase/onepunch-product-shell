@@ -22,6 +22,8 @@ interface AddProductModalProps {
   available: ProductPlanResponse[];
   /** Whether the server can open the payment gateway's page (BillingView.onlinePaymentEnabled). */
   onlinePaymentEnabled: boolean;
+  /** A plan to price as soon as the dialog opens (the one chosen on the plan screen). */
+  initialPlanCode?: string;
 }
 
 /**
@@ -34,8 +36,9 @@ export function AddProductModal({
   onClose,
   available,
   onlinePaymentEnabled,
+  initialPlanCode,
 }: AddProductModalProps) {
-  const [planCode, setPlanCode] = useState<string | undefined>();
+  const [planCode, setPlanCode] = useState<string | undefined>(initialPlanCode);
   const quote = useQuoteProduct();
   const checkout = useStartProductCheckout();
   const { mutate: requestQuote, reset: resetQuote } = quote;

@@ -82,7 +82,7 @@ export const BILLING_LABEL = {
   RENEW_EARLY_CREDIT_COVERS:
     "Your account credit covers it, so nothing is charged.",
   USE_CREDIT: "Use credit",
-  PAID_WITH_CREDIT: "Paid with your account credit. Your plan is renewed.",
+  PAID_WITH_CREDIT: "Done. There was nothing to pay online.",
   ACCOUNT_CREDIT_LINE: "Account credit",
   ACCOUNT_CREDIT_TITLE: "Account credit: {amount}",
   ACCOUNT_CREDIT_HINT:
@@ -277,6 +277,45 @@ export const PRODUCT_LABEL = {
   ADDED_FREE: "Added. There was nothing to pay for the days left.",
   UNAVAILABLE:
     "Online payment isn't available yet. Please contact support to add a product.",
+} as const;
+
+/** The plan screen's tabs, and trying a product. */
+export const PLAN_SCREEN_LABEL = {
+  TAB_PLANS: "Plans",
+  TAB_PRODUCTS: "Other products",
+  TAB_BUNDLES: "Bundles",
+  TRY: "Try free",
+  TRIAL_STARTED: "Your trial has started.",
+  TRIAL_UNTIL: "Trial until",
+  TRIED: "Already tried",
+  HELD: "Added",
+  ADDED_TO_TRIAL: "Added to your trial.",
+  BUY_AFTER_PAID:
+    "You can buy another product once your plan is paid. Trying one is free in the meantime.",
+  NO_PRODUCTS: "There are no other products on sale for your account yet.",
+  NO_BUNDLES: "There are no bundles on offer for your account yet.",
+} as const;
+
+export const GROUP_LABEL = {
+  TITLE: "Bundles",
+  SUBTITLE:
+    "A bundle sells one plan of each of several products together, for one price. It replaces the plans you have for those products and is billed as one line from the next renewal.",
+  INSTEAD_OF: "Instead of",
+  SAVE: "Save",
+  INCLUDES: "Includes",
+  ADD: "Add bundle",
+  HELD: "You have this bundle",
+  DUE_NOW: "Due now",
+  NEXT_RENEWAL: "Next renewal",
+  DAYS_LEFT: "days left in this period, which still ends on",
+  PAY: "Pay",
+  ADDED_FREE: "Added. There was nothing to pay for the days left.",
+  UNAVAILABLE:
+    "Online payment isn't available yet. Please contact support to add a bundle.",
+  BILLED_NOTE:
+    "Charged at your billing cycle. Only the days left of your paid period are charged now, and your renewal date doesn't change.",
+  LOCKED_NOTE:
+    "While you have a bundle, its products can't be changed or removed one by one.",
 } as const;
 
 export const ADDON_LABEL = {

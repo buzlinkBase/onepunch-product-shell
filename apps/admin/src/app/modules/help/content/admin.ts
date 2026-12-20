@@ -300,6 +300,28 @@ export const ADMIN_ARTICLES: HelpArticle[] = [
         ],
       },
       {
+        heading: "Try or buy another product, or a bundle",
+        steps: [
+          {
+            text: "On Choose a plan, the Other products tab lists the products on offer to your account, with their plans. It shows only when there is something to see.",
+          },
+          {
+            text: "Click Try free to take a product on trial, once per product. Nothing is charged. A product on its own trial runs for the trial days, then stops unless you buy it. Your other products carry on.",
+          },
+          {
+            text: "Click Buy (or Move to, for a plan of a product you already have). You pay only the days left of your paid period, and your renewal date doesn't change. Buying is open once your plan is paid. An amount under ₱1.00 is waived, here and for bundles, add-ons and storage.",
+          },
+          {
+            text: "The Bundles tab lists plans of several products sold together for one price, with what the same plans cost apart. Click Add bundle to see the amount due and the next renewal, then Pay.",
+          },
+        ],
+        tips: [
+          "A bundle replaces your plans for its products and is billed as one line from the next renewal.",
+          "While you have a bundle, its products can't be changed or removed one by one. Contact support to leave it.",
+          "A product on trial shows Free trial and its end date on Billing. It isn't in your next renewal amount until you buy it.",
+        ],
+      },
+      {
         heading: "Renew your plan",
         steps: [
           {

@@ -12,17 +12,29 @@ import { AutoRenewPayButton } from "../../components/auto-renew-pay-button";
 import { AUTO_RENEW_OFFERED } from "@onepunch/core/subscription/constants/auto-renew-offer.const";
 import { PlanCard } from "../../components/plan-card";
 import { PaymentInstructions } from "../../components/payment-instructions";
+import { AddGroupModal } from "../../components/add-group-modal";
+import { AddProductModal } from "../../components/add-product-modal";
+import { GroupCard } from "../../components/group-card";
+import {
+  ProductsPanel,
+  hasOtherProducts,
+} from "../../components/products-panel";
 import {
   BILLING_LABEL,
+  GROUP_LABEL,
   LIMIT_LABELS,
+  PLAN_SCREEN_LABEL,
   PLAN_SECTION,
 } from "@onepunch/core/subscription/constants/label.const";
 import {
   useBilling,
+  useGroups,
   usePlans,
+  useProducts,
   useRequestPlanChange,
   useUsage,
 } from "@onepunch/core/subscription/hooks/use-subscription-queries";
+import type { AccountGroupResponse } from "@onepunch/core/subscription/models/api/response/group-response.model";
 import { BILLING_PERMISSION } from "@onepunch/core/subscription/hooks/use-subscription-state";
 import type {
   BillingCycle,
@@ -45,6 +57,8 @@ const CYCLE_OPTIONS = [
     value: "Annual",
   },
 ];
+
+type ScreenTab = "plans" | "products" | "bundles";
 
 /** The plans popup fills the whole screen; its body scrolls. */
 const FULL_SCREEN_MODAL = {
@@ -102,6 +116,11 @@ export default function PlanSelection() {
   // Slow (counts in other services): the page shows without it, and the best fit appears when it lands.
   const { data: usage } = useUsage();
   const requestChange = useRequestPlanChange();
+  // Other products and bundles are the owner's or a billing admin's to try and buy.
+  const { data: productsData } = useProducts(canManage);
+  const { data: groups = [] } = useGroups(canManage);
+  const showProducts = canManage && hasOtherProducts(productsData);
+  const showBundles = canManage && groups.length > 0;
 
   const [cycle, setCycle] = useState<BillingCycle>(
     () => billing?.billingCycle ?? "Monthly",
@@ -111,6 +130,17 @@ export default function PlanSelection() {
     PLAN_SECTION.SYSTEMS,
     PLAN_SECTION.FEATURES,
   ]);
+  // What the screen shows: the first product's plans, the other products on offer, or bundles.
+  const [tab, setTab] = useState<ScreenTab>("plans");
+  // A tab with nothing behind it (a bundle was withdrawn while open) falls back to the plans.
+  const activeTab: ScreenTab =
+    (tab === "products" && !showProducts) || (tab === "bundles" && !showBundles)
+      ? "plans"
+      : tab;
+  const [buyingPlan, setBuyingPlan] = useState<PlanResponse | null>(null);
+  const [addingGroup, setAddingGroup] = useState<AccountGroupResponse | null>(
+    null,
+  );
   const [confirming, setConfirming] = useState<PlanResponse | null>(null);
   const [quote, setQuote] = useState<PlanChangeQuoteResponse | null>(null);
   const [violations, setViolations] = useState<LimitViolation[]>([]);
@@ -246,29 +276,112 @@ export default function PlanSelection() {
           />
         )}
 
-        <div className={`grid grid-cols-1 gap-4 ${gridColumns(plans.length)}`}>
-          {plans.map((plan) => (
-            <PlanCard
-              key={plan.code}
-              plan={plan}
-              cycle={cycle}
-              highlighted={plan.code === bestFit}
-              isCurrent={
-                isPaidActive &&
-                plan.code === snapshot?.planCode &&
-                cycle === billing?.billingCycle
-              }
-              focusFeature={focusFeature}
-              openSections={openSections}
-              onOpenSectionsChange={setOpenSections}
-              canChoose={canManage}
-              choosing={
-                requestChange.isPending && confirming?.code === plan.code
-              }
-              onChoose={setConfirming}
+        {(showProducts || showBundles) && (
+          <div className="mb-6 flex justify-center">
+            <Segmented
+              size="large"
+              value={activeTab}
+              onChange={(value) => setTab(value as ScreenTab)}
+              options={[
+                { label: PLAN_SCREEN_LABEL.TAB_PLANS, value: "plans" },
+                ...(showProducts
+                  ? [
+                      {
+                        label: PLAN_SCREEN_LABEL.TAB_PRODUCTS,
+                        value: "products",
+                      },
+                    ]
+                  : []),
+                ...(showBundles
+                  ? [{ label: PLAN_SCREEN_LABEL.TAB_BUNDLES, value: "bundles" }]
+                  : []),
+              ]}
             />
-          ))}
-        </div>
+          </div>
+        )}
+
+        {activeTab === "plans" && (
+          <div
+            className={`grid grid-cols-1 gap-4 ${gridColumns(plans.length)}`}
+          >
+            {plans.map((plan) => (
+              <PlanCard
+                key={plan.code}
+                plan={plan}
+                cycle={cycle}
+                highlighted={plan.code === bestFit}
+                isCurrent={
+                  isPaidActive &&
+                  plan.code === snapshot?.planCode &&
+                  cycle === billing?.billingCycle
+                }
+                focusFeature={focusFeature}
+                openSections={openSections}
+                onOpenSectionsChange={setOpenSections}
+                canChoose={canManage}
+                choosing={
+                  requestChange.isPending && confirming?.code === plan.code
+                }
+                onChoose={setConfirming}
+              />
+            ))}
+          </div>
+        )}
+
+        {activeTab === "products" && productsData && (
+          <ProductsPanel
+            products={productsData}
+            cycle={cycle}
+            canManage={canManage}
+            isPaidActive={isPaidActive}
+            onBuy={setBuyingPlan}
+            openSections={openSections}
+            onOpenSectionsChange={setOpenSections}
+          />
+        )}
+
+        {activeTab === "bundles" && (
+          <div className="flex flex-col gap-4">
+            <p className="m-0 text-sm text-(--ant-color-text-secondary)">
+              {GROUP_LABEL.SUBTITLE}
+            </p>
+            {!isPaidActive && (
+              <Alert
+                type="info"
+                showIcon
+                message={PLAN_SCREEN_LABEL.BUY_AFTER_PAID}
+              />
+            )}
+            <div
+              className={`grid grid-cols-1 gap-4 ${gridColumns(groups.length)}`}
+            >
+              {groups.map((group) => (
+                <GroupCard
+                  key={group.code}
+                  group={group}
+                  cycle={cycle}
+                  canBuy={canManage && isPaidActive}
+                  onAdd={setAddingGroup}
+                />
+              ))}
+            </div>
+          </div>
+        )}
+
+        {buyingPlan && (
+          <AddProductModal
+            open
+            onClose={() => setBuyingPlan(null)}
+            available={productsData?.available ?? []}
+            onlinePaymentEnabled={!!billing?.onlinePaymentEnabled}
+            initialPlanCode={buyingPlan.code}
+          />
+        )}
+        <AddGroupModal
+          group={addingGroup}
+          onClose={() => setAddingGroup(null)}
+          onlinePaymentEnabled={!!billing?.onlinePaymentEnabled}
+        />
 
         <Modal
           open={!!confirming}

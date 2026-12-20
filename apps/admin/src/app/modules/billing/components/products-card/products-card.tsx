@@ -5,6 +5,7 @@ import { PlusCircleOutlined } from "@ant-design/icons";
 import type { ColumnsType } from "antd/es/table";
 import { InfoTip } from "@onepunch/ui/components/info-tip/info-tip";
 import {
+  PLAN_SCREEN_LABEL,
   PRODUCT_LABEL,
   productName,
 } from "@onepunch/core/subscription/constants/label.const";
@@ -72,12 +73,32 @@ export function ProductsCard({
         <span className="font-medium">{productName(row.product)}</span>
       ),
     },
-    { title: "Plan", dataIndex: "planName", key: "plan" },
+    {
+      title: "Plan",
+      key: "plan",
+      render: (_, row) => (
+        <span>
+          {row.planName}
+          {row.trialEndsAtUtc && (
+            <Tag color="blue" className="ml-2">
+              {PLAN_SCREEN_LABEL.TRIAL_UNTIL}{" "}
+              {formatManilaDate(row.trialEndsAtUtc)}
+            </Tag>
+          )}
+        </span>
+      ),
+    },
     {
       title: PRODUCT_LABEL.PRICE,
       key: "price",
       align: "right",
-      render: (_, row) => formatMoney(row.price, currency),
+      // A product on its own trial isn't charged until it is bought.
+      render: (_, row) =>
+        row.trialEndsAtUtc ? (
+          <span className="text-(--ant-color-text-secondary)">Free trial</span>
+        ) : (
+          formatMoney(row.price, currency)
+        ),
     },
     {
       title: PRODUCT_LABEL.NEXT_CHANGE,

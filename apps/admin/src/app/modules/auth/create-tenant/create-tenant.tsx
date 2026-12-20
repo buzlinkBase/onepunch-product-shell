@@ -25,6 +25,10 @@ import {
 } from "@onepunch/core/auth/hooks/use-auth-mutations";
 import { authStorage } from "@onepunch/core/auth/auth-storage";
 import { productCode, signUpProducts } from "@onepunch/core/products/products";
+import {
+  clearEntryProduct,
+  entryProductCode,
+} from "@onepunch/core/auth/entry-product";
 import { useProductsOnSale } from "@onepunch/core/subscription/hooks/use-product-catalog";
 import { TermsAgreementCheckbox } from "@onepunch/ui/legal/components/terms-agreement";
 import {
@@ -190,6 +194,14 @@ export default function CreateTenant() {
   // What the first company may try: only products on sale and deployed, and only worth asking when there is a choice.
   const { data: onSale } = useProductsOnSale(!hasExistingTenants);
   const productChoices = hasExistingTenants ? [] : signUpProducts(onSale ?? []);
+  // The product the person came for (the app that sent them here, or a ?product= link) is what they try first.
+  const entryProduct = entryProductCode();
+  useEffect(() => {
+    if (!entryProduct || !onSale) return;
+    if (signUpProducts(onSale).some((p) => productCode(p) === entryProduct)) {
+      setValue("products", [entryProduct]);
+    }
+  }, [entryProduct, onSale, setValue]);
   const otNdCalculationMethod = useWatch({
     control,
     name: "otNdCalculationMethod",
@@ -302,9 +314,12 @@ export default function CreateTenant() {
     try {
       // Recorded against the company on the first screen after setup (TermsAcceptanceGate).
       if (terms) pendingTermsAcceptance.set(terms.version);
+      // Sent whenever the first company has a product to choose, even a single one: the entry product must reach
+      // the API, which otherwise falls back to HRIS.
       const result = await createTenant(
-        toRequest(values, !hasExistingTenants && productChoices.length > 1),
+        toRequest(values, !hasExistingTenants && productChoices.length > 0),
       );
+      clearEntryProduct();
       const claims = authStorage.getTenantClaims(result.accessToken);
       const currentUser = authStorage.getUser()!;
 
