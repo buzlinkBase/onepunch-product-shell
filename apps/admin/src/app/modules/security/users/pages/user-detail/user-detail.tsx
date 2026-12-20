@@ -17,7 +17,7 @@ import {
   useReplaceRoles,
   useUpdateMemberStatus,
 } from "../../hooks/use-user-queries";
-import { useGrantableRoles } from "@/app/modules/security/roles/hooks/use-role-queries";
+import { usePlanGrantableRoles } from "@/app/modules/security/roles/hooks/use-plan-roles";
 import { USER_LABEL } from "../../constants/label.const";
 import { NAVIGATION_BUTTON_LABEL } from "@/shared/constants/navigation.const";
 import { PermissionGate } from "@onepunch/ui/components/permission-gate/permission-gate";
@@ -37,8 +37,11 @@ export default function UserDetail() {
     useReplaceRoles();
   const { mutateAsync: updateStatus, isPending: isUpdatingStatus } =
     useUpdateMemberStatus();
-  const { data: grantableRoles = [], isLoading: loadingRoles } =
-    useGrantableRoles();
+  const {
+    offered: offeredRoles,
+    grantable: grantableRoles,
+    isLoading: loadingRoles,
+  } = usePlanGrantableRoles();
 
   const [selectedRoles, setSelectedRoles] = useState<string[]>([]);
   const [selectedStatus, setSelectedStatus] = useState<string>("");
@@ -61,7 +64,7 @@ export default function UserDetail() {
   // Roles you may grant, plus the member's current ones. A current role you couldn't grant
   // yourself stays visible but locked -- they can keep it, you can't hand it out.
   const roleOptions = [
-    ...new Set([...grantableRoles, ...(selected?.roles ?? [])]),
+    ...new Set([...offeredRoles, ...(selected?.roles ?? [])]),
   ].map((r) => ({
     value: r,
     label: r,

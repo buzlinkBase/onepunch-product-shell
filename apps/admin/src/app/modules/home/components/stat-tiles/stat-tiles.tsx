@@ -15,7 +15,7 @@ import {
   gaugePercent,
 } from "@onepunch/core/subscription/utils/storage";
 import { useUsers } from "@/app/modules/security/users/hooks/use-user-queries";
-import { useRoles } from "@/app/modules/security/roles/hooks/use-role-queries";
+import { usePlanRoles } from "@/app/modules/security/roles/hooks/use-plan-roles";
 import { HOME_LABEL } from "../../constants/label.const";
 import { useOrgUnitCounts } from "../../hooks/use-home-queries";
 import { StatTile } from "../stat-tile/stat-tile";
@@ -46,12 +46,12 @@ function UsersTile() {
 }
 
 function RolesTile() {
-  const { data, isLoading } = useRoles();
+  const { data, isLoading } = usePlanRoles();
   return (
     <StatTile
       icon={<SafetyCertificateOutlined />}
       label={HOME_LABEL.ROLES}
-      value={data?.length ?? 0}
+      value={data.length}
       hint={HOME_LABEL.ROLES_HINT}
       to="/security/roles"
       loading={isLoading}

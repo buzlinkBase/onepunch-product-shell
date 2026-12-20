@@ -18,7 +18,7 @@ import { isValidEmail } from "@onepunch/ui/components/email-chip-input/parse-ema
 import { useDebouncedValue } from "@/shared/hooks/use-debounced-value";
 import { useSubscriptionState } from "@onepunch/core/subscription/hooks/use-subscription-state";
 import { FEATURE_KEYS } from "@onepunch/core/constants/entitlement-keys.const";
-import { useGrantableRoles } from "@/app/modules/security/roles/hooks/use-role-queries";
+import { usePlanGrantableRoles } from "@/app/modules/security/roles/hooks/use-plan-roles";
 import { useHasPermission } from "@onepunch/core/hooks/use-has-permission";
 import { useInvitePortalUsers } from "@/app/modules/client-portal/hooks/use-client-portal-queries";
 import { useClients } from "@/app/modules/setup/client/hooks/use-client-queries";
@@ -110,7 +110,7 @@ export default function BatchInviteModal({
   // Without Users:AssignRole every invite gets the default role for its kind; the API enforces
   // the same, and never lets anyone grant a role with permissions they don't hold.
   const canAssignRole = useHasPermission("Users:AssignRole");
-  const { data: roles = [], isLoading: loadingRoles } = useGrantableRoles();
+  const { offered: roles, isLoading: loadingRoles } = usePlanGrantableRoles();
   const { data: clients = [], isLoading: loadingClients } = useClients();
   const { mutate: sendBatch, isPending: sendingBatch } =
     useSendBatchInvitations();

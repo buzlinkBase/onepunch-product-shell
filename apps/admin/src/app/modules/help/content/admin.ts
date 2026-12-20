@@ -219,7 +219,7 @@ export const ADMIN_ARTICLES: HelpArticle[] = [
       {
         heading: "Built-in roles",
         body: [
-          "Owner has full access. Admin manages the company, except confidential records. Employee has My Portal. Client and Member have no permissions until you give them some.",
+          "Owner has full access. Admin manages the company, except confidential records. Employee has My Portal. Client and Member have no permissions until you give them some. Roles and permissions of apps your plan doesn't include are hidden.",
         ],
       },
       {

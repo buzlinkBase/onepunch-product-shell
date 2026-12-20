@@ -9,7 +9,7 @@ import {
   type InviteUserFormValues,
 } from "../../models/forms/invite-user-form.schema";
 import { useSendInvitation, useUsers } from "../../hooks/use-user-queries";
-import { useGrantableRoles } from "@/app/modules/security/roles/hooks/use-role-queries";
+import { usePlanGrantableRoles } from "@/app/modules/security/roles/hooks/use-plan-roles";
 import { useHasPermission } from "@onepunch/core/hooks/use-has-permission";
 
 const { Text } = Typography;
@@ -36,7 +36,7 @@ export default function InviteUserModal({
 }: Props) {
   const { mutate: sendInvitation, isPending } = useSendInvitation();
   const canAssignRole = useHasPermission("Users:AssignRole");
-  const { data: roles = [], isLoading: loadingRoles } = useGrantableRoles();
+  const { offered: roles, isLoading: loadingRoles } = usePlanGrantableRoles();
   const { data: members = [] } = useUsers();
   const schema = buildInviteUserFormSchema(members);
 

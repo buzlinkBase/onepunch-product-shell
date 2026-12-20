@@ -1,10 +1,10 @@
 import { PageTitle } from "@/shared/components/page-title/page-title";
-import { usePermissions } from "../../hooks/use-permission-queries";
+import { usePlanPermissions } from "../../../roles/hooks/use-plan-roles";
 import PermissionTable from "../../components/permission-table";
 import { PERMISSION_LABEL } from "../../constants/label.const";
 
 export default function PermissionList() {
-  const { data: permissions = [], isLoading } = usePermissions();
+  const { data: permissions, isLoading } = usePlanPermissions();
 
   return (
     <div className="content-page">

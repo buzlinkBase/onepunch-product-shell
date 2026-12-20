@@ -3,14 +3,15 @@ import { Button } from "@onepunch/ui/components/button/button";
 import { PageTitle } from "@/shared/components/page-title/page-title";
 import { PlusOutlined } from "@ant-design/icons";
 import { useNavigate } from "@tanstack/react-router";
-import { useRoles, useDeleteRole } from "../../hooks/use-role-queries";
+import { useDeleteRole } from "../../hooks/use-role-queries";
+import { usePlanRoles } from "../../hooks/use-plan-roles";
 import RoleTable from "../../components/role-table";
 import { ROLE_LABEL } from "../../constants/label.const";
 import { PermissionGate } from "@onepunch/ui/components/permission-gate/permission-gate";
 
 export default function RoleList() {
   const navigate = useNavigate();
-  const { data: roles = [], isLoading } = useRoles();
+  const { data: roles, isLoading } = usePlanRoles();
   const { mutate: remove } = useDeleteRole();
 
   return (

@@ -29,7 +29,7 @@ import {
   useUpdateRole,
   useSetRolePermissions,
 } from "../../hooks/use-role-queries";
-import { usePermissions } from "@/app/modules/security/permissions/hooks/use-permission-queries";
+import { usePlanPermissions } from "../../hooks/use-plan-roles";
 import type { Permission } from "../../models/api/response/role-response.model";
 import {
   ROLE_LABEL,
@@ -92,7 +92,7 @@ export default function RoleDetail() {
   const isEdit = Boolean(id);
   const navigate = useNavigate();
   const { data: selected } = useRole(isEdit ? id : undefined);
-  const { data: permissions = [] } = usePermissions();
+  const { data: permissions } = usePlanPermissions();
   const { data: entitlements } = useEntitlements();
   const features = entitlements?.entitlements.features;
   const { mutateAsync: add, isPending: isCreating } = useCreateRole();
