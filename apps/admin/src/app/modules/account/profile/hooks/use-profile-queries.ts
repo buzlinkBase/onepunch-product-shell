@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { authStorage } from "@onepunch/core/auth/auth-storage";
 import { profileApi } from "../services/profile.api";
 import type { UpdateProfileRequest } from "../models/api/request/update-profile-request.model";
 import type { ChangePasswordRequest } from "../models/api/request/change-password-request.model";
@@ -17,8 +18,11 @@ export function useUpdateProfileMutation() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (data: UpdateProfileRequest) => profileApi.updateProfile(data),
-    onSuccess: () =>
-      queryClient.invalidateQueries({ queryKey: PROFILE_QUERY_KEY }),
+    onSuccess: (_result, variables) => {
+      const name = variables.fullName?.trim();
+      if (name) authStorage.renameUser(name);
+      return queryClient.invalidateQueries({ queryKey: PROFILE_QUERY_KEY });
+    },
   });
 }
 

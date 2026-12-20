@@ -82,7 +82,7 @@ export const BILLING_LABEL = {
   RENEW_EARLY_CREDIT_COVERS:
     "Your account credit covers it, so nothing is charged.",
   USE_CREDIT: "Use credit",
-  PAID_WITH_CREDIT: "Paid with your account credit. Your plan is renewed.",
+  PAID_WITH_CREDIT: "Done. There was nothing to pay online.",
   ACCOUNT_CREDIT_LINE: "Account credit",
   ACCOUNT_CREDIT_TITLE: "Account credit: {amount}",
   ACCOUNT_CREDIT_HINT:
@@ -192,7 +192,7 @@ export const FEATURE_LABELS: Record<string, string> = {
   [FEATURE_KEYS.HRMS_CORE]: "HRMS",
   [FEATURE_KEYS.PROCUREMENT_CORE]: "Procurement",
   [FEATURE_KEYS.ACCOUNTING_CORE]: "Accounting",
-  [FEATURE_KEYS.BILLING_CORE]: "Billing",
+  [FEATURE_KEYS.WATERWORKS_CORE]: "Water Works",
   [FEATURE_KEYS.CLIENT_PORTAL_CORE]: "Client Portal",
   [FEATURE_KEYS.DOLE_DEVIATION_LOG]: "DOLE Deviation Log",
   [FEATURE_KEYS.BACKUP_DATA]: "Show Data Backup",
@@ -217,9 +217,9 @@ export const SYSTEM_FEATURE_KEYS: string[] = [
 
 /** Entitlement keys plan cards never list, in either section (e.g. a system not offered for now). */
 export const UNLISTED_PLAN_FEATURE_KEYS: ReadonlySet<string> = new Set<string>([
-  FEATURE_KEYS.BILLING_CORE,
   FEATURE_KEYS.PROCUREMENT_CORE,
   FEATURE_KEYS.ACCOUNTING_CORE,
+  FEATURE_KEYS.WATERWORKS_CORE,
 ]);
 
 export const LIMIT_LABELS: Record<string, string> = {
@@ -241,6 +241,7 @@ export const LIMIT_SHORT_LABELS: Record<string, string> = {
 export const PRODUCT_NAME: Record<string, string> = {
   hrms: "HRIS",
   accounting: "Accounting",
+  waterworks: "Water Works",
   procurement: "Procurement",
   billing: "Billing",
 };
@@ -260,9 +261,19 @@ export const PRODUCT_LABEL = {
   REMOVE: "Remove at period end",
   DOWNGRADE: "Move to a cheaper plan",
   WITHDRAW: "Keep it",
+  REMOVE_FIRST: "Remove at period end",
+  CHOOSE_FIRST: "Remove, and make this the first product",
+  REMOVE_FIRST_HINT:
+    "Your subscription keeps the other product, at the price you pay for it. You keep this one until the end of the period you've paid for.",
   REMOVE_TITLE: "Remove this product?",
   REMOVE_HINT:
     "You keep it until the end of the period you've paid for. Its features lock after that; your data stays, under the usual retention rules.",
+  REMOVE_AT_TRIAL_END: "Remove at trial end",
+  REMOVE_TRIAL_HINT:
+    "You keep it until your trial ends and aren't charged for it. Its features lock after that; your data stays, under the usual retention rules.",
+  REMOVE_FIRST_TRIAL_HINT:
+    "The other product becomes your first one now. You keep this one until your trial ends and aren't charged for it.",
+  ADD_AFTER_PAID: "You can add a product once your plan is paid.",
   NONE_AVAILABLE: "There are no other products on sale for your account yet.",
   CHOOSE_PLAN: "Choose a plan",
   DUE_NOW: "Due now",
@@ -272,6 +283,46 @@ export const PRODUCT_LABEL = {
   ADDED_FREE: "Added. There was nothing to pay for the days left.",
   UNAVAILABLE:
     "Online payment isn't available yet. Please contact support to add a product.",
+} as const;
+
+/** The plan screen's tabs, and trying a product. */
+export const PLAN_SCREEN_LABEL = {
+  TAB_PLANS: "Plans",
+  TAB_PRODUCTS: "Other products",
+  TAB_BUNDLES: "Bundles",
+  TRY: "Try free",
+  TRIAL_STARTED: "Your trial has started.",
+  TRIAL_UNTIL: "Trial until",
+  TRIED: "Already tried",
+  HELD: "Added",
+  ADDED_TO_TRIAL: "Added to your trial.",
+  BUY_AFTER_PAID:
+    "You can buy another product once your plan is paid. Trying one is free in the meantime.",
+  PAY_PLAN_FIRST: "Pay your plan on the Plans tab first.",
+  NO_PRODUCTS: "There are no other products on sale for your account yet.",
+  NO_BUNDLES: "There are no bundles on offer for your account yet.",
+} as const;
+
+export const GROUP_LABEL = {
+  TITLE: "Bundles",
+  SUBTITLE:
+    "A bundle sells one plan of each of several products together, for one price. It replaces the plans you have for those products and is billed as one line from the next renewal.",
+  INSTEAD_OF: "Instead of",
+  SAVE: "Save",
+  INCLUDES: "Includes",
+  ADD: "Add bundle",
+  HELD: "You have this bundle",
+  DUE_NOW: "Due now",
+  NEXT_RENEWAL: "Next renewal",
+  DAYS_LEFT: "days left in this period, which still ends on",
+  PAY: "Pay",
+  ADDED_FREE: "Added. There was nothing to pay for the days left.",
+  UNAVAILABLE:
+    "Online payment isn't available yet. Please contact support to add a bundle.",
+  BILLED_NOTE:
+    "Charged at your billing cycle. Only the days left of your paid period are charged now, and your renewal date doesn't change.",
+  LOCKED_NOTE:
+    "While you have a bundle, its products can't be changed or removed one by one.",
 } as const;
 
 export const ADDON_LABEL = {
@@ -297,6 +348,24 @@ export const ADDON_LABEL = {
   DUE_NOW: "Due now",
   NEXT_RENEWAL: "Next renewal",
   PAY: "Pay",
+  QUANTITY: "How many",
+  UNITS: "Units",
+  PER_UNIT: "each",
+  ONE_TIME: "One time",
+  PAID_ONCE: "Paid once. It stays with your subscription.",
+  ONE_TIME_HINT: "You pay this once. Nothing is added to your renewals.",
+  HOLDING_MORE: "You have {n}. Added units cost what you already pay for each.",
+  AT_MOST: "At most {n} in total.",
+  CHANGE_QUANTITY: "Change how many",
+  CHANGE_QUANTITY_HINT:
+    "Fewer units apply from the end of the period you've paid for. You can't go below the companies you own.",
+  SAVE: "Save",
+  REDUCES_TO: "Goes to {n} on",
+  KEEP_UNITS: "Keep them",
+  COMPANIES_TITLE: "Company limit reached",
+  BUY_COMPANIES: "Buy extra companies",
+  COMPANIES_ASK_OWNER:
+    "Ask your company's owner or billing admin to buy extra companies.",
 } as const;
 
 export const STORAGE_LABEL = {

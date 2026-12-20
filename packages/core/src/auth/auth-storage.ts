@@ -322,6 +322,15 @@ export const authStorage = {
   },
 
   /**
+   * The signed-in person changed their own full name (profile page) -- updates the cached session
+   * user, in this tab and the seed, so the side menu and header show it without a re-sign-in.
+   */
+  renameUser(name: string) {
+    updateUserEverywhere((user) => ({ ...user, name }));
+    notify();
+  },
+
+  /**
    * A company this session belongs to was renamed (SignalR "TenantRenamed" push) -- updates the
    * cached company list entry and, if it's the active company, the active name, so the header and
    * company switcher show it immediately instead of after the next token refresh.

@@ -21,7 +21,7 @@ export const FEATURE_KEYS = {
   PATROL_APP: "patrol.app",
   PROCUREMENT_CORE: "procurement.core",
   ACCOUNTING_CORE: "accounting.core",
-  BILLING_CORE: "billing.core",
+  WATERWORKS_CORE: "waterworks.core",
   CLIENT_PORTAL_CORE: "clientportal.core",
   /** Administration > DOLE Deviation Log. Opt-in: see OPT_IN_FEATURE_KEYS. */
   DOLE_DEVIATION_LOG: "compliance.dole_deviation_log",

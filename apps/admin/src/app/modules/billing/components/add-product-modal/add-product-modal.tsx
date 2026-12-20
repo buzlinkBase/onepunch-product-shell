@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { apiErrorMessage } from "@onepunch/core/http/api-error";
 import { Alert, Descriptions, Modal, Select } from "antd";
 import { Button } from "@onepunch/ui/components/button/button";
 import { SupportContact } from "@onepunch/ui/components/support-contact/support-contact";
@@ -22,6 +23,8 @@ interface AddProductModalProps {
   available: ProductPlanResponse[];
   /** Whether the server can open the payment gateway's page (BillingView.onlinePaymentEnabled). */
   onlinePaymentEnabled: boolean;
+  /** A plan to price as soon as the dialog opens (the one chosen on the plan screen). */
+  initialPlanCode?: string;
 }
 
 /**
@@ -34,8 +37,9 @@ export function AddProductModal({
   onClose,
   available,
   onlinePaymentEnabled,
+  initialPlanCode,
 }: AddProductModalProps) {
-  const [planCode, setPlanCode] = useState<string | undefined>();
+  const [planCode, setPlanCode] = useState<string | undefined>(initialPlanCode);
   const quote = useQuoteProduct();
   const checkout = useStartProductCheckout();
   const { mutate: requestQuote, reset: resetQuote } = quote;
@@ -94,11 +98,7 @@ export function AddProductModal({
           <Alert
             type="error"
             showIcon
-            message={
-              quote.error instanceof Error
-                ? quote.error.message
-                : PRODUCT_LABEL.UNAVAILABLE
-            }
+            message={apiErrorMessage(quote.error, PRODUCT_LABEL.UNAVAILABLE)}
           />
         )}
 

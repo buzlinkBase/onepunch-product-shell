@@ -1,8 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { FEATURE_KEYS } from "../constants/entitlement-keys.const";
 import {
+  PRODUCTS,
   availableProducts,
+  getProduct,
   isAllowedReturnUrl,
+  productCode,
+  signUpProducts,
   type Product,
 } from "./products";
 
@@ -28,6 +32,39 @@ const products: Product[] = [
     feature: FEATURE_KEYS.ACCOUNTING_CORE,
   },
 ];
+
+describe("signUpProducts", () => {
+  const withCode: Product[] = [
+    ...products.map((p) => (p.key === "hris" ? { ...p, code: "hrms" } : p)),
+    {
+      key: "procurement",
+      name: "Procurement",
+      description: "",
+      url: "https://procurement.onepunch.site",
+      feature: FEATURE_KEYS.PROCUREMENT_CORE,
+    },
+  ];
+
+  it("offers what is on sale and deployed, never Admin", () => {
+    const offered = signUpProducts(
+      ["hrms", "accounting", "procurement"],
+      withCode,
+    );
+
+    expect(offered.map((p) => p.key)).toEqual(["hris", "procurement"]);
+  });
+
+  it("leaves out what is deployed but not on sale", () => {
+    expect(signUpProducts(["hrms"], withCode).map((p) => p.key)).toEqual([
+      "hris",
+    ]);
+  });
+
+  it("names HRIS by the API's code", () => {
+    expect(productCode(withCode[1])).toBe("hrms");
+    expect(productCode(withCode[2])).toBe("accounting");
+  });
+});
 
 describe("isAllowedReturnUrl", () => {
   it("allows a page of a known app", () => {
@@ -72,5 +109,20 @@ describe("availableProducts", () => {
       products,
     ).map((p) => p.key);
     expect(keys).toEqual(["admin"]);
+  });
+});
+
+describe("the Water Works product", () => {
+  it("is registered with its own entitlement", () => {
+    expect(PRODUCTS.map((p) => p.key)).toContain("waterworks");
+    expect(getProduct("waterworks")?.feature).toBe(
+      FEATURE_KEYS.WATERWORKS_CORE,
+    );
+    expect(FEATURE_KEYS.WATERWORKS_CORE).toBe("waterworks.core");
+  });
+
+  it("is named by its own key in the API", () => {
+    const waterworks = getProduct("waterworks");
+    expect(waterworks && productCode(waterworks)).toBe("waterworks");
   });
 });

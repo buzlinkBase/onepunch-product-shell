@@ -70,7 +70,7 @@ The product's `.npmrc` maps the scope: `@onepunch:registry=https://npm.pkg.githu
 In the product, point the dependency at your checkout until the change is published:
 
 ```bash
-pnpm add @onepunch/core@link:../platform/packages/core
+pnpm add @onepunch/core@link:../../platform/packages/core
 ```
 
 Revert to the published version before committing the product.

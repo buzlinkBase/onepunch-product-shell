@@ -18,6 +18,7 @@ const PRODUCT_LABELS: Record<string, string> = {
   hrms: "HRMS",
   procurement: "Procurement",
   accounting: "Accounting",
+  waterworks: "Water Works",
   billing: "Billing",
   clientportal: "Client Portal",
 };

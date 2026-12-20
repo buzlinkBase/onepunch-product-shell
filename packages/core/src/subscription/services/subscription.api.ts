@@ -2,9 +2,14 @@ import httpClient from "../../http/http-client";
 import { PLATFORM_API_PREFIX, buildApiUrl } from "../../http/api-url.util";
 import type { PlanChangeRequest } from "../models/api/request/plan-change-request.model";
 import type {
+  GroupRequest,
   ProductPlanRequest,
   ScheduleProductRequest,
 } from "../models/api/request/product-request.model";
+import type {
+  AccountGroupResponse,
+  PlanGroupQuoteResponse,
+} from "../models/api/response/group-response.model";
 import type {
   AddOnQuoteResponse,
   AddOnsResponse,
@@ -12,6 +17,7 @@ import type {
 import type {
   ProductChangeQuoteResponse,
   ProductsResponse,
+  ProductTrialStartedResponse,
   ScheduledProductChangeResponse,
 } from "../models/api/response/product-response.model";
 import type {
@@ -247,26 +253,73 @@ export const subscriptionApi = {
     return httpClient.delete<void>(`${ENDPOINT}/products/${product}/schedule`);
   },
 
+  /** The bundles the account may buy or holds, at the price it would pay -- needs Billing:View. */
+  getGroups(): Promise<AccountGroupResponse[]> {
+    return httpClient.getUnwrapped<AccountGroupResponse[]>(
+      `${ENDPOINT}/groups`,
+    );
+  },
+
+  /** What buying a bundle costs today (the days left of the paid period). Changes nothing -- needs Billing:Manage. */
+  quoteGroup(payload: GroupRequest): Promise<PlanGroupQuoteResponse> {
+    return httpClient.postUnwrapped<PlanGroupQuoteResponse>(
+      `${ENDPOINT}/groups/quote`,
+      payload,
+      { _skipErrorNotification: true },
+    );
+  },
+
+  /** Opens the payment gateway's page for a bundle; with no page it is already in effect -- needs Billing:Manage. */
+  startGroupCheckout(payload: GroupRequest): Promise<CheckoutStartedResponse> {
+    return httpClient.postUnwrapped<CheckoutStartedResponse>(
+      `${ENDPOINT}/groups/checkout`,
+      payload,
+    );
+  },
+
+  /** Takes a product on trial, once per product (`trialable` in `getProducts` lists what may be tried) -- needs Billing:Manage. */
+  startProductTrial(product: string): Promise<ProductTrialStartedResponse> {
+    return httpClient.postUnwrapped<ProductTrialStartedResponse>(
+      `${ENDPOINT}/products/${encodeURIComponent(product)}/trial`,
+      {},
+    );
+  },
+
   /** The add-ons the account holds and those it may buy, at the price it would pay -- needs Billing:View. */
   getAddOns(): Promise<AddOnsResponse> {
     return httpClient.getUnwrapped<AddOnsResponse>(`${ENDPOINT}/addons`);
   },
 
   /** What an add-on costs today (the days left of the paid period). Changes nothing -- needs Billing:Manage. */
-  quoteAddOn(code: string): Promise<AddOnQuoteResponse> {
+  quoteAddOn(code: string, quantity = 1): Promise<AddOnQuoteResponse> {
     return httpClient.postUnwrapped<AddOnQuoteResponse>(
       `${ENDPOINT}/addons/quote`,
-      { code },
+      { code, quantity },
       { _skipErrorNotification: true },
     );
   },
 
   /** Opens the payment gateway's page; with no page the add-on is already in effect -- needs Billing:Manage. */
-  startAddOnCheckout(code: string): Promise<CheckoutStartedResponse> {
+  startAddOnCheckout(
+    code: string,
+    quantity = 1,
+  ): Promise<CheckoutStartedResponse> {
     return httpClient.postUnwrapped<CheckoutStartedResponse>(
       `${ENDPOINT}/addons/checkout`,
-      { code },
+      { code, quantity },
     );
+  },
+
+  /** Holds fewer units of an add-on paid on every renewal from the end of the paid period (0 ends it). */
+  scheduleAddOnQuantity(code: string, quantity: number): Promise<void> {
+    return httpClient.put<void>(`${ENDPOINT}/addons/${code}/quantity`, {
+      quantity,
+    });
+  },
+
+  /** Keeps the units a scheduled reduction would have removed. */
+  keepAddOnQuantity(code: string): Promise<void> {
+    return httpClient.delete<void>(`${ENDPOINT}/addons/${code}/quantity`);
   },
 
   /** Ends an add-on at the end of the paid period. */

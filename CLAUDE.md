@@ -28,6 +28,7 @@ Form with Zod, Axios, SignalR and Vitest.
 
 - Names are kebab-case, enforced by the pre-commit hook.
 - No inline `style` props.
+- Every navigation entry and group heading has an icon, in every product.
 - User-facing text says "company", never "tenant".
 - Date ranges use `MobileRangePicker`.
 - antd's `Button` is replaced by `components/button/button`.

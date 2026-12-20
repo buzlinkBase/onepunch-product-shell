@@ -41,6 +41,10 @@ interface PlanCardProps {
   canChoose: boolean;
   choosing: boolean;
   onChoose: (plan: PlanResponse) => void;
+  /** What the action reads. Unset: "Choose {plan}". */
+  actionLabel?: string;
+  /** Why the plan can't be chosen yet: the action shows disabled, with this under it. */
+  blockedReason?: string;
 }
 
 // The systems get their own section; what's left are the HRMS features.
@@ -76,7 +80,14 @@ export function PlanCard({
   canChoose,
   choosing,
   onChoose,
+  actionLabel,
+  blockedReason,
 }: PlanCardProps) {
+  // HRIS plans get the full card. Another product's gets only what applies to it: the HRIS
+  // systems, features and limits mean nothing for it.
+  const isHrms = plan.product === "hrms";
+  // Admins are the account's, so every product's plan shows them; employees and devices are HRIS's own.
+  const limitKeys = isHrms ? LIMIT_ORDER : [LIMIT_KEYS.ADMINS_MAX];
   const includedFeatures = FEATURE_ORDER.filter(
     (key) => plan.features[key],
   ).length;
@@ -112,6 +123,7 @@ export function PlanCard({
   );
   const annual = cycle === "Annual";
   const price = annual ? plan.annualPrice : plan.monthlyPrice;
+  const actionText = actionLabel ?? `${BILLING_LABEL.SELECT} ${plan.name}`;
 
   return (
     <Card
@@ -164,6 +176,15 @@ export function PlanCard({
           <Button block size="large" disabled>
             {BILLING_LABEL.CURRENT}
           </Button>
+        ) : blockedReason ? (
+          <div className="flex flex-col gap-1">
+            <Button block size="large" disabled>
+              {actionText}
+            </Button>
+            <span className="text-center text-xs text-(--ant-color-text-secondary)">
+              {blockedReason}
+            </span>
+          </div>
         ) : (
           canChoose && (
             <Button
@@ -173,13 +194,13 @@ export function PlanCard({
               loading={choosing}
               onClick={() => onChoose(plan)}
             >
-              {BILLING_LABEL.SELECT} {plan.name}
+              {actionText}
             </Button>
           )
         )}
 
         <ul className="m-0 flex list-none flex-col gap-2 rounded-lg bg-(--ant-color-fill-quaternary) p-4 text-sm">
-          {LIMIT_ORDER.map((key) => (
+          {limitKeys.map((key) => (
             <li key={key} className="flex justify-between gap-2">
               <span className="text-(--ant-color-text-secondary)">
                 {LIMIT_LABELS[key]}
@@ -211,27 +232,31 @@ export function PlanCard({
           </span>
         </div>
 
-        <Collapse
-          ghost
-          size="small"
-          className="flex-1"
-          activeKey={openSections}
-          onChange={(keys) =>
-            onOpenSectionsChange(Array.isArray(keys) ? keys : [keys])
-          }
-          items={[
-            {
-              key: PLAN_SECTION.SYSTEMS,
-              label: `${BILLING_LABEL.SYSTEMS_TITLE} (${includedSystems}/${SYSTEM_FEATURE_KEYS.length})`,
-              children: renderFeatures(SYSTEM_FEATURE_KEYS, "font-semibold"),
-            },
-            {
-              key: PLAN_SECTION.FEATURES,
-              label: `${BILLING_LABEL.FEATURES_TITLE} (${includedFeatures}/${FEATURE_ORDER.length})`,
-              children: renderFeatures(FEATURE_ORDER, ""),
-            },
-          ]}
-        />
+        {isHrms ? (
+          <Collapse
+            ghost
+            size="small"
+            className="flex-1"
+            activeKey={openSections}
+            onChange={(keys) =>
+              onOpenSectionsChange(Array.isArray(keys) ? keys : [keys])
+            }
+            items={[
+              {
+                key: PLAN_SECTION.SYSTEMS,
+                label: `${BILLING_LABEL.SYSTEMS_TITLE} (${includedSystems}/${SYSTEM_FEATURE_KEYS.length})`,
+                children: renderFeatures(SYSTEM_FEATURE_KEYS, "font-semibold"),
+              },
+              {
+                key: PLAN_SECTION.FEATURES,
+                label: `${BILLING_LABEL.FEATURES_TITLE} (${includedFeatures}/${FEATURE_ORDER.length})`,
+                children: renderFeatures(FEATURE_ORDER, ""),
+              },
+            ]}
+          />
+        ) : (
+          <div className="flex-1" />
+        )}
 
         {plan.supportTier && (
           <div className="flex items-start gap-2 text-sm">

@@ -24,7 +24,9 @@ export function AppSwitcher({ current }: AppSwitcherProps) {
   const [open, setOpen] = useState(false);
   const { lockFor } = useSubscriptionState();
   const products = availableProducts((feature) => !lockFor([feature]));
-  if (products.length < 2) return null;
+  // An impersonation session lives only in this tab of this app: another app would find no session
+  // (or, worse, the operator's own refresh cookie), so there is nowhere to switch to.
+  if (products.length < 2 || authStorage.isImpersonating()) return null;
 
   const panel = (
     <div className="w-72">

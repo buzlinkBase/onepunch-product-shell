@@ -63,7 +63,9 @@ export function BuyStorageModal({
   }, [open, offeringCode, blocks, requestQuote, resetQuote]);
 
   const data = quote.data;
-  const canPay = onlinePaymentEnabled && !!data && data.amountDue > 0;
+  // Nothing due means an amount under the online minimum: added without a payment page.
+  const free = !!data && data.amountDue <= 0;
+  const canPay = !!data && (free || onlinePaymentEnabled);
 
   return (
     <Modal
@@ -84,8 +86,9 @@ export function BuyStorageModal({
             offeringCode && checkout.mutate({ offeringCode, blocks })
           }
         >
-          {STORAGE_LABEL.BUY_CONFIRM}
-          {data ? ` ${formatMoney(data.amountDue, data.currency)}` : ""}
+          {free
+            ? STORAGE_LABEL.BUY_TITLE
+            : `${STORAGE_LABEL.BUY_CONFIRM}${data ? ` ${formatMoney(data.amountDue, data.currency)}` : ""}`}
         </Button>,
       ]}
     >
@@ -170,7 +173,7 @@ export function BuyStorageModal({
             </p>
           )}
 
-          {!onlinePaymentEnabled && (
+          {!onlinePaymentEnabled && !free && (
             <Alert
               type="warning"
               showIcon

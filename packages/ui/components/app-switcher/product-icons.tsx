@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import {
+  CloudOutlined,
   SettingOutlined,
   ShoppingCartOutlined,
   TeamOutlined,
@@ -13,4 +14,5 @@ export const PRODUCT_ICONS: Record<ProductKey, ReactNode> = {
   hris: <TeamOutlined />,
   accounting: <WalletOutlined />,
   procurement: <ShoppingCartOutlined />,
+  waterworks: <CloudOutlined />,
 };

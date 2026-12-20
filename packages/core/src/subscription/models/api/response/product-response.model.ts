@@ -37,6 +37,8 @@ export interface HeldProductResponse {
   changeAtUtc: string | null;
   nextPlanCode: string | null;
   removing: boolean;
+  /** Set while the product is on a trial of its own: not charged until bought, and it stops when this passes. */
+  trialEndsAtUtc?: string | null;
 }
 
 export interface ProductPlanResponse {
@@ -48,6 +50,15 @@ export interface ProductsResponse {
   held: HeldProductResponse[];
   /** Plans of other products the account may add. */
   available: ProductPlanResponse[];
+  /** API codes of the products it may take on trial: on sale, and never held or tried by it. */
+  trialable?: string[] | null;
+}
+
+/** A product taken on trial. `trialEndsAtUtc` is its own trial's end, or the account's when it joined that trial. */
+export interface ProductTrialStartedResponse {
+  product: string;
+  planCode: string;
+  trialEndsAtUtc: string | null;
 }
 
 export interface ScheduledProductChangeResponse {
