@@ -26,6 +26,7 @@ import {
   BILLING_LABEL,
   LIMIT_SHORT_LABELS,
   PAYMENT_METHOD_LABELS,
+  PRODUCT_LABEL,
   STATUS_COLORS,
   STATUS_LABELS,
 } from "@onepunch/core/subscription/constants/label.const";
@@ -281,7 +282,19 @@ export default function BillingOverview() {
   if (isLoading || !billing) {
     return (
       <div className="content-page">
-        <Skeleton active paragraph={{ rows: 10 }} />
+        <div className="page-toolbar">
+          <div className="page-toolbar-row">
+            <PageTitle>{BILLING_LABEL.TITLE}</PageTitle>
+          </div>
+        </div>
+        <div className="flex flex-col gap-4">
+          <Card title={BILLING_LABEL.CURRENT_PLAN}>
+            <Skeleton active paragraph={{ rows: 3 }} title={false} />
+          </Card>
+          <Card title={PRODUCT_LABEL.TITLE}>
+            <Skeleton active paragraph={{ rows: 2 }} title={false} />
+          </Card>
+        </div>
       </div>
     );
   }
