@@ -225,7 +225,7 @@ export default function Login() {
 
         <Form.Item
           label={
-            <div className="flex justify-between w-full">
+            <div className="flex items-baseline justify-between w-full">
               <span>Password</span>
               <Link
                 to="/forgot-password"
