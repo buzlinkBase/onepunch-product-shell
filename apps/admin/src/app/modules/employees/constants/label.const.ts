@@ -25,7 +25,8 @@ export const EMPLOYEE_LABEL = {
   SEPARATED: "Separated",
   SEPARATED_HINT: "Separated employees don't count toward your plan's limit.",
   NONE: "None",
-  UNIT_NOT_LOADED: "Not loaded",
+  LOADING: "Loading…",
+  RETRY: "Try again",
   SAVED: "Employee saved",
   DELETED: "Employee deleted",
   SAVE_FAILED: "Couldn't save the employee",
@@ -34,3 +35,13 @@ export const EMPLOYEE_LABEL = {
   TRY_AGAIN: "Please try again.",
   STATUS_IN_HRIS: "Separate or rehire in HRIS.",
 } as const;
+
+/** What a unit field says when it can't show the employee's branch, department or position. */
+export const unitMessages = (label: string) => {
+  const unit = label.toLowerCase();
+  return {
+    unknown: `Unknown ${unit}`,
+    failed: `Couldn't load the ${unit} list.`,
+    removed: `This ${unit} no longer exists. Choose another.`,
+  };
+};

@@ -10,7 +10,7 @@ const quiet = { _skipErrorNotification: true };
 
 export const orgUnitApi = {
   list(slug: string): Promise<OrgUnit[]> {
-    return httpClient.getUnwrapped<OrgUnit[]>(endpoint(slug));
+    return httpClient.getUnwrapped<OrgUnit[]>(endpoint(slug), quiet);
   },
 
   create(slug: string, data: OrgUnitInput): Promise<OrgUnit> {

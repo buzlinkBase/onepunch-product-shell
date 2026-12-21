@@ -1,5 +1,5 @@
 import { useEffect, type ReactNode } from "react";
-import { Checkbox, DatePicker, Form, Input, Modal, Select } from "antd";
+import { Checkbox, DatePicker, Form, Input, Modal } from "antd";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import dayjs from "dayjs";
@@ -8,6 +8,7 @@ import { getNotify } from "@onepunch/core/utils/notify";
 import { useHasHris } from "@/app/products/hris/use-has-hris";
 import { useOrgUnits } from "@/app/modules/organization/hooks/use-org-unit-queries";
 import { EMPLOYEE_LABEL } from "../../constants/label.const";
+import { UnitSelect } from "../unit-select/unit-select";
 import {
   employeeFormSchema,
   type EmployeeFormValues,
@@ -121,31 +122,20 @@ export function EmployeeFormModal({ employee, open, onClose }: Props) {
   const unit = (
     name: UnitField,
     label: string,
-    { data: units = [], isFetching }: ReturnType<typeof useOrgUnits>,
+    units: ReturnType<typeof useOrgUnits>,
   ): ReactNode => (
-    <Form.Item label={label}>
-      <Controller
-        name={name}
-        control={control}
-        render={({ field }) => (
-          <Select
-            value={field.value || undefined}
-            onChange={(value) => field.onChange(value ?? "")}
-            options={units.map((u) => ({
-              label: `${u.code} — ${u.name}`,
-              value: u.id,
-            }))}
-            loading={isFetching}
-            // A unit not in the list (still loading, or it failed) never shows as its raw id.
-            labelRender={({ label }) => label ?? EMPLOYEE_LABEL.UNIT_NOT_LOADED}
-            allowClear
-            showSearch
-            optionFilterProp="label"
-            placeholder={EMPLOYEE_LABEL.NONE}
-          />
-        )}
-      />
-    </Form.Item>
+    <Controller
+      name={name}
+      control={control}
+      render={({ field }) => (
+        <UnitSelect
+          label={label}
+          units={units}
+          value={field.value}
+          onChange={field.onChange}
+        />
+      )}
+    />
   );
 
   return (
