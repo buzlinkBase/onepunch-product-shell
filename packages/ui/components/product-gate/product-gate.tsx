@@ -2,12 +2,13 @@ import { useState, type ReactNode } from "react";
 import { Dropdown, notification } from "antd";
 import { BankOutlined, LockOutlined, SwapOutlined } from "@ant-design/icons";
 import {
-  availableProducts,
   getProduct,
+  hasProductAccess,
   productUrl,
   type Product,
   type ProductKey,
 } from "@onepunch/core/products/products";
+import { useMyProducts } from "@onepunch/core/products/use-my-products";
 import { useSubscriptionState } from "@onepunch/core/subscription/hooks/use-subscription-state";
 import { isCompanyClosed } from "@onepunch/core/subscription/utils/company-lock";
 import { withCompany } from "@onepunch/core/auth/adopt-company-from-url";
@@ -26,28 +27,39 @@ interface ProductGateProps {
 }
 
 /**
- * Keeps a person out of an app the company's plan doesn't include, e.g. after switching to a
- * company they were invited to: shows the apps the company does have, to pick from. A closed
- * company (lapsed, suspended, on hold) is left to the app's own lock screens.
+ * Keeps a person out of an app the company's plan or their role doesn't give them, e.g. after
+ * switching to a company they were invited to: shows the apps they can use there, to pick from. A
+ * closed company (lapsed, suspended, on hold) is left to the app's own lock screens.
  */
 export function ProductGate({ current, children }: ProductGateProps) {
   const { snapshot, lockFor } = useSubscriptionState();
+  const user = useAuthUser();
+  const mine = useMyProducts();
   const product = getProduct(current);
   // While entitlements load (or can't be read) nothing is locked: the server still enforces.
-  const excluded =
-    !!product?.feature &&
-    !!lockFor([product.feature]) &&
-    !isCompanyClosed(snapshot) &&
-    // An impersonation session lives only in this tab of this app.
-    !authStorage.isImpersonating();
+  const notInPlan = !!product?.feature && !!lockFor([product.feature]);
+  const notInRole =
+    !!product &&
+    !!user &&
+    !hasProductAccess(product, {
+      roles: user.roles ?? [],
+      permissions: user.permissions ?? [],
+    });
 
-  if (!excluded) return children;
+  if (
+    !product ||
+    !(notInPlan || notInRole) ||
+    isCompanyClosed(snapshot) ||
+    // An impersonation session lives only in this tab of this app.
+    authStorage.isImpersonating()
+  ) {
+    return children;
+  }
   return (
     <ProductChoice
       appName={product.name}
-      choices={availableProducts((feature) => !lockFor([feature])).filter(
-        (choice) => choice.key !== current,
-      )}
+      notInPlan={notInPlan}
+      choices={mine.filter((choice) => choice.key !== current)}
     />
   );
 }
@@ -60,9 +72,12 @@ function openProduct(key: ProductKey) {
 
 function ProductChoice({
   appName,
+  notInPlan,
   choices,
 }: {
   appName: string;
+  /** The company's plan lacks the app; otherwise the person's role does. */
+  notInPlan: boolean;
   choices: Product[];
 }) {
   const user = useAuthUser();
@@ -92,11 +107,17 @@ function ProductChoice({
     <StatusScreen
       tone="warning"
       icon={<LockOutlined />}
-      title={`${company} doesn't include ${appName}`}
+      title={
+        notInPlan
+          ? `${company} doesn't include ${appName}`
+          : `You don't have access to ${appName} in ${company}`
+      }
       subtitle={
         choices.length > 0
           ? "Choose an app to open instead."
-          : "Switch to another company, or ask this company's owner to add it."
+          : notInPlan
+            ? "Switch to another company, or ask this company's owner to add it."
+            : "Ask your company's admin for access, or switch to another company."
       }
       actions={
         otherCompanies.length > 0 ? (

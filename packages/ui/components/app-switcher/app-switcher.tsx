@@ -1,12 +1,8 @@
 import { useState } from "react";
 import { Popover } from "antd";
 import { AppstoreOutlined, CheckOutlined } from "@ant-design/icons";
-import {
-  availableProducts,
-  productUrl,
-  type ProductKey,
-} from "@onepunch/core/products/products";
-import { useSubscriptionState } from "@onepunch/core/subscription/hooks/use-subscription-state";
+import { productUrl, type ProductKey } from "@onepunch/core/products/products";
+import { useMyProducts } from "@onepunch/core/products/use-my-products";
 import { withCompany } from "@onepunch/core/auth/adopt-company-from-url";
 import { authStorage } from "@onepunch/core/auth/auth-storage";
 import { PRODUCT_ICONS } from "./product-icons";
@@ -17,13 +13,12 @@ interface AppSwitcherProps {
 }
 
 /**
- * Moves between the One Punch apps the company's plan includes (Admin is always there): a header
+ * Moves between the One Punch apps in the company's plan and the person's role (Admin is always there): a header
  * button that opens a panel of app tiles. Hidden when there is nowhere else to go.
  */
 export function AppSwitcher({ current }: AppSwitcherProps) {
   const [open, setOpen] = useState(false);
-  const { lockFor } = useSubscriptionState();
-  const products = availableProducts((feature) => !lockFor([feature]));
+  const products = useMyProducts();
   // An impersonation session lives only in this tab of this app: another app would find no session
   // (or, worse, the operator's own refresh cookie), so there is nowhere to switch to.
   if (products.length < 2 || authStorage.isImpersonating()) return null;

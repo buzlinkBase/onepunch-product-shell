@@ -127,6 +127,34 @@ export function signUpProducts(
   );
 }
 
+/**
+ * Whether the person's role in the company gives them anything to do in this app. Admin is everyone's
+ * (it holds their profile; its screens check their own permissions) and the Owner has every app.
+ * Other apps need a permission of theirs; HRIS codes carry no prefix, and its Client Services screens
+ * use "clientportal:" ones. The APIs check each request; this only decides which apps to offer.
+ */
+export function hasProductAccess(
+  product: Product,
+  {
+    roles,
+    permissions,
+  }: { roles: readonly string[]; permissions: readonly string[] },
+): boolean {
+  if (product.key === "admin" || roles.includes("Owner")) return true;
+  if (product.key === "hris") {
+    // An HRIS code is "Feature:Action": one colon. Every other system's has a prefix too.
+    return (
+      roles.includes("Admin") ||
+      permissions.some(
+        (code) =>
+          code.split(":").length === 2 || code.startsWith("clientportal:"),
+      )
+    );
+  }
+  const prefix = `${productCode(product)}:`;
+  return permissions.some((code) => code.startsWith(prefix));
+}
+
 /** The products a company's plan includes (and that are deployed), for the app switcher. */
 export function availableProducts(
   isIncluded: (feature: FeatureKey) => boolean,

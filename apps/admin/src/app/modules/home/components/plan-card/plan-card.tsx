@@ -1,10 +1,8 @@
 import { Button, Card, Skeleton, Tag } from "antd";
 import { CheckCircleFilled, CrownOutlined } from "@ant-design/icons";
 import { useNavigate } from "@tanstack/react-router";
-import {
-  availableProducts,
-  productUrl,
-} from "@onepunch/core/products/products";
+import { productUrl } from "@onepunch/core/products/products";
+import { useMyProducts } from "@onepunch/core/products/use-my-products";
 import {
   STATUS_COLORS,
   STATUS_LABELS,
@@ -27,12 +25,11 @@ function periodLine(snapshot: EntitlementSnapshot): string | null {
     : HOME_LABEL.RENEWS_ON(date);
 }
 
-/** The company's plan, its status and the One Punch apps it includes. */
+/** The company's plan, its status and the apps in it the person can use. */
 export function PlanCard() {
   const navigate = useNavigate();
-  const { snapshot, isLoading, lockFor, canViewBilling } =
-    useSubscriptionState();
-  const products = availableProducts((feature) => !lockFor([feature]));
+  const { snapshot, isLoading, canViewBilling } = useSubscriptionState();
+  const products = useMyProducts();
 
   return (
     <Card

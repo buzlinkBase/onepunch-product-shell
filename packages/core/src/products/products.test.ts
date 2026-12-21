@@ -4,6 +4,7 @@ import {
   PRODUCTS,
   availableProducts,
   getProduct,
+  hasProductAccess,
   isAllowedReturnUrl,
   productCode,
   signUpProducts,
@@ -109,6 +110,32 @@ describe("availableProducts", () => {
       products,
     ).map((p) => p.key);
     expect(keys).toEqual(["admin"]);
+  });
+});
+
+describe("hasProductAccess", () => {
+  const can = (
+    key: Product["key"],
+    permissions: string[],
+    roles: string[] = [],
+  ) => hasProductAccess(getProduct(key)!, { roles, permissions });
+
+  it("gives everyone Admin and the Owner every app", () => {
+    expect(can("admin", [])).toBe(true);
+    expect(can("waterworks", [], ["Owner"])).toBe(true);
+    expect(can("hris", [], ["Owner"])).toBe(true);
+  });
+
+  it("opens HRIS for its own and Client Services permissions", () => {
+    expect(can("hris", ["Employee Self-Service Portal:View"])).toBe(true);
+    expect(can("hris", ["clientportal:Billing:View"])).toBe(true);
+    expect(can("hris", [], ["Admin"])).toBe(true);
+    expect(can("hris", ["waterworks:Reading:View"])).toBe(false);
+  });
+
+  it("opens another app only with one of its permissions", () => {
+    expect(can("waterworks", ["waterworks:Reading:View"])).toBe(true);
+    expect(can("waterworks", ["Payroll Run:View"], ["Admin"])).toBe(false);
   });
 });
 
