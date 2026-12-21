@@ -1,6 +1,5 @@
 import { useMemo, useState } from "react";
 import {
-  Table,
   Space,
   Popconfirm,
   Input,
@@ -29,6 +28,7 @@ import { ResizableTitle } from "@onepunch/ui/components/resizable-title";
 import { useResizableColumns } from "@/shared/hooks/use-resizable-columns";
 import { useHasPermission } from "@onepunch/core/hooks/use-has-permission";
 import { AUDIT_LABEL } from "@/app/modules/security/audit/constants/label.const";
+import { FitTable } from "@onepunch/ui/components/fit-table/fit-table";
 
 /** Which slice of users a table shows; each gets the columns that matter for it. */
 export type UserTableVariant = "all" | "employee" | "client" | "other";
@@ -389,15 +389,13 @@ export default function UserTable({
           />
         )}
       </div>
-      <Table
+      <FitTable
         rowKey="id"
         dataSource={filtered}
         columns={columns}
         size="small"
         loading={loading}
         pagination={{ pageSize: 10 }}
-        scroll={{ x: "max-content" }}
-        sticky
         components={{ header: { cell: ResizableTitle } }}
         rowSelection={
           onSelectionChange

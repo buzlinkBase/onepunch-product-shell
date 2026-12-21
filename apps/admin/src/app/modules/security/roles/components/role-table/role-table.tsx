@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Table, Space, Popconfirm, Input, Tag } from "antd";
+import { Space, Popconfirm, Input, Tag } from "antd";
 import { Button } from "@onepunch/ui/components/button/button";
 import {
   SearchOutlined,
@@ -14,6 +14,7 @@ import { ROLE_LABEL } from "../../constants/label.const";
 import { ResizableTitle } from "@onepunch/ui/components/resizable-title";
 import { useResizableColumns } from "@/shared/hooks/use-resizable-columns";
 import { PermissionGate } from "@onepunch/ui/components/permission-gate/permission-gate";
+import { FitTable } from "@onepunch/ui/components/fit-table/fit-table";
 
 interface Props {
   data: Role[];
@@ -137,15 +138,13 @@ export default function RoleTable({ data, loading, onDelete }: Props) {
         allowClear
         style={{ maxWidth: 320 }}
       />
-      <Table
+      <FitTable
         rowKey="id"
         dataSource={filtered}
         columns={columns}
         size="small"
         loading={loading}
         pagination={{ pageSize: 10 }}
-        scroll={{ x: "max-content" }}
-        sticky
         components={{ header: { cell: ResizableTitle } }}
       />
     </div>

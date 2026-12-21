@@ -1,5 +1,5 @@
 import { useDeferredValue, useState } from "react";
-import { Alert, Checkbox, Input, Popconfirm, Space, Table, Tag } from "antd";
+import { Alert, Checkbox, Input, Popconfirm, Space, Tag } from "antd";
 import {
   DeleteOutlined,
   EditOutlined,
@@ -21,6 +21,7 @@ import {
   useEmployees,
 } from "../../hooks/use-employee-queries";
 import { EmployeeFormModal } from "../../components/employee-form-modal/employee-form-modal";
+import { FitTable } from "@onepunch/ui/components/fit-table/fit-table";
 
 const PAGE_SIZE = 20;
 
@@ -123,11 +124,10 @@ export default function EmployeeListPage() {
               {EMPLOYEE_LABEL.SHOW_SEPARATED}
             </Checkbox>
           </Space>
-          <Table<Employee>
+          <FitTable<Employee>
             rowKey="id"
             loading={isLoading}
             dataSource={data?.items ?? []}
-            scroll={{ x: "max-content" }}
             pagination={{
               current: page,
               pageSize: PAGE_SIZE,

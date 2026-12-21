@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Table, Input, Tag, Select } from "antd";
+import { Input, Tag, Select } from "antd";
 import { Button } from "@onepunch/ui/components/button/button";
 import type { ColumnsType } from "antd/es/table";
 import { useNavigate } from "@tanstack/react-router";
@@ -18,6 +18,7 @@ import {
 import { ResizableTitle } from "@onepunch/ui/components/resizable-title";
 import { useResizableColumns } from "@/shared/hooks/use-resizable-columns";
 import { MobileRangePicker } from "@onepunch/ui/components/mobile-range-picker";
+import { FitTable } from "@onepunch/ui/components/fit-table/fit-table";
 
 const ACTION_OPTIONS: { value: AuditAction; label: string }[] = [
   { value: "LOGIN", label: "Login" },
@@ -219,7 +220,7 @@ export default function AuditTable({
           }
         />
       </div>
-      <Table
+      <FitTable
         rowKey="id"
         dataSource={data}
         columns={columns}
@@ -233,8 +234,6 @@ export default function AuditTable({
           showTotal: (count) => `${count} records`,
           onChange: onPageChange,
         }}
-        scroll={{ x: "max-content" }}
-        sticky
         components={{ header: { cell: ResizableTitle } }}
       />
     </div>

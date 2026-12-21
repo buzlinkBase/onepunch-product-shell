@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Alert, Input, Popconfirm, Space, Table } from "antd";
+import { Alert, Input, Popconfirm, Space } from "antd";
 import {
   DeleteOutlined,
   EditOutlined,
@@ -25,6 +25,7 @@ import {
   useOrgUnits,
 } from "../../hooks/use-org-unit-queries";
 import { OrgUnitFormModal } from "../../components/org-unit-form-modal/org-unit-form-modal";
+import { FitTable } from "@onepunch/ui/components/fit-table/fit-table";
 
 /** The kind of organization unit from the route; each kind gets a fresh page. */
 export default function OrgUnitListPage() {
@@ -126,7 +127,7 @@ function OrgUnitList({ config }: { config: OrgUnitKindConfig }) {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
-          <Table<OrgUnit>
+          <FitTable<OrgUnit>
             rowKey="id"
             loading={isLoading}
             dataSource={rows}

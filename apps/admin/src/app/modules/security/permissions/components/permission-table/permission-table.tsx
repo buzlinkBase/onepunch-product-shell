@@ -1,11 +1,12 @@
 import { useMemo, useState } from "react";
-import { Table, Input, Tag, Select } from "antd";
+import { Input, Tag, Select } from "antd";
 import { SearchOutlined } from "@ant-design/icons";
 import type { ColumnsType } from "antd/es/table";
 import type { PermissionResponse } from "../../models/api/response/permission-response.model";
 import { PERMISSION_LABEL } from "../../constants/label.const";
 import { ResizableTitle } from "@onepunch/ui/components/resizable-title";
 import { useResizableColumns } from "@/shared/hooks/use-resizable-columns";
+import { FitTable } from "@onepunch/ui/components/fit-table/fit-table";
 
 interface Props {
   data: PermissionResponse[];
@@ -126,15 +127,13 @@ export default function PermissionTable({ data, loading }: Props) {
           style={{ minWidth: 170 }}
         />
       </div>
-      <Table
+      <FitTable
         rowKey="id"
         dataSource={filtered}
         columns={columns}
         size="small"
         loading={loading}
         pagination={{ pageSize: 10, showTotal: (total) => `${total} records` }}
-        scroll={{ x: "max-content" }}
-        sticky
         components={{ header: { cell: ResizableTitle } }}
       />
     </div>
