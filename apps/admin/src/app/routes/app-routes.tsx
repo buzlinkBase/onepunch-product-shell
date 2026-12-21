@@ -4,7 +4,7 @@ import {
   type ComponentType,
   type LazyExoticComponent,
 } from "react";
-import { Spin } from "antd";
+import { Skeleton, Spin } from "antd";
 import {
   createRootRoute,
   createRoute,
@@ -138,9 +138,16 @@ const OwnershipTransferLink = lazy(
   () => import("@/app/modules/billing/pages/ownership-transfer-link"),
 );
 
+// Holds the page's place while its code downloads, so it never shows blank.
+const PageFallback = () => (
+  <div className="content-page">
+    <Skeleton active paragraph={{ rows: 10 }} />
+  </div>
+);
+
 const withSuspense = (Component: LazyExoticComponent<ComponentType>) => {
   const Wrapped = () => (
-    <Suspense fallback={null}>
+    <Suspense fallback={<PageFallback />}>
       <Component />
     </Suspense>
   );
@@ -405,6 +412,8 @@ const routeTree = rootRoute.addChildren([
 const router = createRouter({
   routeTree,
   defaultPendingComponent: PendingFallback,
+  // The default waits a second before showing it, which reads as a blank screen.
+  defaultPendingMs: 200,
 });
 
 declare module "@tanstack/react-router" {
