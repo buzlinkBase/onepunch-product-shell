@@ -5,11 +5,15 @@ import type { OrgUnitSlug } from "../constants/org-unit-kinds.const";
 
 export const ORG_UNITS_QUERY_KEY = ["org-units"] as const;
 
-export function useOrgUnits(slug: OrgUnitSlug | undefined) {
+/**
+ * The company's units of one kind. A component that stays mounted while hidden (a closed modal)
+ * passes `enabled` so it asks when shown: a failed list is asked for again each time.
+ */
+export function useOrgUnits(slug: OrgUnitSlug | undefined, enabled = true) {
   return useQuery({
     queryKey: [...ORG_UNITS_QUERY_KEY, slug],
     queryFn: () => orgUnitApi.list(slug!),
-    enabled: Boolean(slug),
+    enabled: enabled && Boolean(slug),
   });
 }
 

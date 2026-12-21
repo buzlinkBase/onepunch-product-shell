@@ -1,5 +1,8 @@
+import { useState } from "react";
+import { Dropdown, notification } from "antd";
 import { Button } from "../../../components/button/button";
 import {
+  BankOutlined,
   CloudDownloadOutlined,
   CreditCardOutlined,
   LockOutlined,
@@ -8,6 +11,9 @@ import {
   SwapOutlined,
 } from "@ant-design/icons";
 import { useNavigate } from "@tanstack/react-router";
+import { useAuthUser } from "@onepunch/core/auth/use-auth-user";
+import { authErrorMessage } from "@onepunch/core/auth/auth-error-message";
+import { switchCompany } from "@onepunch/core/auth/switch-company";
 import {
   StatusCallout,
   StatusScreen,
@@ -68,6 +74,29 @@ export function CompanyLocked({
 }: CompanyLockedProps) {
   const navigate = useNavigate();
   const company = companyName ?? "This company";
+  const user = useAuthUser();
+  const [switching, setSwitching] = useState(false);
+  const otherCompanies = (user?.tenants ?? []).filter(
+    (t) => t.tenantId !== user?.tenantId,
+  );
+
+  // Switches here rather than going to /select-tenant: that page only asks for a company when the
+  // session has none, so it sends this one straight back to the lock screen.
+  const open = async (tenantId: string) => {
+    setSwitching(true);
+    try {
+      await switchCompany(tenantId);
+    } catch (err) {
+      notification.error({
+        message: "Couldn't switch company",
+        description: authErrorMessage(
+          err,
+          "Could not switch to the selected company. Please try again.",
+        ),
+      });
+      setSwitching(false);
+    }
+  };
 
   const payable = restriction?.allowsPayment === true;
   const backupNote = canBackup
@@ -94,13 +123,26 @@ export function CompanyLocked({
         </Button>
       )}
       {canSwitch && (
-        <Button
-          type={payable && canViewBilling ? "default" : "primary"}
-          icon={<SwapOutlined />}
-          onClick={() => navigate({ to: "/select-tenant" })}
+        <Dropdown
+          trigger={["click"]}
+          menu={{
+            className: "max-h-80 overflow-y-auto",
+            items: otherCompanies.map((t) => ({
+              key: t.tenantId,
+              icon: <BankOutlined />,
+              label: t.name,
+              onClick: () => void open(t.tenantId),
+            })),
+          }}
         >
-          Switch company
-        </Button>
+          <Button
+            type={payable && canViewBilling ? "default" : "primary"}
+            icon={<SwapOutlined />}
+            loading={switching}
+          >
+            Switch company
+          </Button>
+        </Dropdown>
       )}
       <Button icon={<LogoutOutlined />} onClick={onSignOut}>
         Sign out

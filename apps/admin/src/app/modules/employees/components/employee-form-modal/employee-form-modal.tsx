@@ -53,9 +53,9 @@ const blankToNull = (value?: string) =>
 
 /** Adds or edits one employee's basic record. */
 export function EmployeeFormModal({ employee, open, onClose }: Props) {
-  const { data: branches = [] } = useOrgUnits("branch");
-  const { data: departments = [] } = useOrgUnits("department");
-  const { data: positions = [] } = useOrgUnits("position");
+  const branches = useOrgUnits("branch", open);
+  const departments = useOrgUnits("department", open);
+  const positions = useOrgUnits("position", open);
   const { mutateAsync: save, isPending } = useSaveEmployee();
   const hasHris = useHasHris();
 
@@ -121,7 +121,7 @@ export function EmployeeFormModal({ employee, open, onClose }: Props) {
   const unit = (
     name: UnitField,
     label: string,
-    units: { id: string; code: string; name: string }[],
+    { data: units = [], isFetching }: ReturnType<typeof useOrgUnits>,
   ): ReactNode => (
     <Form.Item label={label}>
       <Controller
@@ -135,6 +135,9 @@ export function EmployeeFormModal({ employee, open, onClose }: Props) {
               label: `${u.code} — ${u.name}`,
               value: u.id,
             }))}
+            loading={isFetching}
+            // A unit not in the list (still loading, or it failed) never shows as its raw id.
+            labelRender={({ label }) => label ?? EMPLOYEE_LABEL.UNIT_NOT_LOADED}
             allowClear
             showSearch
             optionFilterProp="label"

@@ -25,6 +25,7 @@ export const EMPLOYEE_LABEL = {
   SEPARATED: "Separated",
   SEPARATED_HINT: "Separated employees don't count toward your plan's limit.",
   NONE: "None",
+  UNIT_NOT_LOADED: "Not loaded",
   SAVED: "Employee saved",
   DELETED: "Employee deleted",
   SAVE_FAILED: "Couldn't save the employee",
