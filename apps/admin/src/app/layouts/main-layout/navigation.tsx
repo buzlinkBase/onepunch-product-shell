@@ -6,23 +6,34 @@ import {
 } from "@onepunch/core/constants/entitlement-keys.const";
 import {
   ApartmentOutlined,
+  AppstoreOutlined,
   AuditOutlined,
   BankOutlined,
   CloudServerOutlined,
+  ColumnWidthOutlined,
   ContactsOutlined,
+  DatabaseOutlined,
+  DropboxOutlined,
   EnvironmentOutlined,
   IdcardOutlined,
   PartitionOutlined,
   QuestionCircleOutlined,
   ShopOutlined,
+  SolutionOutlined,
   CreditCardOutlined,
   HomeOutlined,
   KeyOutlined,
   SafetyCertificateOutlined,
   TeamOutlined,
+  TruckOutlined,
   UserAddOutlined,
   UserOutlined,
 } from "@ant-design/icons";
+import {
+  RECORD_KINDS,
+  RECORDS_ROUTE,
+  type RecordSlug,
+} from "@/app/modules/master-records/constants/record-kinds.const";
 
 export interface AdminNavItem {
   label: string;
@@ -32,6 +43,8 @@ export interface AdminNavItem {
   permission?: string[];
   /** Hidden while the company's plan doesn't include this feature. */
   feature?: FeatureKey;
+  /** Hidden while the plan includes none of these: a page several products share. */
+  anyFeature?: FeatureKey[];
 }
 
 export interface AdminNavGroup {
@@ -45,6 +58,15 @@ export interface AdminNavGroup {
 
 // Same permission HRIS's organization setup screens used.
 const ORG_VIEW = ["Organization Setup:View"];
+
+const RECORD_ICONS: Record<RecordSlug, ReactNode> = {
+  client: <SolutionOutlined />,
+  supplier: <TruckOutlined />,
+  consumer: <UserOutlined />,
+  item: <DropboxOutlined />,
+  "item-category": <AppstoreOutlined />,
+  unit: <ColumnWidthOutlined />,
+};
 
 /** The Admin app's menu, in order. Same permission codes as the pages had in HRIS. */
 export const ADMIN_NAV: AdminNavGroup[] = [
@@ -97,6 +119,17 @@ export const ADMIN_NAV: AdminNavGroup[] = [
         permission: ORG_VIEW,
       },
     ],
+  },
+  {
+    label: "Shared Records",
+    icon: <DatabaseOutlined />,
+    items: RECORD_KINDS.map((kind) => ({
+      label: kind.title,
+      path: `${RECORDS_ROUTE}/${kind.route}`,
+      icon: RECORD_ICONS[kind.slug],
+      permission: kind.permissions.view,
+      anyFeature: kind.features,
+    })),
   },
   {
     label: "Users & Access",
@@ -165,7 +198,7 @@ export const ADMIN_NAV: AdminNavGroup[] = [
 
 /**
  * Whether the signed-in person sees a menu page: they hold one of its permissions and the plan
- * includes its feature. The side menu and Home's shortcuts both use it.
+ * includes its feature (or one of them). The side menu and Home's shortcuts both use it.
  */
 export function canSeeNavItem(
   item: AdminNavItem,
@@ -173,7 +206,10 @@ export function canSeeNavItem(
 ): boolean {
   const permitted =
     !item.permission || authStorage.hasAnyPermission(...item.permission);
-  return permitted && !(item.feature && isLocked(item.feature));
+  const included =
+    !(item.feature && isLocked(item.feature)) &&
+    (!item.anyFeature || item.anyFeature.some((f) => !isLocked(f)));
+  return permitted && included;
 }
 
 const ITEMS = ADMIN_NAV.flatMap((group) => group.items);

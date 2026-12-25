@@ -111,6 +111,55 @@ export const ADMIN_ARTICLES: HelpArticle[] = [
     related: ["organization"],
   },
   {
+    id: "shared-records",
+    title: "Clients, suppliers and other shared records",
+    audience: "admin",
+    chapter: "Company",
+    summary:
+      "Keep one list of clients, suppliers, consumers and items for every app.",
+    purpose: [
+      "Only the basic details are here: code, name, contact, address and TIN. Change them here or in the app you work in; the other apps follow within a few seconds. Everything else stays in the app that uses it, e.g. a client's rates in HRIS or an item's stock in Procurement.",
+    ],
+    paths: ["/records"],
+    sections: [
+      {
+        heading: "Add or change one",
+        steps: [
+          { text: "Open Shared Records and choose a list, e.g. Clients." },
+          { text: "Click Add, or the pencil on a row." },
+          { text: "Fill in the basic details and click Save." },
+        ],
+        tips: [
+          "You see only the lists your plan's apps use and your role lets you view.",
+          "To stop using a record, edit it and clear Active. Its history stays in every app.",
+          "Tick Show inactive to find one that was closed.",
+        ],
+      },
+      {
+        heading: "Which app uses which list",
+        body: [
+          "Clients: HRIS, Accounting, and the client a Procurement post belongs to.",
+          "Suppliers: Procurement and Accounting.",
+          "Consumers: Water Works only. Add and close them there; edit their name and contact in either app.",
+          "Items, item categories and units: Procurement. Change an item's counting unit there, since its stock is counted in it.",
+        ],
+      },
+      {
+        heading: "Client addresses in Accounting",
+        body: [
+          "Accounting bills a client at its own contact and address. A change here reaches it only when Accounting still had the old value or none, so a separate billing address is never replaced.",
+        ],
+      },
+      {
+        heading: "The same company listed twice",
+        body: [
+          "A client or supplier that was typed in two apps before the lists were joined shows twice. Keep the one your documents use and make the other inactive.",
+        ],
+      },
+    ],
+    related: ["employees", "organization"],
+  },
+  {
     id: "audit-trail",
     title: "Audit trail",
     audience: "admin",
