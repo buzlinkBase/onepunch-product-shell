@@ -165,7 +165,7 @@ export const GETTING_STARTED_ARTICLES: HelpArticle[] = [
             text: "Each browser tab keeps its own company. Switching in one tab doesn't change your other open tabs, so you can work in two companies side by side. New tabs open in the company you chose last.",
           },
           {
-            text: "The Apps button opens the other app in the company you're working in.",
+            text: "The grid icon (Switch app) opens the other app in the company you're working in.",
           },
           {
             text: "If you lose access to a company while a tab is open, that tab reloads in another of your companies and says why. Unsaved changes on that page are never sent to the other company.",

@@ -1119,11 +1119,6 @@ textarea:-webkit-autofill:focus {
   overflow: hidden;
 }
 
-/* A header button with a short label next to its icon (e.g. "Apps"), same look as the icon ones. */
-.header-collapse-trigger.header-trigger-labeled {
-  @apply w-auto gap-1.5 px-2.5 text-[13px] font-medium;
-}
-
 /* The app switcher's panel: one tile per One Punch app. */
 .app-switcher-tile {
   @apply flex w-full cursor-pointer items-start gap-3 rounded-xl px-3 py-2.5 text-left transition-colors duration-150;

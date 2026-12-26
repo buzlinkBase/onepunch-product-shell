@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Popover } from "antd";
+import { Popover, Tooltip } from "antd";
 import { AppstoreOutlined, CheckOutlined } from "@ant-design/icons";
 import { productUrl, type ProductKey } from "@onepunch/core/products/products";
 import { useMyProducts } from "@onepunch/core/products/use-my-products";
@@ -80,17 +80,18 @@ export function AppSwitcher({ current }: AppSwitcherProps) {
       onOpenChange={setOpen}
       content={panel}
     >
-      <button
-        type="button"
-        className="header-collapse-trigger header-trigger-labeled"
-        aria-label="Switch app"
-        aria-haspopup="dialog"
-        aria-expanded={open}
-      >
-        <AppstoreOutlined />
-        {/* The label goes on small screens, where the header has no room. */}
-        <span className="max-sm:hidden">Apps</span>
-      </button>
+      {/* The tooltip steps aside while the panel is open. */}
+      <Tooltip title={open ? "" : "Switch app"}>
+        <button
+          type="button"
+          className="header-collapse-trigger"
+          aria-label="Switch app"
+          aria-haspopup="dialog"
+          aria-expanded={open}
+        >
+          <AppstoreOutlined />
+        </button>
+      </Tooltip>
     </Popover>
   );
 }
