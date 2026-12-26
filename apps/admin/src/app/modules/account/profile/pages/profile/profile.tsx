@@ -5,7 +5,7 @@ import { PageTitle } from "@/shared/components/page-title/page-title";
 import { useForm, Controller, useWatch } from "react-hook-form";
 import { PasswordRequirements } from "@onepunch/ui/components/password-requirements";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { apiErrorBody } from "@onepunch/core/http/api-error";
+import { apiErrorBody, apiErrorMessage } from "@onepunch/core/http/api-error";
 import {
   useProfileQuery,
   useUpdateProfileMutation,
@@ -25,11 +25,12 @@ import {
   type SetPasswordFormValues,
 } from "../../models/forms/set-password-form.schema";
 import type { ApiResponse } from "@onepunch/core/types/api-response.model";
+import { SignatureCard } from "./signature-card";
 
 function extractErrorMessage(err: unknown, fallback: string): string {
   const errors =
     apiErrorBody<ApiResponse<{ errors?: string[] }>>(err)?.data?.errors;
-  return errors?.length ? errors.join(" ") : fallback;
+  return errors?.length ? errors.join(" ") : apiErrorMessage(err, fallback);
 }
 
 function ProfileDetailsCard() {
@@ -327,6 +328,7 @@ export default function Profile() {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <ProfileDetailsCard />
         <PasswordCard />
+        <SignatureCard />
       </div>
     </div>
   );

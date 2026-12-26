@@ -30,6 +30,7 @@ import AuthLayout from "@/app/layouts/auth-layout";
 import LegalLayout from "@/app/layouts/legal-layout";
 import { MainLayout } from "@/app/layouts/main-layout/main-layout";
 import { findNavItem } from "@/app/layouts/main-layout/navigation";
+import { RECORD_KINDS } from "@/app/modules/master-records/constants/record-kinds.const";
 
 // The paths are the ones these pages had in HRIS, so links, bookmarks and emails keep working
 // with only the host changed (HRIS redirects its old paths here).
@@ -79,6 +80,10 @@ const EmployeeList = lazy(
 );
 const OrgUnitList = lazy(
   () => import("@/app/modules/organization/pages/org-unit-list/org-unit-list"),
+);
+const MasterRecordList = lazy(
+  () =>
+    import("@/app/modules/master-records/pages/master-record-list/master-record-list"),
 );
 const HelpCenter = lazy(
   () => import("@/app/modules/help/pages/help-center/help-center"),
@@ -386,6 +391,9 @@ const routeTree = rootRoute.addChildren([
       "positions",
       "project-sites",
     ].map((kind) => appPage(`organization/${kind}`, OrgUnitList)),
+    ...RECORD_KINDS.map(({ route }) =>
+      appPage(`records/${route}`, MasterRecordList),
+    ),
     appPage("profile", Profile),
     appPage("help", HelpCenter),
     appPage("help/$articleId", HelpCenter),

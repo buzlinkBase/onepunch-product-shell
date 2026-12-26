@@ -70,11 +70,11 @@ export const GETTING_STARTED_ARTICLES: HelpArticle[] = [
   },
   {
     id: "my-profile",
-    title: "Your name, phone and password",
+    title: "Your name, phone, password and signature",
     audience: "start",
     chapter: "Your account",
     summary:
-      "Update your details and password, for every One Punch app at once.",
+      "Update your details, password and signature, for every One Punch app at once.",
     paths: ["/profile"],
     sections: [
       {
@@ -99,6 +99,22 @@ export const GETTING_STARTED_ARTICLES: HelpArticle[] = [
           {
             text: "Under Profile details, edit your Full Name or Phone Number and click Save Changes.",
           },
+        ],
+      },
+      {
+        heading: "Your signature",
+        steps: [
+          {
+            text: "Under My signature, click Add signature.",
+          },
+          {
+            text: "Draw it with a mouse, finger or pen, or click Upload a picture and choose a photo of it in dark ink on white paper. Then click Save.",
+          },
+        ],
+        tips: [
+          "You have one signature for every One Punch app and every company you belong to. It is only put on a document or a client bill when you sign it yourself.",
+          "Changing or removing it doesn't change what you already signed.",
+          "Support staff signed in to help you can't change it or sign with it.",
         ],
       },
     ],
