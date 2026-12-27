@@ -32,6 +32,18 @@ function isConnectivityFailure(error: AxiosError): boolean {
 // replayed failure would toast twice.
 const handled = new WeakSet<object>();
 
+// A file request (responseType "blob") receives its error body as a Blob too. Read it back into
+// the JSON the server sent, so the toast, the plan prompt and apiErrorMessage can all see it.
+async function decodeBlobBody(error: AxiosError<ErrorResponse>): Promise<void> {
+  const body: unknown = error.response?.data;
+  if (!error.response || !(body instanceof Blob)) return;
+  try {
+    error.response.data = JSON.parse(await body.text()) as ErrorResponse;
+  } catch {
+    // Not JSON (an HTML gateway page, an empty body): the status-based message stands.
+  }
+}
+
 export function applyErrorInterceptor(instance: AxiosInstance): void {
   instance.interceptors.response.use(
     (response) => {
@@ -40,7 +52,7 @@ export function applyErrorInterceptor(instance: AxiosInstance): void {
         .markReachable(serviceKeyOf(response.config.url));
       return response;
     },
-    (error: AxiosError<ErrorResponse>) => {
+    async (error: AxiosError<ErrorResponse>) => {
       if (handled.has(error)) return Promise.reject(error);
       handled.add(error);
       // An aborted request (unmount, superseded refetch) is not an error to show anyone.
@@ -61,6 +73,8 @@ export function applyErrorInterceptor(instance: AxiosInstance): void {
       // cached entitlements are evidently stale, and the user needs an upgrade prompt rather
       // than a generic error toast. A locked-out member gets the lock screen instead, once the
       // entitlements refetch -- no prompt per request.
+      await decodeBlobBody(error);
+
       const restriction = toPlanRestriction(error.response?.data);
       if (restriction) {
         void queryClient.invalidateQueries({ queryKey: ["subscription"] });
