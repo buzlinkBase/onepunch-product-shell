@@ -29,6 +29,8 @@ import { useResizableColumns } from "@/shared/hooks/use-resizable-columns";
 import { useHasPermission } from "@onepunch/core/hooks/use-has-permission";
 import { AUDIT_LABEL } from "@/app/modules/security/audit/constants/label.const";
 import { FitTable } from "@onepunch/ui/components/fit-table/fit-table";
+import { findNavItem } from "@/app/layouts/main-layout/navigation";
+import { recordKindByRoute } from "@/app/modules/master-records/constants/record-kinds.const";
 
 /** Which slice of users a table shows; each gets the columns that matter for it. */
 export type UserTableVariant = "all" | "employee" | "client" | "other";
@@ -126,6 +128,13 @@ export default function UserTable({
   const navigate = useNavigate();
   const canViewAudit = useHasPermission("Audit Trail:View");
   const canEdit = useHasPermission("Tenant Members:Manage", "Users:Edit");
+  // A name is only a link for someone who may open the page it leads to.
+  const canViewClients = useHasPermission(
+    ...(recordKindByRoute("clients")?.permissions.view ?? []),
+  );
+  const canViewEmployees = useHasPermission(
+    ...(findNavItem("/employees")?.permission ?? []),
+  );
   const [search, setSearch] = useState("");
   const [clientId, setClientId] = useState<string | undefined>();
 
@@ -173,23 +182,29 @@ export default function UserTable({
     ...column,
   });
 
-  const recordLink = (label: string, to: string) => (
-    <Typography.Link onClick={() => navigate({ to })}>{label}</Typography.Link>
+  // Admin's own list, searched for this one record.
+  const recordLink = (label: string, to: string, search: string) => (
+    <Typography.Link
+      onClick={() => navigate({ to, search: { search } as never })}
+    >
+      {label}
+    </Typography.Link>
   );
 
-  const employeeLink = (record: UserRow, label: string) =>
-    record.link?.employeeId
-      ? recordLink(label, `/setup/employee/${record.link.employeeId}`)
+  const employeeLink = (record: UserRow, label: string) => {
+    const { link } = record;
+    return link?.employeeId && canViewEmployees
+      ? recordLink(label, "/employees", link.employeeNo || record.email)
       : label;
+  };
 
   const clientLink = (record: UserRow) => {
     const { link } = record;
     if (!link?.clientId)
       return <Typography.Text type="secondary">-</Typography.Text>;
-    return recordLink(
-      link.clientName ?? link.clientCode ?? "-",
-      `/setup/client/${link.clientId}`,
-    );
+    const name = link.clientName ?? link.clientCode;
+    if (!name || !canViewClients) return name ?? "-";
+    return recordLink(name, "/records/clients", name);
   };
 
   const renderStatus = (status: string, record: UserRow) => {

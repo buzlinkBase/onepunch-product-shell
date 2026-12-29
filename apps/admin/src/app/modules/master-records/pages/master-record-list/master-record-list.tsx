@@ -6,7 +6,7 @@ import {
   ReloadOutlined,
   SearchOutlined,
 } from "@ant-design/icons";
-import { useRouterState } from "@tanstack/react-router";
+import { useRouterState, useSearch } from "@tanstack/react-router";
 import { apiErrorMessage } from "@onepunch/core/http/api-error";
 import { Button } from "@onepunch/ui/components/button/button";
 import { FitTable } from "@onepunch/ui/components/fit-table/fit-table";
@@ -67,8 +67,11 @@ export default function MasterRecordListPage() {
 
 /** One kind of shared record: list, add and edit. Records are made inactive, never deleted. */
 function MasterRecordList({ config }: { config: RecordKindConfig }) {
-  const [search, setSearch] = useState("");
-  const [includeInactive, setIncludeInactive] = useState(false);
+  // Another page may link here already searched for one record.
+  const linked = useSearch({ strict: false }) as { search?: string };
+  const [search, setSearch] = useState(linked.search ?? "");
+  // A linked record must show even when it is inactive.
+  const [includeInactive, setIncludeInactive] = useState(!!linked.search);
   const [page, setPage] = useState(1);
   const [editing, setEditing] = useState<MasterRecord | undefined>();
   const [formOpen, setFormOpen] = useState(false);

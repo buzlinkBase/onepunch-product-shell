@@ -1,4 +1,5 @@
 import { useDeferredValue, useState } from "react";
+import { useSearch } from "@tanstack/react-router";
 import { Alert, Checkbox, Input, Popconfirm, Space, Tag } from "antd";
 import {
   DeleteOutlined,
@@ -31,8 +32,11 @@ const fullName = (e: Employee) =>
 /** The company's employees: list, add, edit and (without HRIS) delete. */
 export default function EmployeeListPage() {
   const hasHris = useHasHris();
-  const [search, setSearch] = useState("");
-  const [includeSeparated, setIncludeSeparated] = useState(false);
+  // Another page may link here already searched for one person.
+  const linked = useSearch({ strict: false }) as { search?: string };
+  const [search, setSearch] = useState(linked.search ?? "");
+  // A linked person must show even when they have left.
+  const [includeSeparated, setIncludeSeparated] = useState(!!linked.search);
   const [page, setPage] = useState(1);
   const [editing, setEditing] = useState<Employee | undefined>();
   const [formOpen, setFormOpen] = useState(false);
