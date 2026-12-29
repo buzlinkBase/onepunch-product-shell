@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { Form, Input, Modal, Select, notification, Typography } from "antd";
+import { Form, Input, Modal, notification, Typography } from "antd";
 import { UserOutlined } from "@ant-design/icons";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -9,6 +9,8 @@ import {
   type InviteUserFormValues,
 } from "../../models/forms/invite-user-form.schema";
 import { useSendInvitation, useUsers } from "../../hooks/use-user-queries";
+import { AddNewSelect } from "@onepunch/ui/components/add-new-select/add-new-select";
+import { useAddInNewTab } from "@/shared/hooks/use-add-in-new-tab";
 import { usePlanGrantableRoles } from "@/app/modules/security/roles/hooks/use-plan-roles";
 import { useHasPermission } from "@onepunch/core/hooks/use-has-permission";
 
@@ -37,6 +39,7 @@ export default function InviteUserModal({
   const { mutate: sendInvitation, isPending } = useSendInvitation();
   const canAssignRole = useHasPermission("Users:AssignRole");
   const { offered: roles, isLoading: loadingRoles } = usePlanGrantableRoles();
+  const addRole = useAddInNewTab("/security/roles/create", ["roles"]);
   const { data: members = [] } = useUsers();
   const schema = buildInviteUserFormSchema(members);
 
@@ -163,8 +166,12 @@ export default function InviteUserModal({
             name="roles"
             control={control}
             render={({ field }) => (
-              <Select
+              <AddNewSelect
                 {...field}
+                addLabel="Add new role"
+                permission={["Tenant Roles:Manage", "Roles:Create"]}
+                onAddNew={addRole}
+                external
                 value={canAssignRole ? field.value : DEFAULT_ROLES}
                 mode="multiple"
                 placeholder="Select one or more roles"

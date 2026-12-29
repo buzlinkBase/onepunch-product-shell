@@ -1,6 +1,10 @@
 import { useDeferredValue, useState } from "react";
-import { Button, Select } from "antd";
-import type { RecordSlug } from "../../constants/record-kinds.const";
+import { Button } from "antd";
+import { AddNewSelect } from "@onepunch/ui/components/add-new-select/add-new-select";
+import {
+  recordKind,
+  type RecordSlug,
+} from "../../constants/record-kinds.const";
 import { RECORD_LABEL } from "../../constants/label.const";
 import type { MasterRecordChoice } from "../../models/api/master-record.model";
 import {
@@ -16,6 +20,7 @@ interface Props {
   disabled?: boolean;
   /** A record that can't be chosen: the one being edited. */
   excludeId?: string;
+  onAddNew?: () => void;
 }
 
 const toOption = (choice: MasterRecordChoice) => ({
@@ -31,7 +36,9 @@ export function RecordSelect({
   onChange,
   disabled,
   excludeId,
+  onAddNew,
 }: Props) {
+  const kind = recordKind(slug);
   const [search, setSearch] = useState("");
   const choices = useRecordChoices(slug, useDeferredValue(search.trim()));
   const chosen = useRecordChoice(slug, value);
@@ -43,7 +50,10 @@ export function RecordSelect({
     options.unshift(toOption(chosen.data));
 
   return (
-    <Select
+    <AddNewSelect<string>
+      addLabel={`${RECORD_LABEL.ADD_NEW} ${kind.singular}`}
+      permission={kind.permissions.create}
+      onAddNew={disabled ? undefined : onAddNew}
       id={id}
       className="w-full"
       value={value || undefined}

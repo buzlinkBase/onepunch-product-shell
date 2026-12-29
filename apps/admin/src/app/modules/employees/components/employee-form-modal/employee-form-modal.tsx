@@ -7,6 +7,8 @@ import { apiErrorMessage } from "@onepunch/core/http/api-error";
 import { getNotify } from "@onepunch/core/utils/notify";
 import { useHasHris } from "@/app/products/hris/use-has-hris";
 import { useOrgUnits } from "@/app/modules/organization/hooks/use-org-unit-queries";
+import { orgUnitKind } from "@/app/modules/organization/constants/org-unit-kinds.const";
+import type { OrgUnitKind } from "@/app/modules/organization/models/api/org-unit.model";
 import { EMPLOYEE_LABEL } from "../../constants/label.const";
 import { UnitSelect } from "../unit-select/unit-select";
 import {
@@ -123,12 +125,14 @@ export function EmployeeFormModal({ employee, open, onClose }: Props) {
     name: UnitField,
     label: string,
     units: ReturnType<typeof useOrgUnits>,
+    kind: OrgUnitKind,
   ): ReactNode => (
     <Controller
       name={name}
       control={control}
       render={({ field }) => (
         <UnitSelect
+          config={orgUnitKind(kind)}
           label={label}
           units={units}
           value={field.value}
@@ -158,9 +162,14 @@ export function EmployeeFormModal({ employee, open, onClose }: Props) {
           {text("employeeNo", EMPLOYEE_LABEL.EMPLOYEE_NO)}
           {text("email", EMPLOYEE_LABEL.EMAIL)}
           {text("mobile", EMPLOYEE_LABEL.MOBILE)}
-          {unit("branchId", EMPLOYEE_LABEL.BRANCH, branches)}
-          {unit("departmentId", EMPLOYEE_LABEL.DEPARTMENT, departments)}
-          {unit("positionId", EMPLOYEE_LABEL.POSITION, positions)}
+          {unit("branchId", EMPLOYEE_LABEL.BRANCH, branches, "Branch")}
+          {unit(
+            "departmentId",
+            EMPLOYEE_LABEL.DEPARTMENT,
+            departments,
+            "Department",
+          )}
+          {unit("positionId", EMPLOYEE_LABEL.POSITION, positions, "Position")}
           <Form.Item label={EMPLOYEE_LABEL.HIRE_DATE}>
             <Controller
               name="hireDate"

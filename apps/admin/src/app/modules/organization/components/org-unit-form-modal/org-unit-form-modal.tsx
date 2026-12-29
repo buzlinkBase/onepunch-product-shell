@@ -1,7 +1,8 @@
-import { useEffect, type ReactNode } from "react";
-import { Form, Input, Modal, Select } from "antd";
+import { useEffect, useState, type ReactNode } from "react";
+import { Form, Input, Modal } from "antd";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { AddNewSelect } from "@onepunch/ui/components/add-new-select/add-new-select";
 import { apiErrorMessage } from "@onepunch/core/http/api-error";
 import { getNotify } from "@onepunch/core/utils/notify";
 import {
@@ -22,6 +23,8 @@ interface Props {
   unit?: OrgUnit;
   open: boolean;
   onClose: () => void;
+  /** The unit just saved, for a field that asked for a new one. */
+  onSaved?: (id: string) => void;
 }
 
 const toValues = (unit?: OrgUnit): OrgUnitFormValues => ({
@@ -39,8 +42,16 @@ const blankToNull = (value?: string) =>
   value && value.trim() ? value.trim() : null;
 
 /** Adds or edits one organization unit; the fields shown follow the kind. */
-export function OrgUnitFormModal({ config, unit, open, onClose }: Props) {
-  const parentSlug = config.parent && orgUnitKind(config.parent.kind).slug;
+export function OrgUnitFormModal({
+  config,
+  unit,
+  open,
+  onClose,
+  onSaved,
+}: Props) {
+  const parentConfig = config.parent && orgUnitKind(config.parent.kind);
+  const parentSlug = parentConfig?.slug;
+  const [addingParent, setAddingParent] = useState(false);
   const { data: parents = [] } = useOrgUnits(parentSlug);
   const { mutateAsync: save, isPending } = useSaveOrgUnit(config.slug);
 
@@ -48,6 +59,7 @@ export function OrgUnitFormModal({ config, unit, open, onClose }: Props) {
     control,
     handleSubmit,
     reset,
+    setValue,
     formState: { errors },
   } = useForm<OrgUnitFormValues>({ resolver: zodResolver(orgUnitFormSchema) });
 
@@ -71,7 +83,8 @@ export function OrgUnitFormModal({ config, unit, open, onClose }: Props) {
       parentId: values.parentId || null,
     };
     try {
-      await save({ id: unit?.id, data });
+      const saved = await save({ id: unit?.id, data });
+      onSaved?.(saved.id);
       getNotify().success({
         message: ORG_UNIT_LABEL.SAVED,
       });
@@ -110,45 +123,60 @@ export function OrgUnitFormModal({ config, unit, open, onClose }: Props) {
   );
 
   return (
-    <Modal
-      open={open}
-      title={`${unit ? ORG_UNIT_LABEL.EDIT : ORG_UNIT_LABEL.ADD} ${config.singular}`}
-      okText={ORG_UNIT_LABEL.SAVE}
-      cancelText={ORG_UNIT_LABEL.CANCEL}
-      confirmLoading={isPending}
-      onOk={handleSubmit(onSubmit)}
-      onCancel={onClose}
-      destroyOnHidden
-    >
-      <Form layout="vertical" onFinish={handleSubmit(onSubmit)}>
-        {text("code", ORG_UNIT_LABEL.CODE, { required: true })}
-        {text("name", ORG_UNIT_LABEL.NAME, { required: true })}
-        {config.hasBranchContacts &&
-          text("shortName", ORG_UNIT_LABEL.SHORT_NAME)}
-        {config.parent && (
-          <Form.Item label={config.parent.label}>
-            <Controller
-              name="parentId"
-              control={control}
-              render={({ field }) => (
-                <Select
-                  value={field.value || undefined}
-                  onChange={(value) => field.onChange(value ?? "")}
-                  options={parentOptions}
-                  allowClear
-                  showSearch
-                  optionFilterProp="label"
-                  placeholder={ORG_UNIT_LABEL.NONE}
-                />
-              )}
-            />
-          </Form.Item>
-        )}
-        {config.hasAddress &&
-          text("address", ORG_UNIT_LABEL.ADDRESS, { area: true })}
-        {config.hasBranchContacts && text("contact", ORG_UNIT_LABEL.CONTACT)}
-        {config.hasBranchContacts && text("email", ORG_UNIT_LABEL.EMAIL)}
-      </Form>
-    </Modal>
+    // This can open over another form: its Enter key must not submit that one too.
+    <div className="contents" onSubmit={(e) => e.stopPropagation()}>
+      <Modal
+        open={open}
+        title={`${unit ? ORG_UNIT_LABEL.EDIT : ORG_UNIT_LABEL.ADD} ${config.singular}`}
+        okText={ORG_UNIT_LABEL.SAVE}
+        cancelText={ORG_UNIT_LABEL.CANCEL}
+        confirmLoading={isPending}
+        onOk={handleSubmit(onSubmit)}
+        onCancel={onClose}
+        destroyOnHidden
+      >
+        <Form layout="vertical" onFinish={handleSubmit(onSubmit)}>
+          {text("code", ORG_UNIT_LABEL.CODE, { required: true })}
+          {text("name", ORG_UNIT_LABEL.NAME, { required: true })}
+          {config.hasBranchContacts &&
+            text("shortName", ORG_UNIT_LABEL.SHORT_NAME)}
+          {config.parent && (
+            <Form.Item label={config.parent.label}>
+              <Controller
+                name="parentId"
+                control={control}
+                render={({ field }) => (
+                  <AddNewSelect<string>
+                    addLabel={`${ORG_UNIT_LABEL.ADD} new ${parentConfig?.singular}`}
+                    permission="Organization Setup:Create"
+                    onAddNew={() => setAddingParent(true)}
+                    value={field.value || undefined}
+                    onChange={(value) => field.onChange(value ?? "")}
+                    options={parentOptions}
+                    allowClear
+                    showSearch
+                    optionFilterProp="label"
+                    placeholder={ORG_UNIT_LABEL.NONE}
+                  />
+                )}
+              />
+            </Form.Item>
+          )}
+          {config.hasAddress &&
+            text("address", ORG_UNIT_LABEL.ADDRESS, { area: true })}
+          {config.hasBranchContacts && text("contact", ORG_UNIT_LABEL.CONTACT)}
+          {config.hasBranchContacts && text("email", ORG_UNIT_LABEL.EMAIL)}
+        </Form>
+      </Modal>
+      {/* Only while adding: a department's parent is a department, so this nests itself. */}
+      {addingParent && parentConfig && (
+        <OrgUnitFormModal
+          config={parentConfig}
+          open
+          onClose={() => setAddingParent(false)}
+          onSaved={(id) => setValue("parentId", id, { shouldDirty: true })}
+        />
+      )}
+    </div>
   );
 }

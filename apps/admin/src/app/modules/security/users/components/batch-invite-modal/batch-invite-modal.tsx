@@ -5,7 +5,6 @@ import {
   Modal,
   Result,
   Segmented,
-  Select,
   Typography,
   notification,
 } from "antd";
@@ -15,6 +14,8 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { apiErrorMessage, httpStatusOf } from "@onepunch/core/http/api-error";
 import { EmailChipInput } from "@onepunch/ui/components/email-chip-input/email-chip-input";
 import { isValidEmail } from "@onepunch/ui/components/email-chip-input/parse-email-list";
+import { AddNewSelect } from "@onepunch/ui/components/add-new-select/add-new-select";
+import { useAddInNewTab } from "@/shared/hooks/use-add-in-new-tab";
 import { useDebouncedValue } from "@/shared/hooks/use-debounced-value";
 import { useSubscriptionState } from "@onepunch/core/subscription/hooks/use-subscription-state";
 import { FEATURE_KEYS } from "@onepunch/core/constants/entitlement-keys.const";
@@ -111,6 +112,8 @@ export default function BatchInviteModal({
   // the same, and never lets anyone grant a role with permissions they don't hold.
   const canAssignRole = useHasPermission("Users:AssignRole");
   const { offered: roles, isLoading: loadingRoles } = usePlanGrantableRoles();
+  const addRole = useAddInNewTab("/security/roles/create", ["roles"]);
+  const addClient = useAddInNewTab("/records/clients?add=1", ["clients"]);
   const { data: clients = [], isLoading: loadingClients } = useClients();
   const { mutate: sendBatch, isPending: sendingBatch } =
     useSendBatchInvitations();
@@ -374,8 +377,15 @@ export default function BatchInviteModal({
                   name="clientId"
                   control={control}
                   render={({ field }) => (
-                    <Select
+                    <AddNewSelect
                       {...field}
+                      addLabel="Add new client"
+                      permission={[
+                        "Workforce Setup:Create",
+                        "accounting:Customer:Edit",
+                      ]}
+                      onAddNew={addClient}
+                      external
                       showSearch
                       optionFilterProp="label"
                       placeholder="Select the client these logins are for"
@@ -404,8 +414,12 @@ export default function BatchInviteModal({
                 name="role"
                 control={control}
                 render={({ field }) => (
-                  <Select
+                  <AddNewSelect
                     {...field}
+                    addLabel="Add new role"
+                    permission={["Tenant Roles:Manage", "Roles:Create"]}
+                    onAddNew={rolePickable ? addRole : undefined}
+                    external
                     value={rolePickable ? field.value : defaultRole}
                     placeholder="Select a role"
                     options={roleOptions}

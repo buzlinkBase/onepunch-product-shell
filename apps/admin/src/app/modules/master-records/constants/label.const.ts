@@ -25,6 +25,7 @@ export const RECORD_LABEL = {
   SEARCH: "Search name or code",
   SHOW_INACTIVE: "Show inactive",
   NONE: "None",
+  ADD_NEW: "Add new",
   CHOOSE: "Type to search",
   SAVED: "Saved",
   SAVE_FAILED: "Couldn't save",

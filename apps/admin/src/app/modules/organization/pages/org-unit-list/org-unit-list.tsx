@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Alert, Input, Popconfirm, Space } from "antd";
 import {
   DeleteOutlined,
@@ -7,7 +7,8 @@ import {
   ReloadOutlined,
   SearchOutlined,
 } from "@ant-design/icons";
-import { useRouterState } from "@tanstack/react-router";
+import { useNavigate, useRouterState, useSearch } from "@tanstack/react-router";
+import { useHasPermission } from "@onepunch/core/hooks/use-has-permission";
 import { apiErrorMessage } from "@onepunch/core/http/api-error";
 import { getNotify } from "@onepunch/core/utils/notify";
 import { Button } from "@onepunch/ui/components/button/button";
@@ -51,7 +52,17 @@ function OrgUnitList({ config }: { config: OrgUnitKindConfig }) {
 
   const [search, setSearch] = useState("");
   const [editing, setEditing] = useState<OrgUnit | undefined>();
-  const [formOpen, setFormOpen] = useState(false);
+  // Another app's "Add new" link asks for the add form with ?add=1.
+  const linked = useSearch({ strict: false }) as { add?: unknown };
+  const mayCreate = useHasPermission("Organization Setup:Create");
+  const asked = linked.add !== undefined;
+  const [formOpen, setFormOpen] = useState(() => asked && mayCreate);
+  const navigate = useNavigate();
+
+  // Once read, the request leaves the address, so a refresh doesn't open the form again.
+  useEffect(() => {
+    if (asked) void navigate({ to: ".", search: {}, replace: true });
+  }, [asked, navigate]);
 
   const parentName = useMemo(
     () => new Map(parents.map((p) => [p.id, `${p.code} — ${p.name}`])),

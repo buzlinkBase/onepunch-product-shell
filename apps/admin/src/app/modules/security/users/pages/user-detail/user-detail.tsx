@@ -9,6 +9,8 @@ import {
   Popconfirm,
 } from "antd";
 import { Button } from "@onepunch/ui/components/button/button";
+import { AddNewSelect } from "@onepunch/ui/components/add-new-select/add-new-select";
+import { useAddInNewTab } from "@/shared/hooks/use-add-in-new-tab";
 import { PageTitle } from "@/shared/components/page-title/page-title";
 import { useNavigate } from "@tanstack/react-router";
 import { useRouteParams } from "@/shared/hooks/use-route-params";
@@ -42,6 +44,7 @@ export default function UserDetail() {
     grantable: grantableRoles,
     isLoading: loadingRoles,
   } = usePlanGrantableRoles();
+  const addRole = useAddInNewTab("/security/roles/create", ["roles"]);
 
   const [selectedRoles, setSelectedRoles] = useState<string[]>([]);
   const [selectedStatus, setSelectedStatus] = useState<string>("");
@@ -154,7 +157,11 @@ export default function UserDetail() {
                   </Typography.Text>
                 </Space>
               ) : (
-                <Select
+                <AddNewSelect
+                  addLabel="Add new role"
+                  permission={["Tenant Roles:Manage", "Roles:Create"]}
+                  onAddNew={addRole}
+                  external
                   mode="multiple"
                   value={selectedRoles}
                   onChange={setSelectedRoles}

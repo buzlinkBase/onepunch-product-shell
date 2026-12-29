@@ -229,6 +229,7 @@ export const ADMIN_ARTICLES: HelpArticle[] = [
         tips: [
           "You can also invite a single employee from the Employee list.",
           "To let someone invite without seeing users, give their role only Users Invite. They get Users & Access › Invite Users.",
+          "A missing role or client has an Add new option at the top of its list. It opens in a new tab; save it there, then come back and pick it.",
         ],
       },
       {
