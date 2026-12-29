@@ -279,7 +279,7 @@ export const ADMIN_ARTICLES: HelpArticle[] = [
             link: { label: "Roles", to: "/security/roles" },
           },
           {
-            text: "Tick its permissions, such as View, Create, Edit, Delete, Approve or Export per screen. Hover to see what each allows.",
+            text: "Tick its permissions, such as View, Create, Edit, Delete, Approve or Export per screen. Hover to see what each allows. To find one, type in the search box: it looks through every app.",
           },
           {
             text: "Save, then give the role to users from Users & Access › Users.",

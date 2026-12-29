@@ -4,6 +4,7 @@ export const ROLE_LABEL = {
   ROLE_NAME: "Role Name",
   DESCRIPTION: "Description",
   SCOPE: "Scope",
+  SEARCH_PERMISSIONS: "Search permissions, such as deployment or export",
   PERMISSIONS: "Permissions",
   CREATE_TITLE: "Create Role",
   EDIT_TITLE: "Edit Role",

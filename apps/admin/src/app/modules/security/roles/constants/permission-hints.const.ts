@@ -7,6 +7,12 @@ export const PERMISSION_HINTS: Record<string, Record<string, string>> = {
     AssignRole:
       "Choose a role other than the default (Employee / Client) when inviting. Only roles whose permissions the user holds themselves can be given.",
   },
+  "Workforce Setup": {
+    "": "Employees, clients and client deployment.",
+    View: "Open employees, clients and the Deployment page.",
+    Edit: "Change employees and clients, and deploy personnel or change a deployment.",
+    Delete: "Delete workforce records, deployments included.",
+  },
   "Attendance Manual Entry": {
     Edit: "Add and edit manually entered attendance logs.",
     Delete: "Delete manually entered attendance logs and manual entry batches.",

@@ -38,6 +38,7 @@ import {
   productLabel,
 } from "../../constants/label.const";
 import { permissionHint } from "../../constants/permission-hints.const";
+import { searchPermissions } from "../../utils/permission-search";
 import { NAVIGATION_BUTTON_LABEL } from "@/shared/constants/navigation.const";
 import { PermissionGate } from "@onepunch/ui/components/permission-gate/permission-gate";
 import { useUnsavedChangesGuard } from "@/shared/hooks/use-unsaved-changes-guard";
@@ -111,6 +112,12 @@ export default function RoleDetail() {
   const [syncedRoleId, setSyncedRoleId] = useState<string | undefined>();
   const [selectedProduct, setSelectedProduct] = useState<string | undefined>();
 
+  const [search, setSearch] = useState("");
+  const searching = search.trim() !== "";
+  // The groups opened by hand, and those closed while searching (a search opens every match).
+  const [openGroups, setOpenGroups] = useState<string[]>([]);
+  const [closedMatches, setClosedMatches] = useState<string[]>([]);
+
   const {
     control,
     handleSubmit,
@@ -143,14 +150,16 @@ export default function RoleDetail() {
       ? selectedProduct
       : products[0];
 
-  // Only the active system's permissions are listed; checkedIds spans every system, so switching
-  // the filter never drops a grant and Save Permissions sends them all.
+  // Only the active system's permissions are listed, or the matches of every system while searching;
+  // checkedIds spans them all, so neither ever drops a grant and Save Permissions sends them all.
   // A permission tied to an opt-in feature the console hasn't switched on (Data Backup, Recruitment,
   // Offboarding) is hidden.
   const groups = useMemo(() => {
     const byModule = new Map<string, Map<string, Permission[]>>();
-    for (const permission of permissions) {
-      if (permissionProduct(permission) !== activeProduct) continue;
+    const listed = searching
+      ? searchPermissions(permissions, search)
+      : permissions.filter((p) => permissionProduct(p) === activeProduct);
+    for (const permission of listed) {
       if (
         isOptInFeatureOff(
           OPT_IN_PERMISSION_FEATURES[permission.feature],
@@ -158,14 +167,19 @@ export default function RoleDetail() {
         )
       )
         continue;
-      const byFeature = byModule.get(permission.module) ?? new Map();
+      // A match says which system it is in, since the search looks through all of them.
+      const group =
+        searching && products.length > 1
+          ? `${productLabel(permissionProduct(permission))} - ${permission.module}`
+          : permission.module;
+      const byFeature = byModule.get(group) ?? new Map();
       const list = byFeature.get(permission.feature) ?? [];
       list.push(permission);
       byFeature.set(permission.feature, list);
-      byModule.set(permission.module, byFeature);
+      byModule.set(group, byFeature);
     }
     return byModule;
-  }, [permissions, activeProduct, features]);
+  }, [permissions, products, activeProduct, features, searching, search]);
 
   const onSubmit = async (values: RoleFormValues) => {
     if (isEdit && id) {
@@ -279,7 +293,18 @@ export default function RoleDetail() {
           <>
             <Divider />
             <Title level={5}>{ROLE_LABEL.PERMISSIONS}</Title>
-            {products.length > 1 && (
+            <Input.Search
+              className="mb-4"
+              allowClear
+              value={search}
+              onChange={(e) => {
+                setSearch(e.target.value);
+                setClosedMatches([]);
+              }}
+              placeholder={ROLE_LABEL.SEARCH_PERMISSIONS}
+              aria-label={ROLE_LABEL.SEARCH_PERMISSIONS}
+            />
+            {!searching && products.length > 1 && (
               <Segmented
                 className="mb-4"
                 aria-label={ROLE_LABEL.SYSTEM}
@@ -292,9 +317,30 @@ export default function RoleDetail() {
               />
             )}
             {groups.size === 0 ? (
-              <Empty description="No permissions in the catalog" />
+              <Empty
+                description={
+                  searching
+                    ? "No permission matches your search"
+                    : "No permissions in the catalog"
+                }
+              />
             ) : (
               <Collapse
+                activeKey={
+                  searching
+                    ? [...groups.keys()].filter(
+                        (key) => !closedMatches.includes(key),
+                      )
+                    : openGroups
+                }
+                onChange={(keys) => {
+                  const open = [keys].flat().map(String);
+                  if (searching)
+                    setClosedMatches(
+                      [...groups.keys()].filter((key) => !open.includes(key)),
+                    );
+                  else setOpenGroups(open);
+                }}
                 items={[...groups.entries()].map(([module, byFeature]) => ({
                   key: module,
                   label: module,
