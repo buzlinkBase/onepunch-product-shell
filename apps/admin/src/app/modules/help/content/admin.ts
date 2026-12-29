@@ -688,6 +688,20 @@ export const ADMIN_ARTICLES: HelpArticle[] = [
           "If you'd be over the reduced storage, free up space before the renewal date or uploads will be blocked.",
       },
       {
+        heading: "Find, view or download a file",
+        steps: [
+          {
+            text: "Click View files on a category, then search by file name or record, such as an employee or a bill number.",
+          },
+          {
+            text: "Click the eye to open a file, or the arrow to download it.",
+          },
+        ],
+        tips: [
+          "Opening a file also needs access to the screen it comes from, and confidential employees' files need that clearance.",
+        ],
+      },
+      {
         heading: "Delete files you no longer need",
         steps: [
           {

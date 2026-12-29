@@ -1,4 +1,5 @@
 import httpClient from "@onepunch/core/http/http-client";
+import axiosInstance from "@onepunch/core/http/axios.instance";
 import { API_PREFIX, buildApiUrl } from "@/core/http/api-url.util";
 import type { StorageDeleteRequest } from "../models/api/request/storage-manager-request.model";
 import type {
@@ -23,11 +24,26 @@ export const storageManagerApi = {
     year: number,
     page: number,
     pageSize: number,
+    search?: string,
   ): Promise<StoredFilePageResponse> {
     return httpClient.getUnwrapped<StoredFilePageResponse>(
       `${ENDPOINT}/files`,
-      { params: { category, year, page, pageSize } },
+      {
+        params: { category, year, page, pageSize, search: search || undefined },
+      },
     );
+  },
+
+  /** The content of a file that has no attachment record (signed bills, photos, logos, selfies, unused files). */
+  async getFileContent(key: string): Promise<Blob> {
+    const { data } = await axiosInstance.get<Blob>(
+      `${ENDPOINT}/files/content`,
+      {
+        params: { key },
+        responseType: "blob",
+      },
+    );
+    return data;
   },
 
   previewDelete(

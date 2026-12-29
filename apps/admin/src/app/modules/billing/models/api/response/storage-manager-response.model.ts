@@ -31,6 +31,8 @@ export interface StoredFileResponse {
   /** False for a file uploaded moments ago whose form may still be saving. */
   deletable: boolean;
   attachmentId: string | null;
+  /** False for an attachment whose record isn't saved yet: there is nothing to open it through. */
+  viewable?: boolean;
 }
 
 export interface StoredFilePageResponse {

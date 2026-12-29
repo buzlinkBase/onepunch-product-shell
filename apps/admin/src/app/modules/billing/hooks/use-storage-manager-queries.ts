@@ -35,6 +35,7 @@ export function useStoredFiles(
   group: StorageGroup | null,
   page: number,
   pageSize: number,
+  search = "",
 ) {
   const tenantId = authStorage.getTenantId();
   return useQuery({
@@ -46,6 +47,7 @@ export function useStoredFiles(
       group?.year,
       page,
       pageSize,
+      search,
     ],
     queryFn: () =>
       storageManagerApi.getFiles(
@@ -53,6 +55,7 @@ export function useStoredFiles(
         group?.year ?? 0,
         page,
         pageSize,
+        search,
       ),
     enabled: !!group && !!tenantId,
   });

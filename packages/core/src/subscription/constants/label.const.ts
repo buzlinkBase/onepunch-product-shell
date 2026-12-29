@@ -503,6 +503,10 @@ export const STORAGE_MANAGER_LABEL = {
     "Uploaded moments ago and not yet saved to a record. It can be deleted after a day if it's never saved.",
   OPEN: "Open",
   DELETE_SELECTED: "Delete selected",
+  SEARCH: "Search file name or record",
+  VIEW: "View",
+  DOWNLOAD: "Download",
+  NOT_OPENABLE: "Still saving. It can be opened once its record is saved.",
   DELETE_TITLE: "Delete files",
   DELETE_SUMMARY: "{files} will be deleted, freeing {size}.",
   DELETE_PERMANENT:
