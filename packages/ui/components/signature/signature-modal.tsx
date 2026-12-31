@@ -12,8 +12,11 @@ interface Props {
   title: string;
   okText: string;
   intro: ReactNode;
-  /** Runs once the signature is saved: signs the document. Without it, the dialog only sets the signature. */
-  onConfirm?: () => Promise<unknown>;
+  /**
+   * Runs once the signature is saved: signs the document. False when the person went on without a signature
+   * (withoutText). Without it, the dialog only sets the signature.
+   */
+  onConfirm?: (withSignature: boolean) => Promise<unknown>;
   /** Offers to go on without a signature while the person has none saved. The text of that button. */
   withoutText?: string;
   /** Runs after a new signature is saved, before the document is signed. */
@@ -48,7 +51,7 @@ export function SignatureModal({
         // If signing fails now, the new signature is already the saved one.
         setReplacing(false);
       }
-      await onConfirm?.();
+      await onConfirm?.(withSignature);
       onClose();
     } catch {
       // The reason was already shown. Stay open to try again.

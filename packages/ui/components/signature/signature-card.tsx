@@ -1,13 +1,13 @@
 import { useState } from "react";
 import { Alert, Card, Popconfirm, Typography, notification } from "antd";
 import { SignatureOutlined } from "@ant-design/icons";
-import { Button } from "@onepunch/ui/components/button/button";
-import { SignatureImage } from "@onepunch/ui/components/signature/signature-image";
-import { SignatureModal } from "@onepunch/ui/components/signature/signature-modal";
 import {
   useMySignature,
   useRemoveMySignature,
-} from "@onepunch/ui/hooks/use-my-signature";
+} from "../../hooks/use-my-signature";
+import { Button } from "../button/button";
+import { SignatureImage } from "./signature-image";
+import { SignatureModal } from "./signature-modal";
 
 /** The one signature the person signs with in every app and company. */
 export function SignatureCard() {

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
-import { Menu, type MenuProps } from "antd";
+import { Menu, Tooltip, type MenuProps } from "antd";
+import { SettingOutlined } from "@ant-design/icons";
 import { Outlet, useNavigate, useRouterState } from "@tanstack/react-router";
 import { authApi } from "@onepunch/core/auth/api/auth.api";
 import { authStorage } from "@onepunch/core/auth/auth-storage";
@@ -27,6 +28,7 @@ import { TermsAcceptanceGate } from "@onepunch/ui/legal/components/terms-accepta
 import { ContextHelp } from "@/app/modules/help/components/context-help/context-help";
 import {
   ADMIN_NAV,
+  COMPANY_PATH,
   canSeeNavItem,
   findNavGroup,
   findNavItem,
@@ -172,6 +174,17 @@ export function MainLayout() {
           <AppSwitcher current="admin" />
           <CompanySwitcher onNewCompany={handleNewCompany} />
           <ThemeToggle />
+          {/* Company is Admin's settings page, open to everyone signed in. On a phone the menu is the way in. */}
+          <Tooltip title="Company settings">
+            <button
+              type="button"
+              className="header-collapse-trigger max-md:hidden!"
+              aria-label="Company settings"
+              onClick={() => void navigate({ to: COMPANY_PATH })}
+            >
+              <SettingOutlined />
+            </button>
+          </Tooltip>
         </>
       }
       banners={
