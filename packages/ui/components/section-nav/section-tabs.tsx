@@ -18,8 +18,8 @@ interface SectionTabsProps {
 
 /**
  * A page of several sections with the grouped section list beside it (a dropdown on phones),
- * in place of a row of tabs. Use for record and settings pages with four or more sections;
- * short view switches (e.g. Pending / Processed) stay as plain tabs.
+ * in place of a row of tabs. The default for record, settings and setup pages;
+ * view switches over one list or report (e.g. Pending / Processed) stay as plain tabs.
  */
 export function SectionTabs({
   groups,
