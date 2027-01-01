@@ -1,5 +1,7 @@
 import { useState, type ReactNode } from "react";
-import { Card, Empty, Input, Tabs, Typography } from "antd";
+import { Card, Empty, Input, Typography } from "antd";
+import { SectionNav } from "../components/section-nav/section-nav";
+import { useIsMobile } from "../hooks/use-is-mobile";
 import { SupportContact } from "../components/support-contact/support-contact";
 import { SearchOutlined } from "@ant-design/icons";
 import { useNavigate, useParams } from "@tanstack/react-router";
@@ -37,6 +39,7 @@ export function HelpCenter({
   const navigate = useNavigate();
   const params = useParams({ strict: false }) as { articleId?: string };
   const [query, setQuery] = useState("");
+  const isMobile = useIsMobile();
 
   const current =
     articles.find((a) => a.id === params.articleId) ??
@@ -56,6 +59,9 @@ export function HelpCenter({
   const tabs = audiences.filter((audience) =>
     articles.some((a) => a.audience === audience.key),
   );
+  const activeAudience = tabs.some((audience) => audience.key === tab)
+    ? tab
+    : (tabs[0]?.key ?? tab);
   const related = (article: HelpArticle) =>
     (article.related ?? [])
       .map((id) => articles.find((a) => a.id === id))
@@ -88,6 +94,23 @@ export function HelpCenter({
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-[320px_1fr]">
         <div className="flex flex-col gap-4">
+          {tabs.length > 1 && (
+            <SectionNav
+              stacked
+              groups={[
+                {
+                  title: "Guides for",
+                  items: tabs.map(({ key, label }) => ({ key, label })),
+                },
+              ]}
+              active={activeAudience}
+              onChange={(key) => {
+                setQuery("");
+                setTab(key as HelpAudience);
+              }}
+              isMobile={isMobile}
+            />
+          )}
           <Card size="small" className="h-fit">
             <Input
               allowClear
@@ -109,34 +132,23 @@ export function HelpCenter({
                 />
               )
             ) : (
-              <Tabs
-                size="small"
-                activeKey={tab}
-                onChange={(key) => setTab(key as HelpAudience)}
-                items={tabs.map((audience) => ({
-                  key: audience.key,
-                  label: audience.label,
-                  children: (
-                    <div className="flex flex-col gap-3">
-                      {chaptersFor(articles, audience.key).map(
-                        ({ chapter, articles: list }) => (
-                          <div key={chapter}>
-                            <Text
-                              type="secondary"
-                              className="text-xs font-semibold uppercase"
-                            >
-                              {chapter}
-                            </Text>
-                            <ul className="m-0 mt-1 flex list-none flex-col gap-1.5 p-0">
-                              {list.map(articleLink)}
-                            </ul>
-                          </div>
-                        ),
-                      )}
+              <div className="flex flex-col gap-3">
+                {chaptersFor(articles, activeAudience).map(
+                  ({ chapter, articles: list }) => (
+                    <div key={chapter}>
+                      <Text
+                        type="secondary"
+                        className="text-xs font-semibold uppercase"
+                      >
+                        {chapter}
+                      </Text>
+                      <ul className="m-0 mt-1 flex list-none flex-col gap-1.5 p-0">
+                        {list.map(articleLink)}
+                      </ul>
                     </div>
                   ),
-                }))}
-              />
+                )}
+              </div>
             )}
           </Card>
           <SupportContact description="Can't find the answer? Use the chat bubble, or reach us here." />
