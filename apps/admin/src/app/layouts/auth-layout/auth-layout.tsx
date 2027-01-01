@@ -6,7 +6,7 @@ import { SupportContact } from "@onepunch/ui/components/support-contact/support-
 export default function AuthLayout() {
   return (
     <div className="auth-bg min-h-screen flex flex-col items-center justify-center gap-4 p-4">
-      <div className="w-full max-w-md">
+      <div className="w-full max-w-md has-[.auth-card-wide]:max-w-2xl">
         <Outlet />
       </div>
       {/* Sign-in trouble, a closure link, a new company: always a way to reach support. */}

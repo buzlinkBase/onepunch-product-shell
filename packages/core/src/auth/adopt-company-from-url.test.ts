@@ -52,12 +52,29 @@ describe("adoptCompanyFromUrl", () => {
     );
   });
 
-  it("ignores a company the person doesn't belong to", async () => {
+  it("follows a company added since this app last read the person's companies", async () => {
+    window.history.replaceState(null, "", "/?company=t3");
+    vi.mocked(refreshIntoCompany).mockImplementationOnce(async () => {
+      authStorage.saveForTab("token-2", {
+        ...user,
+        tenants: [
+          ...user.tenants!,
+          { ...user.tenants![0], tenantId: "t3", name: "New" },
+        ],
+      });
+    });
+
+    await adoptCompanyFromUrl();
+
+    expect(vi.mocked(refreshIntoCompany).mock.calls).toEqual([["t1"], ["t3"]]);
+  });
+
+  it("ignores a company the person doesn't belong to, after checking the current list", async () => {
     window.history.replaceState(null, "", "/?company=someone-elses");
 
     await adoptCompanyFromUrl();
 
-    expect(refreshIntoCompany).not.toHaveBeenCalled();
+    expect(vi.mocked(refreshIntoCompany).mock.calls).toEqual([["t1"]]);
     expect(window.location.search).toBe("");
   });
 

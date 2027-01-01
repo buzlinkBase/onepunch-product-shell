@@ -6,7 +6,7 @@ import { HOME_LABEL } from "../../constants/label.const";
 import { profileCompleteness } from "../../utils/profile-completeness";
 
 /** How many missing details the card names before "and N more". */
-const MISSING_SHOWN = 4;
+const MISSING_SHOWN = 2;
 
 /** How complete the company's shared profile is, with what's still empty. */
 export function CompanyProfileCard() {
@@ -54,7 +54,6 @@ export function CompanyProfileCard() {
         </div>
       </div>
       <Button
-        block
         type={complete ? "default" : "primary"}
         className="mt-4"
         onClick={() => navigate({ to: "/company" })}

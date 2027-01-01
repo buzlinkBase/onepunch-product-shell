@@ -15,7 +15,7 @@ export const termsApi = {
   getCurrent(): Promise<PublishedTermsResponse> {
     return httpClient.getUnwrapped<PublishedTermsResponse>(
       `${ENDPOINT}/current`,
-      { _skipErrorNotification: true },
+      { _skipErrorNotification: true, _anonymous: true },
     );
   },
   getVersion(version: number): Promise<PublishedTermsResponse> {

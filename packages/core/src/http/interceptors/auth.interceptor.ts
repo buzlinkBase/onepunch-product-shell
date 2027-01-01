@@ -6,6 +6,16 @@ import {
   restartInCurrentCompany,
 } from "../../auth/company-notice";
 
+declare module "axios" {
+  interface AxiosRequestConfig {
+    /**
+     * A public endpoint asked as nobody: no token is sent and the sign-in this browser holds is
+     * neither renewed nor ended. For pages that must open whoever is, or was, signed in here.
+     */
+    _anonymous?: boolean;
+  }
+}
+
 /**
  * Whether a token is for the company this tab says it is working in. The two are always saved
  * together, so a mismatch means something went wrong: the request is refused rather than sent for a
@@ -21,6 +31,8 @@ export function tokenMatchesTabCompany(
 
 export function applyAuthInterceptor(instance: AxiosInstance): void {
   instance.interceptors.request.use(async (config) => {
+    if (config._anonymous) return config;
+
     let token = authStorage.getToken();
 
     if (token && authStorage.isAccessTokenExpired()) {

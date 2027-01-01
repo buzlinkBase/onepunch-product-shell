@@ -53,7 +53,10 @@ export function useAcceptInvitationByTokenMutation() {
 export function useGoogleJoinMutation() {
   return useMutation({
     mutationFn: async ({ code, token }: { code: string; token: string }) => {
-      saveInvitationSession(await authApi.signUpWithGoogle(code));
+      // The token lets them in while public sign-up is closed.
+      saveInvitationSession(
+        await authApi.signUpWithGoogle(code, undefined, token),
+      );
       return authApi.acceptInvitation({ token });
     },
     onSuccess: enterApp,

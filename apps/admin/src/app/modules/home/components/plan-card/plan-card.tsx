@@ -1,5 +1,5 @@
 import { Button, Card, Skeleton, Tag } from "antd";
-import { CheckCircleFilled, CrownOutlined } from "@ant-design/icons";
+import { CrownOutlined } from "@ant-design/icons";
 import { useNavigate } from "@tanstack/react-router";
 import { productUrl } from "@onepunch/core/products/products";
 import { useMyProducts } from "@onepunch/core/products/use-my-products";
@@ -25,11 +25,11 @@ function periodLine(snapshot: EntitlementSnapshot): string | null {
     : HOME_LABEL.RENEWS_ON(date);
 }
 
-/** The company's plan, its status and the apps in it the person can use. */
+/** The company's plan, its status and the other apps the person can open. */
 export function PlanCard() {
   const navigate = useNavigate();
   const { snapshot, isLoading, canViewBilling } = useSubscriptionState();
-  const products = useMyProducts();
+  const products = useMyProducts().filter(({ key }) => key !== "admin");
 
   return (
     <Card
@@ -73,40 +73,27 @@ export function PlanCard() {
               <div className="mb-2 text-xs font-medium uppercase tracking-wider text-(--text-muted)">
                 {HOME_LABEL.YOUR_APPS}
               </div>
-              <ul className="m-0 flex list-none flex-col gap-1 p-0">
-                {products.map((product) => {
-                  const isCurrent = product.key === "admin";
-                  return (
-                    <li key={product.key}>
-                      <button
-                        type="button"
-                        disabled={isCurrent}
-                        onClick={() => {
-                          const url = productUrl(product.key);
-                          if (url) window.location.href = url;
-                        }}
-                        className="flex w-full cursor-pointer items-center gap-3 rounded-lg border-0 bg-transparent p-2 text-left transition-colors hover:bg-(--bg-hover) disabled:cursor-default disabled:hover:bg-transparent"
-                      >
-                        <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-(--primary-soft) text-(--primary)">
-                          {PRODUCT_ICONS[product.key]}
-                        </span>
-                        <span className="min-w-0 flex-1">
-                          <span className="block text-sm font-medium text-(--text-heading)">
-                            {product.name}
-                          </span>
-                          <span className="block truncate text-xs text-(--text-muted)">
-                            {isCurrent
-                              ? HOME_LABEL.CURRENT_APP
-                              : product.description}
-                          </span>
-                        </span>
-                        {isCurrent && (
-                          <CheckCircleFilled className="text-(--primary)" />
-                        )}
-                      </button>
-                    </li>
-                  );
-                })}
+              <ul className="m-0 grid list-none grid-cols-2 gap-1 p-0">
+                {products.map((product) => (
+                  <li key={product.key}>
+                    <button
+                      type="button"
+                      title={product.description}
+                      onClick={() => {
+                        const url = productUrl(product.key);
+                        if (url) window.location.href = url;
+                      }}
+                      className="flex w-full cursor-pointer items-center gap-2 rounded-lg border-0 bg-transparent p-2 text-left transition-colors hover:bg-(--bg-hover)"
+                    >
+                      <span className="text-(--primary)">
+                        {PRODUCT_ICONS[product.key]}
+                      </span>
+                      <span className="min-w-0 truncate text-sm text-(--text-heading)">
+                        {product.name}
+                      </span>
+                    </button>
+                  </li>
+                ))}
               </ul>
             </div>
           )}

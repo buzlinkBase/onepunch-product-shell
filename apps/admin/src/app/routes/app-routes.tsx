@@ -27,6 +27,7 @@ import {
   rememberEntryProduct,
 } from "@onepunch/core/auth/entry-product";
 import AuthLayout from "@/app/layouts/auth-layout";
+import InvitationLayout from "@/app/layouts/auth-layout/invitation-layout";
 import LegalLayout from "@/app/layouts/legal-layout";
 import { MainLayout } from "@/app/layouts/main-layout/main-layout";
 import { findNavItem } from "@/app/layouts/main-layout/navigation";
@@ -69,6 +70,10 @@ const AccountConfirmation = lazy(
 );
 const AcceptInvitation = lazy(
   () => import("@/app/modules/auth/accept-invitation/accept-invitation"),
+);
+const AcceptOwnerInvitation = lazy(
+  () =>
+    import("@/app/modules/auth/accept-owner-invitation/accept-owner-invitation"),
 );
 const TermsPage = lazy(() => import("@onepunch/ui/legal/pages/terms"));
 const Home = lazy(() => import("@/app/modules/home/home"));
@@ -173,6 +178,7 @@ const PUBLIC_PATHS = [
   "/account-confirmation/success",
   "/account-confirmation/error",
   "/accept-invite",
+  "/accept-owner-invite",
   "/impersonate",
   "/portal-handoff",
   "/impersonation-ended",
@@ -369,7 +375,12 @@ const routeTree = rootRoute.addChildren([
   ]),
   standalonePage(AuthLayout, "forgot-password", ForgotPassword),
   standalonePage(AuthLayout, "reset-password", ResetPassword),
-  standalonePage(AuthLayout, "accept-invite", AcceptInvitation),
+  standalonePage(InvitationLayout, "accept-invite", AcceptInvitation),
+  standalonePage(
+    InvitationLayout,
+    "accept-owner-invite",
+    AcceptOwnerInvitation,
+  ),
   standalonePage(AuthLayout, "impersonate", Impersonate),
   standalonePage(AuthLayout, "impersonation-ended", ImpersonationEnded),
   standalonePage(AuthLayout, "portal-handoff", PortalHandoff),

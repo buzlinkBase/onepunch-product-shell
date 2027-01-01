@@ -18,6 +18,7 @@ export const HOME_LABEL = {
   STORAGE_OF: (used: string, limit: string) => `${used} of ${limit}`,
 
   SHORTCUTS: "Shortcuts",
+  ALL_PAGES: "All pages",
 
   PLAN: "Subscription",
   PLAN_NONE: "No plan",
@@ -26,7 +27,6 @@ export const HOME_LABEL = {
   RENEWS_ON: (date: string) => `Renews ${date}`,
   MANAGE_BILLING: "Manage billing",
   YOUR_APPS: "Your apps",
-  CURRENT_APP: "You're here",
 
   PROFILE: "Company profile",
   PROFILE_COMPLETE: "Every detail is filled in.",

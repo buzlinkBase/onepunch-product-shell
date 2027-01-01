@@ -29,9 +29,16 @@ import type {
 /** Every subscription query lives under this key -- SubscriptionChanged invalidates it whole. */
 export const SUBSCRIPTION_QUERY_KEY = ["subscription"] as const;
 
+/** While a new company is set up: how often to ask for its plan, and how many times before slowing down. */
+const SETUP_POLL_MS = 5_000;
+const SETUP_POLL_FAST_ATTEMPTS = 60;
+const SETUP_POLL_SLOW_MS = 60_000;
+
 /**
  * The current company's entitlements. Loaded once per company; SubscriptionChanged and
- * PlatformChanged pushes, a hub reconnect and the period-boundary timer refresh it.
+ * PlatformChanged pushes, a hub reconnect and the period-boundary timer refresh it. A company still
+ * being set up is asked about again until its plan starts: the push saying so is easily missed,
+ * because the page reloads into the new company at about that moment.
  */
 export function useEntitlements() {
   useAuthUser(); // re-render (and re-key) when the session switches company
@@ -41,6 +48,12 @@ export function useEntitlements() {
     queryFn: () => subscriptionApi.getEntitlements(),
     enabled: !!tenantId && !!authStorage.getToken(),
     staleTime: Infinity,
+    refetchInterval: ({ state }) => {
+      if (state.data?.entitlements.status !== "Provisioning") return false;
+      return state.dataUpdateCount < SETUP_POLL_FAST_ATTEMPTS
+        ? SETUP_POLL_MS
+        : SETUP_POLL_SLOW_MS;
+    },
     retry: 1,
   });
 }

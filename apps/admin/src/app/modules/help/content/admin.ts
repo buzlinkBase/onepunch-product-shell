@@ -214,7 +214,7 @@ export const ADMIN_ARTICLES: HelpArticle[] = [
             link: { label: "Users", to: "/security/users" },
           },
           {
-            text: "Choose Employee or Client. For client logins, pick the client. Needs a plan with the client portal; without it the Client option is disabled and the tab hidden.",
+            text: "Choose Employee or Client. For client logins, pick the client. Needs a plan with the client portal; without it the Client option is disabled and the Clients list hidden.",
           },
           {
             text: "Paste or type up to 100 email addresses. Each chip shows whether it can be invited; employee emails must match an employee record.",
@@ -368,6 +368,7 @@ export const ADMIN_ARTICLES: HelpArticle[] = [
         tips: [
           "A bundle replaces your plans for its products and is billed as one line from the next renewal.",
           "A bundle that costs less than you pay now can be added mid-period if it lowers none of your plans. Nothing is charged, and unused paid time isn't refunded.",
+          "On the Bundles tab, click an app in a bundle to see its features.",
           "While you have a bundle, its products can't be changed or removed one by one. Contact support to leave it.",
           "A product on trial shows Free trial and its end date on Billing. It isn't in your next renewal amount until you buy it.",
           "Keeping only some products? During your free trial, click Remove at trial end on Billing for each one you don't want. You aren't charged for it, and Keep it undoes this before the trial ends. If you remove the first product, another takes its place at once, and Choose a plan then shows that product's plans.",
@@ -609,9 +610,9 @@ export const ADMIN_ARTICLES: HelpArticle[] = [
     title: "Extra companies",
     audience: "admin",
     chapter: "Billing & storage",
-    summary: "Your account includes one company. Buy more when you need them.",
+    summary: "Add another company to your account.",
     purpose: [
-      "Every plan includes one company. Each extra company is an add-on, bought by quantity, so the plan you choose never limits how many companies you can run.",
+      "We set how many companies your account includes, usually one. Each extra company is an add-on, bought by quantity, so the plan you choose never limits how many companies you can run.",
     ],
     permission: ["Billing:View", "Billing:Manage"],
     paths: ["/billing"],
@@ -631,7 +632,7 @@ export const ADMIN_ARTICLES: HelpArticle[] = [
           },
         ],
         tips: [
-          "Don’t see Extra companies? It is offered to chosen accounts. Contact support.",
+          "Don’t see Extra companies? Contact us and we'll add the company to your account.",
         ],
       },
       {

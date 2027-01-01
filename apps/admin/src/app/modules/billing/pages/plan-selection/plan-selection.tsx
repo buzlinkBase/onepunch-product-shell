@@ -335,9 +335,10 @@ export default function PlanSelection() {
             cycle={cycle}
             canManage={canManage}
             isPaidActive={isPaidActive}
+            accountTrialEndsAtUtc={
+              snapshot?.status === "Trialing" ? snapshot.trialEndsAtUtc : null
+            }
             onBuy={setBuyingPlan}
-            openSections={openSections}
-            onOpenSectionsChange={setOpenSections}
           />
         )}
 
@@ -350,17 +351,21 @@ export default function PlanSelection() {
               <Alert
                 type="info"
                 showIcon
-                message={PLAN_SCREEN_LABEL.BUY_AFTER_PAID}
+                message={GROUP_LABEL.BUY_AFTER_PAID}
               />
             )}
             <div
-              className={`grid grid-cols-1 gap-4 ${gridColumns(groups.length)}`}
+              className={`grid grid-cols-1 items-start gap-4 ${gridColumns(groups.length)}`}
             >
               {groups.map((group) => (
                 <GroupCard
                   key={group.code}
                   group={group}
                   cycle={cycle}
+                  knownPlans={[
+                    ...plans,
+                    ...(productsData?.available ?? []).map((a) => a.plan),
+                  ]}
                   canBuy={canManage && isPaidActive}
                   onAdd={setAddingGroup}
                 />

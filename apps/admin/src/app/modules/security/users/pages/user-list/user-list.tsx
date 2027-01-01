@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Modal, Space, Tabs, Typography, notification } from "antd";
+import { Modal, Space, Typography, notification } from "antd";
 import { apiErrorMessage } from "@onepunch/core/http/api-error";
 import { Button } from "@onepunch/ui/components/button/button";
 import { PageTitle } from "@/shared/components/page-title/page-title";
@@ -13,6 +13,8 @@ import {
 import { useNavigate, useSearch } from "@tanstack/react-router";
 import { useSubscriptionState } from "@onepunch/core/subscription/hooks/use-subscription-state";
 import { FEATURE_KEYS } from "@onepunch/core/constants/entitlement-keys.const";
+import { SectionNav } from "@onepunch/ui/components/section-nav/section-nav";
+import { useIsMobile } from "@onepunch/ui/hooks/use-is-mobile";
 import { PermissionGate } from "@onepunch/ui/components/permission-gate/permission-gate";
 import {
   type BulkResult,
@@ -72,6 +74,7 @@ interface BulkActionConfig {
 
 export default function UserList() {
   const navigate = useNavigate();
+  const isMobile = useIsMobile();
   const search = useSearch({ strict: false }) as Record<string, unknown>;
   // Client logins belong to the client portal plan; without it the Clients tab and invite go away.
   const clientPortalLocked =
@@ -246,64 +249,79 @@ export default function UserList() {
         </div>
       </div>
 
-      <Tabs
-        activeKey={tab}
-        onChange={changeTab}
-        items={availableTabs.map((key) => ({
-          key,
-          label: `${TABS[key].label} (${rowsOf(key).length})`,
-        }))}
-      />
+      <div className="flex flex-col gap-4 md:flex-row md:items-start">
+        <SectionNav
+          groups={[
+            {
+              title: USER_TAB_LABEL.GROUP,
+              items: availableTabs.map((key) => ({
+                key,
+                label: `${TABS[key].label} (${rowsOf(key).length})`,
+              })),
+            },
+          ]}
+          active={tab}
+          onChange={changeTab}
+          isMobile={isMobile}
+        />
+        <div className="min-w-0 flex-1">
+          {selected.length > 0 && (
+            <div className="mb-3 flex flex-wrap items-center gap-2 rounded-md border border-(--ant-color-border-secondary) px-3 py-2">
+              <Typography.Text strong>
+                {USER_BULK_LABEL.SELECTED(selected.length)}
+              </Typography.Text>
+              <PermissionGate
+                permission={["Tenant Members:Manage", "Users:Edit"]}
+              >
+                <Button
+                  size="small"
+                  icon={<CheckCircleOutlined />}
+                  disabled={bulkBusy}
+                  onClick={() => runBulk("activate")}
+                >
+                  {USER_BULK_LABEL.ACTIVATE}
+                </Button>
+                <Button
+                  size="small"
+                  icon={<StopOutlined />}
+                  disabled={bulkBusy}
+                  onClick={() => runBulk("revoke")}
+                >
+                  {USER_BULK_LABEL.REVOKE}
+                </Button>
+                <Button
+                  size="small"
+                  danger
+                  icon={<DeleteOutlined />}
+                  disabled={bulkBusy}
+                  onClick={() => runBulk("remove")}
+                >
+                  {USER_BULK_LABEL.REMOVE}
+                </Button>
+              </PermissionGate>
+              <Button
+                size="small"
+                type="link"
+                onClick={() => setSelectedIds([])}
+              >
+                {USER_BULK_LABEL.CLEAR}
+              </Button>
+            </div>
+          )}
 
-      {selected.length > 0 && (
-        <div className="mb-3 flex flex-wrap items-center gap-2 rounded-md border border-(--ant-color-border-secondary) px-3 py-2">
-          <Typography.Text strong>
-            {USER_BULK_LABEL.SELECTED(selected.length)}
-          </Typography.Text>
-          <PermissionGate permission={["Tenant Members:Manage", "Users:Edit"]}>
-            <Button
-              size="small"
-              icon={<CheckCircleOutlined />}
-              disabled={bulkBusy}
-              onClick={() => runBulk("activate")}
-            >
-              {USER_BULK_LABEL.ACTIVATE}
-            </Button>
-            <Button
-              size="small"
-              icon={<StopOutlined />}
-              disabled={bulkBusy}
-              onClick={() => runBulk("revoke")}
-            >
-              {USER_BULK_LABEL.REVOKE}
-            </Button>
-            <Button
-              size="small"
-              danger
-              icon={<DeleteOutlined />}
-              disabled={bulkBusy}
-              onClick={() => runBulk("remove")}
-            >
-              {USER_BULK_LABEL.REMOVE}
-            </Button>
-          </PermissionGate>
-          <Button size="small" type="link" onClick={() => setSelectedIds([])}>
-            {USER_BULK_LABEL.CLEAR}
-          </Button>
+          <UserTable
+            key={tab}
+            variant={tab}
+            data={visibleRows}
+            loading={isLoading || removingMembership || bulkBusy}
+            selectedIds={selected}
+            onSelectionChange={setSelectedIds}
+            onToggleStatus={handleToggleStatus}
+            togglingId={updatingStatus ? statusVariables?.row.id : null}
+            onDelete={handleRemoveMembership}
+          />
         </div>
-      )}
-
-      <UserTable
-        key={tab}
-        variant={tab}
-        data={visibleRows}
-        loading={isLoading || removingMembership || bulkBusy}
-        selectedIds={selected}
-        onSelectionChange={setSelectedIds}
-        onToggleStatus={handleToggleStatus}
-        togglingId={updatingStatus ? statusVariables?.row.id : null}
-        onDelete={handleRemoveMembership}
-      />
+      </div>
 
       <BatchInviteModal
         key={TABS[tab].inviteAs}

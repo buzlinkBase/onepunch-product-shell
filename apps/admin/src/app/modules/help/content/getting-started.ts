@@ -16,7 +16,7 @@ export const GETTING_STARTED_ARTICLES: HelpArticle[] = [
       {
         heading: "What you do here",
         steps: [
-          { text: "Sign in, sign up, and choose or create a company." },
+          { text: "Sign in, and choose or create a company." },
           {
             text: "Company: its name, contact details, address, registration, TIN, classification and currency.",
             link: { label: "Company", to: "/company" },
@@ -42,7 +42,7 @@ export const GETTING_STARTED_ARTICLES: HelpArticle[] = [
             text: "The figures at the top show your users, roles, organization units and storage. Click one to open its page.",
           },
           {
-            text: "Shortcuts lists every page you can open. Recent activity shows the latest entries of the audit trail.",
+            text: "Shortcuts opens common pages. To find any other page, click All pages or press Ctrl+K and type its name. Click the star beside a page to pin it to the top of that list, above the pages you opened recently. Recent activity shows the latest entries of the audit trail.",
           },
           {
             text: "Subscription shows your plan, when it renews or the trial ends, and the apps it includes. Click an app to open it.",
@@ -180,9 +180,9 @@ export const GETTING_STARTED_ARTICLES: HelpArticle[] = [
     title: "Accepting an invitation",
     audience: "start",
     chapter: "Start here",
-    summary: "Join your company from the invitation email.",
+    summary: "Create your account or join a company from the invitation email.",
     purpose: [
-      "Nobody can sign up on their own. Your company invites you by email, with the role you were given.",
+      "Accounts are by invitation. Your company invites you to join it with a role, or One Punch invites you to open your own account and set up a company.",
     ],
     sections: [
       {
@@ -203,6 +203,26 @@ export const GETTING_STARTED_ARTICLES: HelpArticle[] = [
           'If you see "Wrong account", sign out and use the invited email.',
         ],
       },
+      {
+        heading: "If One Punch invited you to open an account",
+        steps: [
+          {
+            text: "Open the link, enter your name and a password or continue with Google, then set up your company. Choose the apps to start with. If One Punch already chose them for you, they're shown selected and can't be changed there.",
+          },
+          {
+            text: "The invitation says how many companies you can create.",
+          },
+          {
+            text: "If you already have an account, click Add to my account, then sign in.",
+          },
+        ],
+      },
+      {
+        heading: 'If you see "Contact us to add a company"',
+        body: [
+          "Your account can't create a company, or has reached its number. Being invited to someone's company doesn't let you create your own. Contact us, then click Check again once we've added it.",
+        ],
+      },
     ],
     related: ["sign-in"],
   },
@@ -221,13 +241,10 @@ export const GETTING_STARTED_ARTICLES: HelpArticle[] = [
         heading: "Agreeing to the Terms",
         steps: [
           {
-            text: "When you create an account, tick I have read and agree to the Terms of Service. Sign up with Google stays disabled until you do.",
+            text: "When you open an owner account, tick I have read and agree to the Terms of Service. Google stays disabled until you do.",
           },
           {
             text: "When you set up a company, the owner ticks the box on behalf of the company. Acceptance is recorded for the company as soon as it is ready.",
-          },
-          {
-            text: "Choosing Additive overtime under Payroll policy during setup is logged under your name as a DOLE deviation.",
           },
           {
             text: "Read the Terms any time from the top-right menu (Terms of Service) or the link under the sign-in page.",

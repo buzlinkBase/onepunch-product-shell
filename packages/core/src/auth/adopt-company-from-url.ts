@@ -23,7 +23,8 @@ export function withCompany(
  * Run once at app start, before the router: when this page was opened for a company (a link from
  * another app), moves this tab into it, then takes the parameter out of the address bar. Only one
  * of the signed-in person's own companies is followed, and the server checks the membership again
- * when it mints the token; anything else is ignored.
+ * when it mints the token; anything else is ignored. Each app keeps its own list of them, so a company
+ * missing from it may only be newer than the list: that is asked of the server before ignoring it.
  */
 export async function adoptCompanyFromUrl(): Promise<void> {
   const url = new URL(window.location.href);
@@ -36,9 +37,15 @@ export async function adoptCompanyFromUrl(): Promise<void> {
   if (authStorage.isImpersonating()) return;
   const user = authStorage.getUser();
   if (!user || user.tenantId === requested) return;
-  if (!(user.tenants ?? []).some((t) => t.tenantId === requested)) return;
+  const belongs = () =>
+    (authStorage.getUser()?.tenants ?? []).some(
+      (t) => t.tenantId === requested,
+    );
 
   try {
+    // Refreshing in the tab's own company brings the current list, and moves nothing.
+    if (!belongs()) await refreshIntoCompany(user.tenantId ?? requested);
+    if (!belongs()) return;
     await refreshIntoCompany(requested);
   } catch {
     // Signed out or unreachable: the app's own guard deals with that on its first request.
