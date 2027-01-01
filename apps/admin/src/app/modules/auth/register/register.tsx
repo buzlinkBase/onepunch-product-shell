@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Card, Form, Input, Typography, Divider, notification } from "antd";
 import { Button } from "@onepunch/ui/components/button/button";
-import { MailOutlined, UserAddOutlined } from "@ant-design/icons";
+import { LockOutlined, MailOutlined, UserAddOutlined } from "@ant-design/icons";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useForm, Controller, useWatch } from "react-hook-form";
 import { useGoogleLogin } from "@react-oauth/google";
@@ -14,6 +14,7 @@ import {
 import { useRegisterMutation } from "./hooks/use-register-mutation";
 import { authErrorMessage } from "@onepunch/core/auth/auth-error-message";
 import { useGoogleSignUpMutation } from "@onepunch/core/auth/hooks/use-auth-mutations";
+import { useSignUpPolicy } from "@onepunch/core/auth/hooks/use-sign-up-policy";
 import { authStorage } from "@onepunch/core/auth/auth-storage";
 import { resolveTenantDestination } from "@onepunch/core/auth/tenant-routing";
 import { TermsAgreementCheckbox } from "@onepunch/ui/legal/components/terms-agreement";
@@ -22,6 +23,7 @@ import {
   useTermsLive,
 } from "@onepunch/ui/legal/hooks/use-terms-queries";
 import { TERMS_LABEL } from "@onepunch/ui/legal/constants/label.const";
+import InvitationStatusCard from "../accept-invitation/components/invitation-status-card";
 
 const { Title, Text } = Typography;
 
@@ -46,7 +48,25 @@ const GoogleIcon = () => (
   </svg>
 );
 
+/** The sign-up form while sign-up is open to everyone; otherwise how to get an account. */
 export default function Register() {
+  const { data: policy, isLoading } = useSignUpPolicy();
+  if (isLoading) return <InvitationStatusCard title="One moment…" loading />;
+  if (policy?.open) return <RegisterForm />;
+  return (
+    <InvitationStatusCard
+      icon={<LockOutlined />}
+      title="Accounts are by invitation"
+      subtitle="Contact us and we'll send you an invitation to create your account. If your company uses One Punch, ask them to invite you."
+    >
+      <div className="text-center">
+        <Link to="/login">Back to sign in</Link>
+      </div>
+    </InvitationStatusCard>
+  );
+}
+
+function RegisterForm() {
   const navigate = useNavigate();
   const { mutateAsync: register, isPending } = useRegisterMutation();
   const [submittedEmail, setSubmittedEmail] = useState<string | null>(null);

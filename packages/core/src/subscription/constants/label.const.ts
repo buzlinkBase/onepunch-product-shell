@@ -243,7 +243,49 @@ export const PRODUCT_NAME: Record<string, string> = {
   accounting: "Accounting",
   waterworks: "Water Works",
   procurement: "Procurement",
+  patrol: "Patrol",
   billing: "Billing",
+};
+
+/** What each app other than HRIS does, after its menu. Their plans include the whole app; an HRIS plan lists its own features. */
+export const PRODUCT_FEATURES: Record<string, readonly string[]> = {
+  accounting: [
+    "General ledger & bank reconciliation",
+    "Client bills, receipts & collections",
+    "Supplier bills & payment vouchers",
+    "Payroll posting & remittances",
+    "Cash position, forecast & loans",
+    "Fixed assets",
+    "Tax & 2307 certificates",
+    "Financial reports",
+    "Approvals",
+  ],
+  procurement: [
+    "Material & purchase requests",
+    "Canvassing & purchase orders",
+    "Budgets",
+    "Stock on hand, forecast & reorder",
+    "Receiving, issues & transfers",
+    "Stock counts & adjustments",
+    "Approvals",
+    "Spending & supplier analytics",
+  ],
+  waterworks: [
+    "Consumers, meters & new connections",
+    "Meter reading & review",
+    "Billing, adjustments & disputes",
+    "Cashier counter & payments",
+    "Collections & disconnections",
+    "Approvals",
+    "Reports & analytics",
+  ],
+  patrol: [
+    "Patrol rounds",
+    "Zone inspections & audits",
+    "Incident reports",
+    "Review of submitted reports",
+    "Reports",
+  ],
 };
 
 export const productName = (product: string): string =>
@@ -295,10 +337,15 @@ export const PLAN_SCREEN_LABEL = {
   TRIAL_UNTIL: "Trial until",
   TRIED: "Already tried",
   HELD: "Added",
+  ENDS: "Ends",
+  YOUR_PRODUCTS: "Your products",
+  MORE_PRODUCTS: "More products",
+  UNLIMITED_ADMINS: "Unlimited admin users",
+  UNLIMITED_STORAGE: "Unlimited file storage",
+  PAY_PLAN_TO_BUY: "You can buy or change products once your plan is paid.",
   ADDED_TO_TRIAL: "Added to your trial.",
   BUY_AFTER_PAID:
     "You can buy another product once your plan is paid. Trying one is free in the meantime.",
-  PAY_PLAN_FIRST: "Pay your plan on the Plans tab first.",
   NO_PRODUCTS: "There are no other products on sale for your account yet.",
   NO_BUNDLES: "There are no bundles on offer for your account yet.",
 } as const;
@@ -310,6 +357,10 @@ export const GROUP_LABEL = {
   INSTEAD_OF: "Instead of",
   SAVE: "Save",
   INCLUDES: "Includes",
+  INCLUDES_HINT: "Click an app to see its features.",
+  NO_FEATURES: "The features can't be shown right now.",
+  UNLIMITED_EMPLOYEES: "Unlimited active employees",
+  BUY_AFTER_PAID: "You can buy a bundle once your plan is paid.",
   ADD: "Add bundle",
   HELD: "You have this bundle",
   DUE_NOW: "Due now",
@@ -364,6 +415,7 @@ export const ADDON_LABEL = {
   KEEP_UNITS: "Keep them",
   COMPANIES_TITLE: "Company limit reached",
   BUY_COMPANIES: "Buy extra companies",
+  CONTACT_US: "Contact us to add a company",
   COMPANIES_ASK_OWNER:
     "Ask your company's owner or billing admin to buy extra companies.",
 } as const;

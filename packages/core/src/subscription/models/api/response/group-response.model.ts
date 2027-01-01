@@ -7,6 +7,9 @@ export interface GroupMemberResponse {
   product: string;
   monthlyPrice: number;
   annualPrice: number;
+  /** What the plan switches on, and its limits (-1 = unlimited). Missing from an older server. */
+  features?: Record<string, boolean>;
+  limits?: Record<string, number>;
 }
 
 /**

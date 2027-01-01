@@ -1,49 +1,41 @@
-import { Card } from "antd";
-import { RightOutlined } from "@ant-design/icons";
+import { Button, Card } from "antd";
 import { useNavigate } from "@tanstack/react-router";
-import { useAuthUser } from "@onepunch/core/auth/use-auth-user";
-import { useSubscriptionState } from "@onepunch/core/subscription/hooks/use-subscription-state";
-import { ADMIN_NAV, canSeeNavItem } from "@/app/layouts/main-layout/navigation";
+import { useCommandPaletteStore } from "@/app/layouts/main-layout/command-palette/command-palette.store";
+import { useVisibleNav } from "@/app/layouts/main-layout/use-visible-nav";
 import { HOME_LABEL } from "../../constants/label.const";
+import { pickShortcuts } from "../../utils/pick-shortcuts";
 
-/** Every menu page this person may open (Home itself aside), as tiles. */
+/** A few pages this person is likely to want; the page search covers the rest. */
 export function QuickLinks() {
-  useAuthUser(); // re-check permissions when the session changes
   const navigate = useNavigate();
-  const { lockFor } = useSubscriptionState();
-
-  const links = ADMIN_NAV.flatMap((group) =>
-    group.items
-      .filter(
-        (item) =>
-          item.path !== "/" &&
-          canSeeNavItem(item, (feature) => !!lockFor([feature])),
-      )
-      .map((item) => ({ ...item, group: group.label })),
-  );
+  const groups = useVisibleNav();
+  const openSearch = useCommandPaletteStore((s) => s.setOpen);
+  const links = pickShortcuts(groups.flatMap((group) => group.items));
 
   return (
-    <Card title={HOME_LABEL.SHORTCUTS} size="small">
-      <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+    <Card
+      title={HOME_LABEL.SHORTCUTS}
+      size="small"
+      extra={
+        <Button type="link" onClick={() => openSearch(true)}>
+          {HOME_LABEL.ALL_PAGES}
+        </Button>
+      }
+    >
+      <div className="grid grid-cols-2 gap-2 md:grid-cols-3">
         {links.map((link) => (
           <button
             key={link.path}
             type="button"
             onClick={() => navigate({ to: link.path })}
-            className="group flex cursor-pointer items-center gap-3 rounded-lg border border-(--border-subtle) bg-transparent p-3 text-left transition-colors hover:border-(--primary) hover:bg-(--bg-hover)"
+            className="flex min-w-0 cursor-pointer items-center gap-2 rounded-lg border-0 bg-transparent p-2 text-left transition-colors hover:bg-(--bg-hover) md:gap-3 md:p-3"
           >
-            <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-(--primary-soft) text-(--primary)">
+            <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-(--primary-soft) text-(--primary)">
               {link.icon}
             </span>
-            <span className="min-w-0 flex-1">
-              <span className="block truncate text-sm font-medium text-(--text-heading)">
-                {link.label}
-              </span>
-              <span className="block truncate text-xs text-(--text-muted)">
-                {link.group}
-              </span>
+            <span className="min-w-0 truncate text-sm font-medium text-(--text-heading)">
+              {link.label}
             </span>
-            <RightOutlined className="text-xs text-(--text-muted) transition-transform group-hover:translate-x-0.5 group-hover:text-(--primary)" />
           </button>
         ))}
       </div>

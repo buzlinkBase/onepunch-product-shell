@@ -1,20 +1,13 @@
 import { useEffect, useMemo, useState } from "react";
 import { Menu, Tooltip, type MenuProps } from "antd";
-import { SettingOutlined } from "@ant-design/icons";
+import { SearchOutlined, SettingOutlined } from "@ant-design/icons";
 import { Outlet, useNavigate, useRouterState } from "@tanstack/react-router";
 import { authApi } from "@onepunch/core/auth/api/auth.api";
 import { authStorage } from "@onepunch/core/auth/auth-storage";
 import { stopImpersonation } from "@onepunch/core/auth/impersonation";
-import { useAuthUser } from "@onepunch/core/auth/use-auth-user";
 import { useApplyCompanyBrand } from "@onepunch/core/company/use-apply-company-brand";
 import { useTenantHub } from "@onepunch/core/signalr/use-tenant-hub";
-import { useSubscriptionState } from "@onepunch/core/subscription/hooks/use-subscription-state";
-import { usePlanRestrictionStore } from "@onepunch/core/stores/plan-restriction.store";
-import {
-  LIMIT_KEYS,
-  SUBSCRIPTION_PROBLEM_TYPES,
-  UNLIMITED,
-} from "@onepunch/core/constants/entitlement-keys.const";
+import { useNewCompanyCheck } from "@onepunch/core/subscription/hooks/use-company-allowance";
 import { AppShell } from "@onepunch/ui/app-shell/app-shell";
 import { CompanySwitcher } from "@onepunch/ui/app-shell/company-switcher";
 import { ThemeToggle } from "@onepunch/ui/app-shell/theme-toggle";
@@ -26,14 +19,11 @@ import { StorageBanner } from "@onepunch/ui/subscription/components/storage-bann
 import { PlanRestrictionModal } from "@onepunch/ui/subscription/components/plan-restriction-modal";
 import { TermsAcceptanceGate } from "@onepunch/ui/legal/components/terms-acceptance-gate";
 import { ContextHelp } from "@/app/modules/help/components/context-help/context-help";
-import {
-  ADMIN_NAV,
-  COMPANY_PATH,
-  canSeeNavItem,
-  findNavGroup,
-  findNavItem,
-} from "./navigation";
+import { CommandPalette } from "./command-palette/command-palette";
+import { useCommandPaletteStore } from "./command-palette/command-palette.store";
+import { COMPANY_PATH, findNavGroup, findNavItem } from "./navigation";
 import { TENANT_HUB_OPTIONS } from "./tenant-hub-options";
+import { useVisibleNav } from "./use-visible-nav";
 
 /** How long sign-out waits for the server to revoke the shared sign-in before leaving anyway. */
 const LOGOUT_REVOKE_WAIT_MS = 1500;
@@ -43,55 +33,32 @@ type MenuItem = Required<MenuProps>["items"][number];
 /** The Admin app's frame: the same side menu and header as every One Punch app. */
 export function MainLayout() {
   const navigate = useNavigate();
-  const user = useAuthUser();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   useTenantHub(TENANT_HUB_OPTIONS);
   // The company's brand color and badge, set on the Company page, for every app.
   useApplyCompanyBrand();
-  const { lockFor, snapshot } = useSubscriptionState();
-  const showRestriction = usePlanRestrictionStore((s) => s.show);
+  const visibleNav = useVisibleNav();
+  const openSearch = useCommandPaletteStore((s) => s.setOpen);
+  const mayCreateCompany = useNewCompanyCheck();
 
-  // One company is included; more are the Extra companies add-on. Say so before the form, not after filling it in
-  // (the server refuses too). The limit is known here only when the current company is one this user owns.
-  const handleNewCompany = () => {
-    const max = snapshot?.limits[LIMIT_KEYS.COMPANIES_MAX] ?? UNLIMITED;
-    const tenants = user?.tenants ?? [];
-    const ownsCurrent = tenants.some(
-      (t) => t.tenantId === user?.tenantId && t.roles.includes("Owner"),
-    );
-    const owned = tenants.filter((t) => t.roles.includes("Owner")).length;
-    if (!ownsCurrent || max === UNLIMITED || owned < max) {
-      navigate({ to: "/create-tenant" });
-      return;
-    }
-    showRestriction({
-      type: SUBSCRIPTION_PROBLEM_TYPES.PLAN_LIMIT_REACHED,
-      detail: `Your account includes ${max} ${max === 1 ? "company" : "companies"}. Buy extra companies on the Billing page to add another.`,
-      limit: LIMIT_KEYS.COMPANIES_MAX,
-      max,
-      used: owned,
-    });
+  // Say so before the form, not after filling it in (the server refuses too).
+  const handleNewCompany = async () => {
+    if (await mayCreateCompany()) void navigate({ to: "/create-tenant" });
   };
 
-  // The same menu as HRIS: top-level pages first, then collapsible groups. Re-evaluated when the
-  // session changes (roles pushed by the hub re-mint the token).
+  // The same menu as HRIS: top-level pages first, then collapsible groups.
   const menuItems = useMemo<MenuProps["items"]>(
     () =>
-      ADMIN_NAV.flatMap((group): MenuItem[] => {
-        const pages = group.items
-          .filter((item) =>
-            canSeeNavItem(item, (feature) => !!lockFor([feature])),
-          )
-          .map((item) => ({
-            key: item.path,
-            icon: item.icon,
-            label: (
-              <span className="block overflow-hidden text-ellipsis">
-                {item.label}
-              </span>
-            ),
-          }));
-        if (pages.length === 0) return [];
+      visibleNav.flatMap((group): MenuItem[] => {
+        const pages = group.items.map((item) => ({
+          key: item.path,
+          icon: item.icon,
+          label: (
+            <span className="block overflow-hidden text-ellipsis">
+              {item.label}
+            </span>
+          ),
+        }));
         if (group.flat) return pages;
         return [
           {
@@ -102,8 +69,7 @@ export function MainLayout() {
           },
         ];
       }),
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- user: re-filter on session change
-    [user, lockFor],
+    [visibleNav],
   );
 
   const current = findNavItem(pathname);
@@ -170,9 +136,27 @@ export function MainLayout() {
       crumbs={crumbs}
       headerActions={
         <>
+          <button
+            type="button"
+            className="header-search"
+            aria-label="Search pages"
+            onClick={() => openSearch(true)}
+          >
+            <SearchOutlined />
+            <span>Search…</span>
+            <kbd>Ctrl K</kbd>
+          </button>
+          <button
+            type="button"
+            className="header-collapse-trigger header-search-icon"
+            aria-label="Search pages"
+            onClick={() => openSearch(true)}
+          >
+            <SearchOutlined />
+          </button>
           <ContextHelp />
           <AppSwitcher current="admin" />
-          <CompanySwitcher onNewCompany={handleNewCompany} />
+          <CompanySwitcher onNewCompany={() => void handleNewCompany()} />
           <ThemeToggle />
           {/* Company is Admin's settings page, open to everyone signed in. On a phone the menu is the way in. */}
           <Tooltip title="Company settings">
@@ -197,6 +181,7 @@ export function MainLayout() {
       onSignOut={signOut}
     >
       <Outlet />
+      <CommandPalette groups={visibleNav} />
       <PlanRestrictionModal />
       <TermsAcceptanceGate />
     </AppShell>

@@ -16,7 +16,9 @@ import {
   LIMIT_LABELS,
   STORAGE_LABEL,
 } from "@onepunch/core/subscription/constants/label.const";
+import { useCompanyAllowance } from "@onepunch/core/subscription/hooks/use-company-allowance";
 import { useSubscriptionState } from "@onepunch/core/subscription/hooks/use-subscription-state";
+import { SupportContact } from "../../../components/support-contact/support-contact";
 import { lapsedPaidPlan } from "../../utils/trial-schedule";
 
 const { Paragraph, Text } = Typography;
@@ -37,6 +39,13 @@ export function PlanRestrictionModal() {
   const clear = usePlanRestrictionStore((s) => s.clear);
   const { canViewBilling, snapshot } = useSubscriptionState();
   const isReadOnly = restriction?.type === SUBSCRIPTION_PROBLEM_TYPES.READ_ONLY;
+  // Another company isn't a bigger plan: it is the Extra companies add-on while that is on sale to the account, and
+  // otherwise something to ask us for.
+  const isCompanies =
+    restriction?.type === SUBSCRIPTION_PROBLEM_TYPES.PLAN_LIMIT_REACHED &&
+    restriction.limit === LIMIT_KEYS.COMPANIES_MAX;
+  const { data: allowance } = useCompanyAllowance(isCompanies);
+  const mustContactUs = isCompanies && !allowance?.canBuyExtra;
   const payToRestore = !!snapshot && lapsedPaidPlan(snapshot);
 
   // Being read-only isn't an error the user can fix on the spot, and every refused save would
@@ -81,10 +90,7 @@ export function PlanRestrictionModal() {
   const isStorage =
     restriction.type === SUBSCRIPTION_PROBLEM_TYPES.PLAN_LIMIT_REACHED &&
     restriction.limit === LIMIT_KEYS.STORAGE_MAX_MB;
-  // Another company isn't a bigger plan either: every plan includes one, and more are the Extra companies add-on on Billing.
-  const isCompanies =
-    restriction.type === SUBSCRIPTION_PROBLEM_TYPES.PLAN_LIMIT_REACHED &&
-    restriction.limit === LIMIT_KEYS.COMPANIES_MAX;
+
   const goToPlans = () => {
     clear();
     if (isCompanies) {
@@ -113,7 +119,7 @@ export function PlanRestrictionModal() {
         <Button key="close" onClick={clear}>
           Close
         </Button>,
-        canViewBilling && (
+        canViewBilling && !mustContactUs && (
           <Button key="plans" type="primary" onClick={goToPlans}>
             {isStorage
               ? STORAGE_LABEL.UPGRADE
@@ -126,7 +132,10 @@ export function PlanRestrictionModal() {
     >
       {what && <Text strong>{what}</Text>}
       <Paragraph className="mt-2 mb-0">{restriction.detail}</Paragraph>
-      {!canViewBilling && (
+      {mustContactUs && (
+        <SupportContact className="mt-4" title={ADDON_LABEL.CONTACT_US} />
+      )}
+      {!canViewBilling && !mustContactUs && (
         <Paragraph type="secondary" className="mt-3 mb-0">
           {isCompanies
             ? ADDON_LABEL.COMPANIES_ASK_OWNER

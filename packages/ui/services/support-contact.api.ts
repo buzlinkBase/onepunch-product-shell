@@ -12,6 +12,7 @@ export const supportContactApi = {
   get(): Promise<SupportContactResponse> {
     return httpClient.getUnwrapped<SupportContactResponse>(ENDPOINT, {
       _skipErrorNotification: true,
+      _anonymous: true,
     });
   },
 };

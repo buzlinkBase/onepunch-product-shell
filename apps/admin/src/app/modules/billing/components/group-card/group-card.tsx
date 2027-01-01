@@ -1,6 +1,6 @@
-import { Card, Tag } from "antd";
+import { Card, Collapse, Tag } from "antd";
 import { Button } from "@onepunch/ui/components/button/button";
-import { CheckCircleFilled } from "@ant-design/icons";
+import { CheckCircleFilled, CheckOutlined } from "@ant-design/icons";
 import {
   BILLING_LABEL,
   GROUP_LABEL,
@@ -10,12 +10,18 @@ import type {
   AccountGroupResponse,
   GroupMemberResponse,
 } from "@onepunch/core/subscription/models/api/response/group-response.model";
-import type { BillingCycle } from "@onepunch/core/subscription/models/api/response/subscription-response.model";
+import type {
+  BillingCycle,
+  PlanResponse,
+} from "@onepunch/core/subscription/models/api/response/subscription-response.model";
 import { formatMoney } from "@onepunch/core/subscription/utils/format";
+import { featuresOf } from "./member-features";
 
 interface GroupCardProps {
   group: AccountGroupResponse;
   cycle: BillingCycle;
+  /** The plans the other tabs list, to describe a member the API sent without its features. */
+  knownPlans: PlanResponse[];
   canBuy: boolean;
   onAdd: (group: AccountGroupResponse) => void;
 }
@@ -23,11 +29,36 @@ interface GroupCardProps {
 const priceOf = (member: GroupMemberResponse, cycle: BillingCycle) =>
   cycle === "Annual" ? member.annualPrice : member.monthlyPrice;
 
+function MemberFeatures({ features }: { features: string[] }) {
+  if (features.length === 0)
+    return (
+      <span className="text-(--ant-color-text-secondary)">
+        {GROUP_LABEL.NO_FEATURES}
+      </span>
+    );
+  return (
+    <ul className="m-0 flex list-none flex-col gap-1.5 p-0 text-sm">
+      {features.map((feature) => (
+        <li key={feature} className="flex items-start gap-2">
+          <CheckOutlined className="mt-1 text-xs text-(--ant-color-primary)!" />
+          <span>{feature}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 /**
  * One bundle: the plans it includes, its price, and what the same plans cost apart. The bundle is billed
  * as a single line, so the saving is the difference between that line and the plans bought one by one.
  */
-export function GroupCard({ group, cycle, canBuy, onAdd }: GroupCardProps) {
+export function GroupCard({
+  group,
+  cycle,
+  knownPlans,
+  canBuy,
+  onAdd,
+}: GroupCardProps) {
   const annual = cycle === "Annual";
   const price = annual ? group.annualPrice : group.monthlyPrice;
   const apart = annual ? group.annualSum : group.monthlySum;
@@ -54,9 +85,11 @@ export function GroupCard({ group, cycle, canBuy, onAdd }: GroupCardProps) {
               </Tag>
             )}
           </div>
-          <p className="mt-1 mb-0 min-h-10 text-sm text-(--ant-color-text-secondary)">
-            {group.description}
-          </p>
+          {group.description && (
+            <p className="mt-1 mb-0 text-sm text-(--ant-color-text-secondary)">
+              {group.description}
+            </p>
+          )}
         </div>
 
         <div className="flex min-h-12 flex-wrap items-baseline gap-x-1 gap-y-1">
@@ -104,18 +137,24 @@ export function GroupCard({ group, cycle, canBuy, onAdd }: GroupCardProps) {
         )}
 
         <div>
-          <div className="mb-2 text-sm font-semibold">
-            {GROUP_LABEL.INCLUDES}
+          <div className="mb-2 flex flex-wrap items-baseline justify-between gap-x-2">
+            <span className="text-sm font-semibold">
+              {GROUP_LABEL.INCLUDES}
+            </span>
+            <span className="text-xs text-(--ant-color-text-secondary)">
+              {GROUP_LABEL.INCLUDES_HINT}
+            </span>
           </div>
-          <ul className="m-0 flex list-none flex-col gap-2 rounded-lg bg-(--ant-color-fill-quaternary) p-4 text-sm">
-            {group.members.map((member) => (
-              <li
-                key={member.planCode}
-                className="flex items-start justify-between gap-2"
-              >
+          <Collapse
+            bordered={false}
+            size="small"
+            expandIconPlacement="end"
+            items={group.members.map((member) => ({
+              key: member.planCode,
+              label: (
                 <span className="flex items-start gap-2">
                   <CheckCircleFilled className="mt-0.5 text-base text-(--ant-color-primary)!" />
-                  <span>
+                  <span className="min-w-0 flex-1">
                     <span className="font-semibold">
                       {productName(member.product)}
                     </span>
@@ -124,13 +163,21 @@ export function GroupCard({ group, cycle, canBuy, onAdd }: GroupCardProps) {
                       — {member.planName}
                     </span>
                   </span>
+                  <span className="whitespace-nowrap text-(--ant-color-text-secondary)">
+                    {formatMoney(priceOf(member, cycle), group.currency)}
+                  </span>
                 </span>
-                <span className="whitespace-nowrap text-(--ant-color-text-secondary)">
-                  {formatMoney(priceOf(member, cycle), group.currency)}
-                </span>
-              </li>
-            ))}
-          </ul>
+              ),
+              children: (
+                <MemberFeatures
+                  features={featuresOf(
+                    member,
+                    knownPlans.find((p) => p.code === member.planCode),
+                  )}
+                />
+              ),
+            }))}
+          />
         </div>
       </div>
     </Card>
