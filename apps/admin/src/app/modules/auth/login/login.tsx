@@ -19,6 +19,7 @@ import {
   useGoogleLoginMutation,
   useLoginMutation,
 } from "@onepunch/core/auth/hooks/use-auth-mutations";
+import { useSignUpPolicy } from "@onepunch/core/auth/hooks/use-sign-up-policy";
 import { getNotify } from "@onepunch/core/utils/notify";
 import { authStorage } from "@onepunch/core/auth/auth-storage";
 import { authErrorMessage } from "@onepunch/core/auth/auth-error-message";
@@ -60,6 +61,7 @@ const GoogleIcon = () => (
 export default function Login() {
   const navigate = useNavigate();
   const [googleLoggingIn, setGoogleLoggingIn] = useState(false);
+  const { data: signUpPolicy } = useSignUpPolicy();
   const { mutateAsync: login } = useLoginMutation();
   const { mutateAsync: loginWithGoogle } = useGoogleLoginMutation();
   const { mutateAsync: acceptInvitation } =
@@ -279,10 +281,12 @@ export default function Login() {
         </Button>
       </Form>
 
-      <div className="text-center mt-4">
-        <Text type="secondary">Don't have an account? </Text>
-        <Link to="/register">Create account</Link>
-      </div>
+      {signUpPolicy?.open && (
+        <div className="text-center mt-4">
+          <Text type="secondary">Don't have an account? </Text>
+          <Link to="/register">Create account</Link>
+        </div>
+      )}
     </Card>
   );
 }

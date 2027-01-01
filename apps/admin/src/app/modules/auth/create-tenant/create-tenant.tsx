@@ -1,8 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import {
-  Alert,
   Card,
-  Checkbox,
   Collapse,
   Form,
   Input,
@@ -13,8 +11,15 @@ import {
 import { Button } from "@onepunch/ui/components/button/button";
 import { ArrowLeftOutlined, BankOutlined } from "@ant-design/icons";
 import { useNavigate } from "@tanstack/react-router";
-import { useForm, useWatch, Controller } from "react-hook-form";
+import {
+  useForm,
+  useWatch,
+  Controller,
+  type FieldErrors,
+} from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { CompanyAllowanceGate } from "./components/company-allowance-gate";
+import { ProductPicker } from "./components/product-picker";
 import {
   createTenantFormSchema,
   type CreateTenantFormValues,
@@ -39,12 +44,7 @@ import { pendingTermsAcceptance } from "@onepunch/ui/legal/utils/pending-accepta
 import { tenantHub } from "@onepunch/core/signalr/tenant-hub.connection";
 import { TENANT_FAILED_STATUSES } from "@onepunch/core/signalr/tenant-hub.types";
 import type { CreateTenantRequest } from "@onepunch/core/auth/models/request/create-tenant-request.model";
-import {
-  ADDITIVE_OT_ND_CALCULATION_METHOD,
-  COMPANY_POLICY_LABEL,
-  DEFAULT_OT_ND_CALCULATION_METHOD,
-  OT_ND_CALCULATION_METHOD_OPTIONS,
-} from "@/app/modules/setup/company-policy/constants/label.const";
+import { COMPANY_POLICY_LABEL } from "@/app/modules/setup/company-policy/constants/label.const";
 import type { TenantSummary } from "@onepunch/core/auth/models/response/tenant-summary.model";
 import {
   BusinessProfileFields,
@@ -73,7 +73,6 @@ type OptionalFieldName = Exclude<
   keyof CreateTenantFormValues,
   | "tenantName"
   | "agreeToTerms"
-  | "otNdCalculationMethod"
   | "products"
   | (typeof CLASSIFICATION_FIELDS)[number]
 >;
@@ -151,14 +150,25 @@ const toRequest = (
   if (request.acquisitionSource !== ACQUISITION_OTHER_SOURCE) {
     delete request.acquisitionSourceOther;
   }
-  // The default (Compounded) is what the company gets anyway.
-  if (values.otNdCalculationMethod !== DEFAULT_OT_ND_CALCULATION_METHOD) {
-    request.otNdCalculationMethod = values.otNdCalculationMethod;
-  }
   return request;
 };
 
 export default function CreateTenant() {
+  return (
+    <CompanyAllowanceGate>
+      {(allowance) => (
+        <CreateTenantForm picked={allowance?.products ?? undefined} />
+      )}
+    </CompanyAllowanceGate>
+  );
+}
+
+interface CreateTenantFormProps {
+  /** The apps One Punch picked for the first company (API codes): shown, and can't be changed. */
+  picked?: string[];
+}
+
+function CreateTenantForm({ picked }: CreateTenantFormProps) {
   const navigate = useNavigate();
   // A tenant stuck in "Provisioning" isn't a dashboard the user can actually go back to yet --
   // only count tenants that have actually finished setup, so a dormant/in-flight request left
@@ -170,6 +180,7 @@ export default function CreateTenant() {
     .filter((t) => t.state !== "Provisioning");
   const hasExistingTenants = usableTenants.length > 0;
   const [provisioning, setProvisioning] = useState(false);
+  const [openSections, setOpenSections] = useState<string[]>([]);
   const { mutateAsync: createTenant } = useCreateTenantMutation();
   const fetchCreationStatus = useFetchTenantCreationStatus();
   const { data: terms } = usePublishedTerms();
@@ -187,7 +198,6 @@ export default function CreateTenant() {
       industryCode: "",
       subIndustryCode: "",
       agreeToTerms: false,
-      otNdCalculationMethod: DEFAULT_OT_ND_CALCULATION_METHOD,
       products: ["hrms"],
     },
   });
@@ -202,10 +212,8 @@ export default function CreateTenant() {
       setValue("products", [entryProduct]);
     }
   }, [entryProduct, onSale, setValue]);
-  const otNdCalculationMethod = useWatch({
-    control,
-    name: "otNdCalculationMethod",
-  });
+  const chosen = useWatch({ control, name: "products" });
+  const products = picked ?? chosen;
   const [
     industryCode,
     subIndustryCode,
@@ -310,6 +318,17 @@ export default function CreateTenant() {
     }
   }, [navigate, waitAndFinalize]);
 
+  // A closed section would hide its error.
+  const openSectionsWithErrors = (
+    invalid: FieldErrors<CreateTenantFormValues>,
+  ) =>
+    setOpenSections((open) => [
+      ...open,
+      ...OPTIONAL_SECTIONS.filter(
+        (s) => !open.includes(s.key) && s.fields.some((f) => invalid[f.name]),
+      ).map((s) => s.key),
+    ]);
+
   const onSubmit = async (values: CreateTenantFormValues) => {
     try {
       // Recorded against the company on the first screen after setup (TermsAcceptanceGate).
@@ -317,7 +336,10 @@ export default function CreateTenant() {
       // Sent whenever the first company has a product to choose, even a single one: the entry product must reach
       // the API, which otherwise falls back to HRIS.
       const result = await createTenant(
-        toRequest(values, !hasExistingTenants && productChoices.length > 0),
+        toRequest(
+          { ...values, products },
+          !hasExistingTenants && productChoices.length > 0,
+        ),
       );
       clearEntryProduct();
       const claims = authStorage.getTenantClaims(result.accessToken);
@@ -386,22 +408,14 @@ export default function CreateTenant() {
 
   const sectionItems = OPTIONAL_SECTIONS.map((section) => ({
     key: section.key,
-    label: (
-      <span>
-        {section.title} <Text type="secondary">(Optional)</Text>
-      </span>
-    ),
+    label: section.title,
     forceRender: true,
     children: (
       <div className="grid grid-cols-1 gap-x-4 sm:grid-cols-2">
         {section.fields.map((f) => (
           <Form.Item
             key={f.name}
-            label={
-              <span>
-                {f.label} <Text type="secondary">(Optional)</Text>
-              </span>
-            }
+            label={f.label}
             validateStatus={errors[f.name] ? "error" : ""}
             help={errors[f.name]?.message}
             className={f.wide ? "sm:col-span-2" : undefined}
@@ -426,12 +440,7 @@ export default function CreateTenant() {
 
   const classificationItem = {
     key: "classification",
-    label: (
-      <span>
-        {CLASSIFICATION_LABEL.SECTION_CLASSIFICATION}{" "}
-        <Text type="secondary">(Optional)</Text>
-      </span>
-    ),
+    label: CLASSIFICATION_LABEL.SECTION_CLASSIFICATION,
     forceRender: true,
     children: (
       <div className="grid grid-cols-1 gap-x-4 sm:grid-cols-2">
@@ -484,61 +493,20 @@ export default function CreateTenant() {
     ),
   };
 
-  const payrollPolicyItem = {
-    key: "payrollPolicy",
-    label: (
-      <span>
-        Payroll policy <Text type="secondary">(Optional)</Text>
-      </span>
-    ),
-    forceRender: true,
-    children: (
-      <div className="grid grid-cols-1 gap-x-4">
-        <Form.Item
-          label={L.OT_ND_CALCULATION_METHOD}
-          tooltip="Compounded is the DOLE standard. You can change this later in Company Settings."
-        >
-          <Controller
-            name="otNdCalculationMethod"
-            control={control}
-            render={({ field }) => (
-              <Select
-                {...field}
-                disabled={provisioning}
-                options={OT_ND_CALCULATION_METHOD_OPTIONS}
-              />
-            )}
-          />
-        </Form.Item>
-        {otNdCalculationMethod === ADDITIVE_OT_ND_CALCULATION_METHOD && (
-          <Alert
-            type="warning"
-            showIcon
-            className="mb-3"
-            message={L.ADDITIVE_WARNING}
-          />
-        )}
-      </div>
-    ),
-  };
-
   return (
-    <Card className="auth-card login-card border-0">
+    <Card className="auth-card auth-card-wide login-card border-0">
       {hasExistingTenants && (
         <Button
           type="text"
           icon={<ArrowLeftOutlined />}
           onClick={() => navigate({ to: "/dashboard" })}
-          style={{ marginBottom: 12, padding: 0, color: "#6b7280" }}
+          className="mb-3"
         >
           Back to dashboard
         </Button>
       )}
       <div className="login-header">
-        <div
-          className="login-icon-placeholder"
-          aria-label="App icon placeholder"
-        >
+        <div className="login-icon-placeholder" aria-hidden>
           <BankOutlined />
         </div>
         <Title level={3} className="login-title">
@@ -546,24 +514,21 @@ export default function CreateTenant() {
         </Title>
         <Text className="login-subtitle">
           {provisioning
-            ? "Setting up your company — this only takes a moment."
-            : hasExistingTenants
-              ? "Set up a new company to manage a separate organization."
-              : "You don't have an organization yet. Create one to get started."}
+            ? "Setting up your company. This only takes a moment."
+            : "Only the name and industry are needed to start."}
         </Text>
       </div>
 
-      <Form layout="vertical" onFinish={handleSubmit(onSubmit)}>
+      <Form
+        layout="vertical"
+        onFinish={handleSubmit(onSubmit, openSectionsWithErrors)}
+      >
         <Form.Item
-          label={
-            <span>
-              Company Name <Text type="secondary">(Required)</Text>
-            </span>
-          }
+          label="Company name"
+          htmlFor="tenantName"
           required
           validateStatus={errors.tenantName ? "error" : ""}
           help={errors.tenantName?.message}
-          className="login-form-item"
         >
           <Controller
             name="tenantName"
@@ -571,8 +536,10 @@ export default function CreateTenant() {
             render={({ field }) => (
               <Input
                 {...field}
+                id="tenantName"
                 placeholder="Enter company name"
                 size="large"
+                autoFocus
                 disabled={provisioning}
               />
             )}
@@ -597,44 +564,37 @@ export default function CreateTenant() {
           />
         </div>
 
-        {productChoices.length > 1 && (
-          <Form.Item
-            label="Products to try"
-            validateStatus={errors.products ? "error" : ""}
-            help={
-              errors.products?.message ??
-              "You can add or remove products later from Billing."
+        {(productChoices.length > 1 ||
+          (picked && productChoices.length > 0)) && (
+          <ProductPicker
+            choices={productChoices}
+            value={products}
+            onChange={(next) =>
+              setValue("products", next, { shouldValidate: true })
             }
-            className="login-form-item"
-          >
-            <Controller
-              name="products"
-              control={control}
-              render={({ field }) => (
-                <Checkbox.Group
-                  value={field.value}
-                  onChange={field.onChange}
-                  disabled={provisioning}
-                  options={productChoices.map((p) => ({
-                    value: productCode(p),
-                    label: p.name,
-                  }))}
-                />
-              )}
-            />
-          </Form.Item>
+            locked={!!picked}
+            disabled={provisioning}
+            error={errors.products?.message}
+          />
         )}
 
-        <Collapse
-          ghost
-          className="mb-4"
-          items={[
-            ...sectionItems.slice(0, 1),
-            classificationItem,
-            ...sectionItems.slice(1),
-            payrollPolicyItem,
-          ]}
-        />
+        <div className="mb-6 pt-6">
+          <Text strong>More details</Text>
+          <Text type="secondary" className="mb-2 block text-xs">
+            Optional. You can add these later in Company.
+          </Text>
+          <Collapse
+            size="small"
+            expandIconPlacement="end"
+            activeKey={openSections}
+            onChange={(keys) => setOpenSections([keys].flat())}
+            items={[
+              ...sectionItems.slice(0, 1),
+              classificationItem,
+              ...sectionItems.slice(1),
+            ]}
+          />
+        </div>
 
         {termsLive && (
           <Controller
@@ -660,11 +620,7 @@ export default function CreateTenant() {
             block
             size="large"
           >
-            {provisioning
-              ? "Setting up company…"
-              : hasExistingTenants
-                ? "Create Company"
-                : "Create Company"}
+            {provisioning ? "Setting up company…" : "Create Company"}
           </Button>
         </Form.Item>
       </Form>

@@ -10,9 +10,10 @@ export function useMyProducts(): Product[] {
     roles: user?.roles ?? [],
     permissions: user?.permissions ?? [],
   };
-  // Until the plan has loaded, offer no plan-limited app: `lockFor` locks nothing then, and an
-  // app the company doesn't have would show (and be clickable) for a moment.
-  return availableProducts((feature) => !!view && !lockFor([feature])).filter(
-    (product) => hasProductAccess(product, who),
-  );
+  // Until the plan is known, offer no plan-limited app: `lockFor` locks nothing while it loads, and
+  // a company still being set up is allowed everything, so apps it won't have would show.
+  const planKnown = !!view && view.entitlements.status !== "Provisioning";
+  return availableProducts(
+    (feature) => planKnown && !lockFor([feature]),
+  ).filter((product) => hasProductAccess(product, who));
 }

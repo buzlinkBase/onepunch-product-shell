@@ -19,10 +19,22 @@ import type { TenantStatusResponse } from "../models/response/tenant-status-resp
 import type { InvitationPreviewResponse } from "../models/response/invitation-preview-response.model";
 import type { AcceptInvitationByTokenRequest } from "../models/request/accept-invitation-by-token-request.model";
 import type { SendInvitationRequest } from "../models/request/send-invitation-request.model";
+import type {
+  AcceptOwnerInvitationRequest,
+  OwnerInvitationPreviewResponse,
+} from "../models/owner-invitation.model";
 
 const USERS_URL = buildApiUrl(PLATFORM_API_PREFIX.auth, "users");
 const TENANTS_URL = buildApiUrl(PLATFORM_API_PREFIX.auth, "workspace");
 const INVITATIONS_URL = buildApiUrl(PLATFORM_API_PREFIX.auth, "invitation");
+const OWNER_INVITATIONS_URL = buildApiUrl(
+  PLATFORM_API_PREFIX.auth,
+  "owner-invitations",
+);
+const SIGN_UP_POLICY_URL = buildApiUrl(
+  PLATFORM_API_PREFIX.tenants,
+  "support/sign-up",
+);
 const TENANT_REQUEST_URL = buildApiUrl(
   PLATFORM_API_PREFIX.auth,
   "tenantrequest",
@@ -84,14 +96,16 @@ export const authApi = {
       { _skipErrorNotification: true },
     );
   },
+  /** `invitationToken`: the staff or owner invitation the person came from, which lets them in while sign-up is closed. */
   signUpWithGoogle(
     code: string,
     termsVersion?: number,
+    invitationToken?: string,
   ): Promise<LoginResponse> {
     return httpClient.postUnwrapped<LoginResponse>(
       `${USERS_URL}/signup-google-callback`,
-      { code, termsVersion },
-      { _skipErrorNotification: true },
+      { code, termsVersion, invitationToken },
+      { _skipErrorNotification: true, _anonymous: true },
     );
   },
   selectTenant(tenantId: string): Promise<LoginResponse> {
@@ -158,7 +172,7 @@ export const authApi = {
   getInvitationPreview(token: string): Promise<InvitationPreviewResponse> {
     return httpClient.getUnwrapped<InvitationPreviewResponse>(
       `${INVITATIONS_URL}/preview?token=${encodeURIComponent(token)}`,
-      { _skipErrorNotification: true },
+      { _skipErrorNotification: true, _anonymous: true },
     );
   },
   acceptInvitationByToken(
@@ -167,7 +181,38 @@ export const authApi = {
     return httpClient.postUnwrapped<LoginResponse>(
       `${INVITATIONS_URL}/accept-by-token`,
       data,
-      { _skipErrorNotification: true },
+      { _skipErrorNotification: true, _anonymous: true },
+    );
+  },
+  /** Anonymous: whether anyone may sign up, or only people we invite. */
+  getSignUpPolicy(): Promise<{ open: boolean }> {
+    return httpClient.getUnwrapped<{ open: boolean }>(SIGN_UP_POLICY_URL, {
+      _skipErrorNotification: true,
+    });
+  },
+  getOwnerInvitationPreview(
+    token: string,
+  ): Promise<OwnerInvitationPreviewResponse> {
+    return httpClient.getUnwrapped<OwnerInvitationPreviewResponse>(
+      `${OWNER_INVITATIONS_URL}/preview?token=${encodeURIComponent(token)}`,
+      { _skipErrorNotification: true, _anonymous: true },
+    );
+  },
+  acceptOwnerInvitation(
+    data: AcceptOwnerInvitationRequest,
+  ): Promise<LoginResponse> {
+    return httpClient.postUnwrapped<LoginResponse>(
+      `${OWNER_INVITATIONS_URL}/accept`,
+      data,
+      { _skipErrorNotification: true, _anonymous: true },
+    );
+  },
+  /** For someone who already has an account: adds the invitation's companies to it. */
+  claimOwnerInvitation(token: string): Promise<void> {
+    return httpClient.postUnwrapped<void>(
+      `${OWNER_INVITATIONS_URL}/claim`,
+      { token },
+      { _skipErrorNotification: true, _anonymous: true },
     );
   },
   sendInvitation(data: SendInvitationRequest): Promise<void> {

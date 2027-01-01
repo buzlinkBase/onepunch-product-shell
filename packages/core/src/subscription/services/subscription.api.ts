@@ -1,6 +1,7 @@
 import httpClient from "../../http/http-client";
 import { PLATFORM_API_PREFIX, buildApiUrl } from "../../http/api-url.util";
 import type { PlanChangeRequest } from "../models/api/request/plan-change-request.model";
+import type { CompanyAllowanceResponse } from "../models/api/response/company-allowance-response.model";
 import type {
   GroupRequest,
   ProductPlanRequest,
@@ -53,6 +54,13 @@ import type {
 const ENDPOINT = buildApiUrl(PLATFORM_API_PREFIX.tenants, "subscriptions");
 
 export const subscriptionApi = {
+  /** How many companies the signed-in person may own -- works before they have any. */
+  getCompanyAllowance(): Promise<CompanyAllowanceResponse> {
+    return httpClient.getUnwrapped<CompanyAllowanceResponse>(
+      `${ENDPOINT}/company-allowance`,
+      { _skipErrorNotification: true },
+    );
+  },
   /** What the current company may use -- every member can read this. */
   getEntitlements(): Promise<EntitlementsResponse> {
     return httpClient.getUnwrapped<EntitlementsResponse>(

@@ -7,17 +7,13 @@ import { WelcomeBanner } from "./components/welcome-banner/welcome-banner";
 /** The Admin app's landing page: who you are, the company at a glance, and where to go next. */
 export default function Home() {
   return (
-    <div className="mx-auto flex max-w-7xl flex-col gap-4">
+    <div className="mx-auto flex max-w-7xl flex-col gap-6">
       <WelcomeBanner />
       <StatTiles />
-      <div className="grid gap-4 lg:grid-cols-3">
-        <div className="flex min-w-0 flex-col gap-4 lg:col-span-2">
-          <QuickLinks />
-        </div>
-        <div className="flex min-w-0 flex-col gap-4">
-          <PlanCard />
-          <CompanyProfileCard />
-        </div>
+      <QuickLinks />
+      <div className="grid gap-6 lg:grid-cols-2">
+        <PlanCard />
+        <CompanyProfileCard />
       </div>
     </div>
   );

@@ -30,6 +30,8 @@ Form with Zod, Axios, SignalR and Vitest.
 - No inline `style` props.
 - Every navigation entry and group heading has an icon, in every product.
 - User-facing text says "company", never "tenant".
+- Sections of a setup, settings or record page use `SectionNav` / `SectionTabs`, never a row of antd
+  `Tabs`. Plain tabs are only for switching views over one list or report (Pending / Processed).
 - Date ranges use `MobileRangePicker`.
 - antd's `Button` is replaced by `components/button/button`.
 - Write code that passes `pnpm typecheck`, `pnpm lint` and `pnpm format:check`. Tests sit next to

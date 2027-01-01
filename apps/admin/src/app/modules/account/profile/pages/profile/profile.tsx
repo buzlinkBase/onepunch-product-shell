@@ -25,7 +25,7 @@ import {
   type SetPasswordFormValues,
 } from "../../models/forms/set-password-form.schema";
 import type { ApiResponse } from "@onepunch/core/types/api-response.model";
-import { SignatureCard } from "./signature-card";
+import { SignatureCard } from "@onepunch/ui/components/signature/signature-card";
 
 function extractErrorMessage(err: unknown, fallback: string): string {
   const errors =

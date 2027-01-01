@@ -17,6 +17,7 @@ export const USER_LABEL = {
 };
 
 export const USER_TAB_LABEL = {
+  GROUP: "User type",
   ALL: "All",
   EMPLOYEE: "Employees",
   CLIENT: "Clients",

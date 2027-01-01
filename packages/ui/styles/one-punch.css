@@ -416,7 +416,7 @@ body.impersonating .app-sider {
   border-color: var(--border-hover);
 }
 
-.header-search span {
+.header-search span:not(.anticon) {
   @apply min-w-0 flex-1 truncate text-left;
 }
 
@@ -859,6 +859,22 @@ textarea:-webkit-autofill:focus {
 
 .login-card > .ant-card-body {
   @apply p-6 sm:p-8;
+}
+
+/* An app to choose, as a card (Admin: creating a company). Outranks antd's checkbox styles. */
+.product-option.ant-checkbox-wrapper {
+  @apply m-0 flex w-full items-center rounded-lg p-3 transition-colors duration-150;
+  border: 1px solid var(--border-subtle);
+}
+.product-option.ant-checkbox-wrapper:not(.ant-checkbox-wrapper-disabled):hover {
+  border-color: var(--primary);
+}
+.product-option.ant-checkbox-wrapper.is-selected {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+}
+.product-option.ant-checkbox-wrapper.is-unavailable {
+  @apply opacity-50;
 }
 
 /* Shared image picker (shared/components/image-upload): the photo/logo with a camera overlay

@@ -68,6 +68,9 @@ const RECORD_ICONS: Record<RecordSlug, ReactNode> = {
   unit: <ColumnWidthOutlined />,
 };
 
+/** Also opened from the gear in the header. */
+export const COMPANY_PATH = "/company";
+
 /** The Admin app's menu, in order. Same permission codes as the pages had in HRIS. */
 export const ADMIN_NAV: AdminNavGroup[] = [
   {
@@ -75,7 +78,7 @@ export const ADMIN_NAV: AdminNavGroup[] = [
     flat: true,
     items: [
       { label: "Home", path: "/", icon: <HomeOutlined /> },
-      { label: "Company", path: "/company", icon: <BankOutlined /> },
+      { label: "Company", path: COMPANY_PATH, icon: <BankOutlined /> },
     ],
   },
   {
