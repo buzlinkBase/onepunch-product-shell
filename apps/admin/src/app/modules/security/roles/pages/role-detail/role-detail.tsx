@@ -9,10 +9,11 @@ import {
   Checkbox,
   Divider,
   Empty,
-  Segmented,
   Tooltip,
 } from "antd";
 import { Button } from "@onepunch/ui/components/button/button";
+import { SectionNav } from "@onepunch/ui/components/section-nav/section-nav";
+import { useIsMobile } from "@onepunch/ui/hooks/use-is-mobile";
 import { PageTitle } from "@/shared/components/page-title/page-title";
 import { InfoCircleOutlined } from "@ant-design/icons";
 import { useNavigate } from "@tanstack/react-router";
@@ -112,6 +113,7 @@ export default function RoleDetail() {
   const [syncedRoleId, setSyncedRoleId] = useState<string | undefined>();
   const [selectedProduct, setSelectedProduct] = useState<string | undefined>();
 
+  const isMobile = useIsMobile();
   const [search, setSearch] = useState("");
   const searching = search.trim() !== "";
   // The groups opened by hand, and those closed while searching (a search opens every match).
@@ -304,109 +306,122 @@ export default function RoleDetail() {
               placeholder={ROLE_LABEL.SEARCH_PERMISSIONS}
               aria-label={ROLE_LABEL.SEARCH_PERMISSIONS}
             />
-            {!searching && products.length > 1 && (
-              <Segmented
-                className="mb-4"
-                aria-label={ROLE_LABEL.SYSTEM}
-                value={activeProduct}
-                onChange={(value) => setSelectedProduct(String(value))}
-                options={products.map((product) => ({
-                  label: productLabel(product),
-                  value: product,
-                }))}
-              />
-            )}
-            {groups.size === 0 ? (
-              <Empty
-                description={
-                  searching
-                    ? "No permission matches your search"
-                    : "No permissions in the catalog"
-                }
-              />
-            ) : (
-              <Collapse
-                activeKey={
-                  searching
-                    ? [...groups.keys()].filter(
-                        (key) => !closedMatches.includes(key),
-                      )
-                    : openGroups
-                }
-                onChange={(keys) => {
-                  const open = [keys].flat().map(String);
-                  if (searching)
-                    setClosedMatches(
-                      [...groups.keys()].filter((key) => !open.includes(key)),
-                    );
-                  else setOpenGroups(open);
-                }}
-                items={[...groups.entries()].map(([module, byFeature]) => ({
-                  key: module,
-                  label: module,
-                  children: (
-                    <Space direction="vertical" style={{ width: "100%" }}>
-                      {[...byFeature.entries()].map(
-                        ([feature, featurePermissions]) => {
-                          const ids = featurePermissions.map((p) => p.id);
-                          const allChecked = ids.every((permId) =>
-                            checkedIds.includes(permId),
-                          );
-                          const someChecked = ids.some((permId) =>
-                            checkedIds.includes(permId),
-                          );
-                          return (
-                            <div key={feature}>
-                              <Checkbox
-                                checked={allChecked}
-                                indeterminate={someChecked && !allChecked}
-                                disabled={readOnly}
-                                onChange={(e) =>
-                                  toggleFeature(
-                                    featurePermissions,
-                                    e.target.checked,
-                                  )
-                                }
-                              >
-                                <WithHint hint={permissionHint(feature)}>
-                                  <Text strong>{feature}</Text>
-                                </WithHint>
-                              </Checkbox>
-                              <div className="pl-6">
-                                <Checkbox.Group
-                                  value={checkedIds}
-                                  disabled={readOnly}
-                                  onChange={(values) => {
-                                    const outsideThisFeature =
-                                      checkedIds.filter(
-                                        (permId) => !ids.includes(permId),
-                                      );
-                                    setCheckedIds([
-                                      ...outsideThisFeature,
-                                      ...(values as string[]),
-                                    ]);
-                                  }}
-                                  options={featurePermissions.map((p) => ({
-                                    label: (
-                                      <WithHint
-                                        hint={permissionHint(feature, p.action)}
-                                      >
-                                        {p.action}
-                                      </WithHint>
-                                    ),
-                                    value: p.id,
-                                  }))}
-                                />
-                              </div>
-                            </div>
-                          );
-                        },
-                      )}
-                    </Space>
-                  ),
-                }))}
-              />
-            )}
+            <div className="flex flex-col gap-4 md:flex-row md:items-start">
+              {!searching && products.length > 1 && activeProduct && (
+                <SectionNav
+                  groups={[
+                    {
+                      title: ROLE_LABEL.SYSTEM,
+                      items: products.map((product) => ({
+                        key: product,
+                        label: productLabel(product),
+                      })),
+                    },
+                  ]}
+                  active={activeProduct}
+                  onChange={setSelectedProduct}
+                  isMobile={isMobile}
+                />
+              )}
+              <div className="min-w-0 flex-1">
+                {groups.size === 0 ? (
+                  <Empty
+                    description={
+                      searching
+                        ? "No permission matches your search"
+                        : "No permissions in the catalog"
+                    }
+                  />
+                ) : (
+                  <Collapse
+                    activeKey={
+                      searching
+                        ? [...groups.keys()].filter(
+                            (key) => !closedMatches.includes(key),
+                          )
+                        : openGroups
+                    }
+                    onChange={(keys) => {
+                      const open = [keys].flat().map(String);
+                      if (searching)
+                        setClosedMatches(
+                          [...groups.keys()].filter(
+                            (key) => !open.includes(key),
+                          ),
+                        );
+                      else setOpenGroups(open);
+                    }}
+                    items={[...groups.entries()].map(([module, byFeature]) => ({
+                      key: module,
+                      label: module,
+                      children: (
+                        <Space direction="vertical" style={{ width: "100%" }}>
+                          {[...byFeature.entries()].map(
+                            ([feature, featurePermissions]) => {
+                              const ids = featurePermissions.map((p) => p.id);
+                              const allChecked = ids.every((permId) =>
+                                checkedIds.includes(permId),
+                              );
+                              const someChecked = ids.some((permId) =>
+                                checkedIds.includes(permId),
+                              );
+                              return (
+                                <div key={feature}>
+                                  <Checkbox
+                                    checked={allChecked}
+                                    indeterminate={someChecked && !allChecked}
+                                    disabled={readOnly}
+                                    onChange={(e) =>
+                                      toggleFeature(
+                                        featurePermissions,
+                                        e.target.checked,
+                                      )
+                                    }
+                                  >
+                                    <WithHint hint={permissionHint(feature)}>
+                                      <Text strong>{feature}</Text>
+                                    </WithHint>
+                                  </Checkbox>
+                                  <div className="pl-6">
+                                    <Checkbox.Group
+                                      value={checkedIds}
+                                      disabled={readOnly}
+                                      onChange={(values) => {
+                                        const outsideThisFeature =
+                                          checkedIds.filter(
+                                            (permId) => !ids.includes(permId),
+                                          );
+                                        setCheckedIds([
+                                          ...outsideThisFeature,
+                                          ...(values as string[]),
+                                        ]);
+                                      }}
+                                      options={featurePermissions.map((p) => ({
+                                        label: (
+                                          <WithHint
+                                            hint={permissionHint(
+                                              feature,
+                                              p.action,
+                                            )}
+                                          >
+                                            {p.action}
+                                          </WithHint>
+                                        ),
+                                        value: p.id,
+                                      }))}
+                                    />
+                                  </div>
+                                </div>
+                              );
+                            },
+                          )}
+                        </Space>
+                      ),
+                    }))}
+                  />
+                )}
+              </div>
+            </div>
 
             {!readOnly && (
               <div className="form-action-footer">

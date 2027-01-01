@@ -20,6 +20,8 @@ interface SectionNavProps {
   active: string;
   onChange: (key: string) => void;
   isMobile: boolean;
+  /** Fills its column above other content, instead of being a side rail of its own. */
+  stacked?: boolean;
 }
 
 /**
@@ -32,6 +34,7 @@ export function SectionNav({
   active,
   onChange,
   isMobile,
+  stacked = false,
 }: SectionNavProps) {
   if (isMobile) {
     const current = groups
@@ -81,7 +84,9 @@ export function SectionNav({
   return (
     <nav
       aria-label="Sections"
-      className="w-60 shrink-0 self-start rounded-xl border border-(--ant-color-border-secondary) bg-(--ant-color-bg-container) p-3 md:sticky md:top-20"
+      className={`rounded-xl border border-(--ant-color-border-secondary) bg-(--ant-color-bg-container) p-3 ${
+        stacked ? "w-full" : "w-60 shrink-0 self-start md:sticky md:top-20"
+      }`}
     >
       {groups.map((group) => (
         <div

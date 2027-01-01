@@ -329,6 +329,7 @@ export const PRODUCT_LABEL = {
 
 /** The plan screen's tabs, and trying a product. */
 export const PLAN_SCREEN_LABEL = {
+  SECTIONS: "Choose from",
   TAB_PLANS: "Plans",
   TAB_PRODUCTS: "Other products",
   TAB_BUNDLES: "Bundles",

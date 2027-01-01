@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { Alert, Modal, Segmented, Skeleton, Space, message } from "antd";
 import { Button } from "@onepunch/ui/components/button/button";
+import { SectionNav } from "@onepunch/ui/components/section-nav/section-nav";
+import { useIsMobile } from "@onepunch/ui/hooks/use-is-mobile";
 import { PageTitle } from "@/shared/components/page-title/page-title";
 import { ArrowLeftOutlined } from "@ant-design/icons";
 import { useNavigate, useSearch } from "@tanstack/react-router";
@@ -70,8 +72,17 @@ const FULL_SCREEN_MODAL = {
   },
 };
 
-/** Column classes by plan count: written out in full so Tailwind sees them. */
-function gridColumns(count: number): string {
+/**
+ * Column classes by plan count: written out in full so Tailwind sees them. Beside the section
+ * list there is less room, so the columns come in on wider screens.
+ */
+function gridColumns(count: number, besideSections: boolean): string {
+  if (besideSections) {
+    if (count <= 1) return "md:max-w-md";
+    if (count === 2) return "lg:grid-cols-2";
+    if (count === 3) return "lg:grid-cols-2 xl:grid-cols-3";
+    return "lg:grid-cols-2 2xl:grid-cols-4";
+  }
   if (count <= 1) return "md:mx-auto md:max-w-md";
   if (count === 2) return "md:grid-cols-2";
   if (count === 3) return "md:grid-cols-3";
@@ -121,6 +132,8 @@ export default function PlanSelection() {
   const { data: groups = [] } = useGroups(canManage);
   const showProducts = canManage && hasOtherProducts(productsData);
   const showBundles = canManage && groups.length > 0;
+  const hasSections = showProducts || showBundles;
+  const isMobile = useIsMobile();
 
   const [cycle, setCycle] = useState<BillingCycle>(
     () => billing?.billingCycle ?? "Monthly",
@@ -276,103 +289,115 @@ export default function PlanSelection() {
           />
         )}
 
-        {(showProducts || showBundles) && (
-          <div className="mb-6 flex justify-center">
-            <Segmented
-              size="large"
-              className="[&_.ant-segmented-group]:gap-2 [&_.ant-segmented-item-label]:px-5!"
-              value={activeTab}
-              onChange={(value) => setTab(value as ScreenTab)}
-              options={[
-                { label: PLAN_SCREEN_LABEL.TAB_PLANS, value: "plans" },
-                ...(showProducts
-                  ? [
-                      {
-                        label: PLAN_SCREEN_LABEL.TAB_PRODUCTS,
-                        value: "products",
-                      },
-                    ]
-                  : []),
-                ...(showBundles
-                  ? [{ label: PLAN_SCREEN_LABEL.TAB_BUNDLES, value: "bundles" }]
-                  : []),
+        <div className="flex flex-col gap-4 md:flex-row md:items-start md:gap-6">
+          {hasSections && (
+            <SectionNav
+              groups={[
+                {
+                  title: PLAN_SCREEN_LABEL.SECTIONS,
+                  items: [
+                    { key: "plans", label: PLAN_SCREEN_LABEL.TAB_PLANS },
+                    ...(showProducts
+                      ? [
+                          {
+                            key: "products",
+                            label: PLAN_SCREEN_LABEL.TAB_PRODUCTS,
+                          },
+                        ]
+                      : []),
+                    ...(showBundles
+                      ? [
+                          {
+                            key: "bundles",
+                            label: PLAN_SCREEN_LABEL.TAB_BUNDLES,
+                          },
+                        ]
+                      : []),
+                  ],
+                },
               ]}
+              active={activeTab}
+              onChange={(key) => setTab(key as ScreenTab)}
+              isMobile={isMobile}
             />
-          </div>
-        )}
+          )}
+          <div className="min-w-0 flex-1">
+            {activeTab === "plans" && (
+              <div
+                className={`grid grid-cols-1 gap-4 ${gridColumns(plans.length, hasSections)}`}
+              >
+                {plans.map((plan) => (
+                  <PlanCard
+                    key={plan.code}
+                    plan={plan}
+                    cycle={cycle}
+                    highlighted={plan.code === bestFit}
+                    isCurrent={
+                      isPaidActive &&
+                      plan.code === snapshot?.planCode &&
+                      cycle === billing?.billingCycle
+                    }
+                    focusFeature={focusFeature}
+                    openSections={openSections}
+                    onOpenSectionsChange={setOpenSections}
+                    canChoose={canManage}
+                    choosing={
+                      requestChange.isPending && confirming?.code === plan.code
+                    }
+                    onChoose={setConfirming}
+                  />
+                ))}
+              </div>
+            )}
 
-        {activeTab === "plans" && (
-          <div
-            className={`grid grid-cols-1 gap-4 ${gridColumns(plans.length)}`}
-          >
-            {plans.map((plan) => (
-              <PlanCard
-                key={plan.code}
-                plan={plan}
+            {activeTab === "products" && productsData && (
+              <ProductsPanel
+                products={productsData}
                 cycle={cycle}
-                highlighted={plan.code === bestFit}
-                isCurrent={
-                  isPaidActive &&
-                  plan.code === snapshot?.planCode &&
-                  cycle === billing?.billingCycle
+                canManage={canManage}
+                isPaidActive={isPaidActive}
+                accountTrialEndsAtUtc={
+                  snapshot?.status === "Trialing"
+                    ? snapshot.trialEndsAtUtc
+                    : null
                 }
-                focusFeature={focusFeature}
-                openSections={openSections}
-                onOpenSectionsChange={setOpenSections}
-                canChoose={canManage}
-                choosing={
-                  requestChange.isPending && confirming?.code === plan.code
-                }
-                onChoose={setConfirming}
-              />
-            ))}
-          </div>
-        )}
-
-        {activeTab === "products" && productsData && (
-          <ProductsPanel
-            products={productsData}
-            cycle={cycle}
-            canManage={canManage}
-            isPaidActive={isPaidActive}
-            accountTrialEndsAtUtc={
-              snapshot?.status === "Trialing" ? snapshot.trialEndsAtUtc : null
-            }
-            onBuy={setBuyingPlan}
-          />
-        )}
-
-        {activeTab === "bundles" && (
-          <div className="flex flex-col gap-4">
-            <p className="m-0 text-sm text-(--ant-color-text-secondary)">
-              {GROUP_LABEL.SUBTITLE}
-            </p>
-            {!isPaidActive && (
-              <Alert
-                type="info"
-                showIcon
-                message={GROUP_LABEL.BUY_AFTER_PAID}
+                onBuy={setBuyingPlan}
               />
             )}
-            <div
-              className={`grid grid-cols-1 items-start gap-4 ${gridColumns(groups.length)}`}
-            >
-              {groups.map((group) => (
-                <GroupCard
-                  key={group.code}
-                  group={group}
-                  cycle={cycle}
-                  knownPlans={[
-                    ...plans,
-                    ...(productsData?.available ?? []).map((a) => a.plan),
-                  ]}
-                  canBuy={canManage && isPaidActive}
-                  onAdd={setAddingGroup}
-                />
-              ))}
-            </div>
+
+            {activeTab === "bundles" && (
+              <div className="flex flex-col gap-4">
+                <p className="m-0 text-sm text-(--ant-color-text-secondary)">
+                  {GROUP_LABEL.SUBTITLE}
+                </p>
+                {!isPaidActive && (
+                  <Alert
+                    type="info"
+                    showIcon
+                    message={GROUP_LABEL.BUY_AFTER_PAID}
+                  />
+                )}
+                <div
+                  className={`grid grid-cols-1 items-start gap-4 ${gridColumns(groups.length, hasSections)}`}
+                >
+                  {groups.map((group) => (
+                    <GroupCard
+                      key={group.code}
+                      group={group}
+                      cycle={cycle}
+                      knownPlans={[
+                        ...plans,
+                        ...(productsData?.available ?? []).map((a) => a.plan),
+                      ]}
+                      canBuy={canManage && isPaidActive}
+                      onAdd={setAddingGroup}
+                    />
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
-        )}
+        </div>
 
         {buyingPlan && (
           <AddProductModal
