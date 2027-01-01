@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import type { AuthUser } from "./auth-storage";
-import { buildRefreshedUser } from "./auth-refresh";
+import { AxiosError, type AxiosResponse } from "axios";
+import { buildRefreshedUser, isServerUnavailable } from "./auth-refresh";
 
 vi.mock("./api/auth.api", () => ({
   authApi: { refresh: vi.fn() },
@@ -37,6 +38,28 @@ const response = (over: Record<string, unknown> = {}) =>
     tenants: [tenant("t1")],
     ...over,
   }) as Parameters<typeof buildRefreshedUser>[1];
+
+describe("isServerUnavailable", () => {
+  const failedWith = (status?: number) =>
+    new AxiosError(
+      "failed",
+      undefined,
+      undefined,
+      undefined,
+      status === undefined ? undefined : ({ status } as AxiosResponse),
+    );
+
+  it("is true when the server gave no answer, failed or asked to wait", () => {
+    for (const status of [undefined, 429, 500, 502, 504]) {
+      expect(isServerUnavailable(failedWith(status))).toBe(true);
+    }
+  });
+
+  it("is false when the server refused the session, or for any other error", () => {
+    expect(isServerUnavailable(failedWith(401))).toBe(false);
+    expect(isServerUnavailable(new Error("boom"))).toBe(false);
+  });
+});
 
 describe("buildRefreshedUser", () => {
   it("keeps the locally-known companies the server omits for the same account", () => {

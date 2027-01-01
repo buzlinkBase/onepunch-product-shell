@@ -14,8 +14,12 @@ import {
   type RouteComponent,
 } from "@tanstack/react-router";
 import { authStorage } from "@onepunch/core/auth/auth-storage";
-import { refreshAccessToken } from "@onepunch/core/auth/auth-refresh";
+import {
+  isServerUnavailable,
+  refreshAccessToken,
+} from "@onepunch/core/auth/auth-refresh";
 import { resolveTenantDestination } from "@onepunch/core/auth/tenant-routing";
+import { RouteErrorFallback } from "./route-error-fallback";
 import { withBrandHandoff } from "@onepunch/core/theme/brand-handoff";
 import {
   RETURN_TO_PARAM,
@@ -201,7 +205,8 @@ const rootRoute = createRootRoute({
     if (!authStorage.getToken()) {
       try {
         await refreshAccessToken(true);
-      } catch {
+      } catch (err) {
+        if (isServerUnavailable(err)) throw err;
         throw redirect({ to: "/login" });
       }
     }
@@ -265,7 +270,9 @@ const loginRoute = createRoute({
     if (sentByAnotherApp || authStorage.isAccessTokenExpired()) {
       try {
         await refreshAccessToken(sentByAnotherApp);
-      } catch {
+      } catch (err) {
+        // No answer from the server: still signed in, so the error screen offers to try again.
+        if (isServerUnavailable(err)) throw err;
         // Rejected: refreshAccessToken cleared this app's session; show the sign-in form.
         authStorage.clear();
         return;
@@ -433,6 +440,7 @@ const router = createRouter({
   defaultPendingComponent: PendingFallback,
   // The default waits a second before showing it, which reads as a blank screen.
   defaultPendingMs: 200,
+  defaultErrorComponent: RouteErrorFallback,
 });
 
 declare module "@tanstack/react-router" {

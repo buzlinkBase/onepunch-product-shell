@@ -16,6 +16,17 @@ function isAuthRejection(err: unknown): boolean {
   return axios.isAxiosError(err) && err.response?.status === 401;
 }
 
+/**
+ * Whether a refresh failed because the server didn't answer (offline, a timeout, a 5xx) or asked to
+ * wait, which says nothing about the session. Route guards show a "try again" screen for it: sending
+ * the person to sign in would end a session that is still good.
+ */
+export function isServerUnavailable(err: unknown): boolean {
+  if (!axios.isAxiosError(err)) return false;
+  const status = err.response?.status;
+  return status === undefined || status === 429 || status >= 500;
+}
+
 type RefreshResponse = Awaited<ReturnType<typeof authApi.refresh>>;
 
 /**
