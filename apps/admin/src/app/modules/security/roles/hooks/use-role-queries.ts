@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { roleApi } from "../services/role.api";
 import type { CreateRole } from "../models/api/request/create-role.model";
 import type { UpdateRole } from "../models/api/request/update-role.model";
+import type { Role } from "../models/api/response/role-response.model";
 
 const QUERY_KEY = ["roles"];
 
@@ -36,7 +37,12 @@ export function useUpdateRole() {
     mutationFn: ({ id, data }: { id: string; data: UpdateRole }) =>
       roleApi.update(id, data),
     onSuccess: (updated) => {
-      queryClient.setQueryData([...QUERY_KEY, updated.id], updated);
+      // Only what this call changes: its answer may come without the role's permissions.
+      queryClient.setQueryData<Role>([...QUERY_KEY, updated.id], (current) =>
+        current
+          ? { ...current, name: updated.name, description: updated.description }
+          : undefined,
+      );
       queryClient.invalidateQueries({ queryKey: QUERY_KEY });
     },
   });
@@ -62,10 +68,8 @@ export function useSetRolePermissions() {
       id: string;
       permissionIds: string[];
     }) => roleApi.setPermissions(id, permissionIds),
-    onSuccess: (_, { id }) => {
-      queryClient.invalidateQueries({ queryKey: [...QUERY_KEY, id] });
-      queryClient.invalidateQueries({ queryKey: QUERY_KEY });
-    },
+    // Returned, so the save finishes only once the open role shows what was saved.
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: QUERY_KEY }),
   });
 }
 

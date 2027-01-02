@@ -10,6 +10,7 @@ import {
   Divider,
   Empty,
   Tooltip,
+  message,
 } from "antd";
 import { Button } from "@onepunch/ui/components/button/button";
 import { SectionNav } from "@onepunch/ui/components/section-nav/section-nav";
@@ -18,7 +19,7 @@ import { PageTitle } from "@/shared/components/page-title/page-title";
 import { InfoCircleOutlined } from "@ant-design/icons";
 import { useNavigate } from "@tanstack/react-router";
 import { useRouteParams } from "@/shared/hooks/use-route-params";
-import { useForm, Controller } from "react-hook-form";
+import { useForm, useWatch, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
   roleFormSchema,
@@ -40,14 +41,23 @@ import {
 } from "../../constants/label.const";
 import { permissionHint } from "../../constants/permission-hints.const";
 import { searchPermissions } from "../../utils/permission-search";
+import {
+  applyPermissionEdits,
+  editPermissions,
+  hasPermissionEdits,
+  NO_PERMISSION_EDITS,
+} from "../../utils/permission-edits";
 import { NAVIGATION_BUTTON_LABEL } from "@/shared/constants/navigation.const";
-import { PermissionGate } from "@onepunch/ui/components/permission-gate/permission-gate";
+import { useHasPermission } from "@onepunch/core/hooks/use-has-permission";
 import { useUnsavedChangesGuard } from "@/shared/hooks/use-unsaved-changes-guard";
 import { useEntitlements } from "@onepunch/core/subscription/hooks/use-subscription-queries";
 import { FEATURE_KEYS } from "@onepunch/core/constants/entitlement-keys.const";
 import { isOptInFeatureOff } from "@/shared/utils/opt-in-feature.util";
 
 const { Title, Text } = Typography;
+
+// Ties the Save button, which sits below the permissions, to the form above them.
+const FORM_ID = "role-form";
 
 // Permission feature name -> the opt-in feature that must be on for it to be offered.
 const OPT_IN_PERMISSION_FEATURES: Record<string, string> = {
@@ -93,7 +103,7 @@ export default function RoleDetail() {
   const { id } = useRouteParams<{ id?: string }>();
   const isEdit = Boolean(id);
   const navigate = useNavigate();
-  const { data: selected } = useRole(isEdit ? id : undefined);
+  const { data: selected, isFetching } = useRole(isEdit ? id : undefined);
   const { data: permissions } = usePlanPermissions();
   const { data: entitlements } = useEntitlements();
   const features = entitlements?.entitlements.features;
@@ -104,13 +114,26 @@ export default function RoleDetail() {
 
   const isSystemRole = Boolean(selected?.isSystemRole);
   const readOnly = isEdit && isSystemRole;
+  const mayEditDetails = useHasPermission(
+    "Tenant Roles:Manage",
+    isEdit ? "Roles:Edit" : "Roles:Create",
+  );
+  const mayEditPermissions = useHasPermission(
+    "Tenant Roles:Manage",
+    "Roles:Manage",
+  );
+  const canEditDetails = mayEditDetails && !readOnly;
+  const canEditPermissions = mayEditPermissions && isEdit && !readOnly;
+  const canSave = canEditDetails || canEditPermissions;
+  const isSaving = isCreating || isUpdating || isSavingPermissions;
 
-  const [checkedIds, setCheckedIds] = useState<string[]>([]);
-  // Tracks which role's permissions checkedIds currently reflects, so it can be re-synced
-  // (adjusted during render, not in an effect -- see React's guidance on syncing state to props)
-  // whenever `selected` loads or switches to a different role, without fighting the user's own
-  // checkbox edits on every re-render in between.
-  const [syncedRoleId, setSyncedRoleId] = useState<string | undefined>();
+  const [edits, setEdits] = useState(NO_PERMISSION_EDITS);
+  const savedIds = useMemo(
+    () => selected?.rolePermissions.map((rp) => rp.permissionId) ?? [],
+    [selected],
+  );
+  const checkedIds = applyPermissionEdits(savedIds, edits);
+  const permissionsChanged = hasPermissionEdits(savedIds, edits);
   const [selectedProduct, setSelectedProduct] = useState<string | undefined>();
 
   const isMobile = useIsMobile();
@@ -129,16 +152,24 @@ export default function RoleDetail() {
     resolver: zodResolver(roleFormSchema),
     defaultValues: { name: "", description: "" },
   });
-  const { allowNavigation } = useUnsavedChangesGuard(isDirty);
-
-  if (isEdit && selected && selected.id !== syncedRoleId) {
-    setSyncedRoleId(selected.id);
-    setCheckedIds(selected.rolePermissions.map((rp) => rp.permissionId));
-  }
+  const [name, description] = useWatch({
+    control,
+    name: ["name", "description"],
+  });
+  const detailsChanged = isEdit
+    ? !!selected &&
+      (name !== selected.name || description !== (selected.description ?? ""))
+    : isDirty;
+  const hasChanges = detailsChanged || permissionsChanged;
+  const { allowNavigation } = useUnsavedChangesGuard(hasChanges);
 
   useEffect(() => {
     if (isEdit && selected) {
-      reset({ name: selected.name, description: selected.description });
+      // Newer data fills the fields, except one being edited.
+      reset(
+        { name: selected.name, description: selected.description ?? "" },
+        { keepDirtyValues: true },
+      );
     }
   }, [selected, isEdit, reset]);
 
@@ -153,7 +184,7 @@ export default function RoleDetail() {
       : products[0];
 
   // Only the active system's permissions are listed, or the matches of every system while searching;
-  // checkedIds spans them all, so neither ever drops a grant and Save Permissions sends them all.
+  // checkedIds spans them all, so neither ever drops a grant and Save sends them all.
   // A permission tied to an opt-in feature the console hasn't switched on (Data Backup, Recruitment,
   // Offboarding) is hidden.
   const groups = useMemo(() => {
@@ -184,33 +215,29 @@ export default function RoleDetail() {
   }, [permissions, products, activeProduct, features, searching, search]);
 
   const onSubmit = async (values: RoleFormValues) => {
-    if (isEdit && id) {
-      await update({ id, data: values });
-      allowNavigation();
-      navigate({ to: "/security/roles" });
-    } else {
-      const role = await add(values);
-      allowNavigation();
-      navigate({ to: `/security/roles/${role.id}` });
+    // Enter in a field submits too, even while the button is disabled.
+    if (isSaving || (isEdit && (!hasChanges || isFetching))) return;
+    try {
+      if (isEdit && id) {
+        if (detailsChanged) await update({ id, data: values });
+        if (permissionsChanged)
+          await setPermissions({ id, permissionIds: checkedIds });
+        message.success("Role saved");
+        allowNavigation();
+        navigate({ to: "/security/roles" });
+      } else {
+        const role = await add(values);
+        message.success("Role created. Now tick its permissions.");
+        allowNavigation();
+        navigate({ to: `/security/roles/${role.id}` });
+      }
+    } catch {
+      // The HTTP layer has shown the error; stay here with the edits so Save can be tried again.
     }
   };
 
-  const onSavePermissions = async () => {
-    if (!id) return;
-    await setPermissions({ id, permissionIds: checkedIds });
-  };
-
-  const toggleFeature = (
-    featurePermissions: Permission[],
-    checked: boolean,
-  ) => {
-    const ids = featurePermissions.map((p) => p.id);
-    setCheckedIds((prev) =>
-      checked
-        ? [...new Set([...prev, ...ids])]
-        : prev.filter((existing) => !ids.includes(existing)),
-    );
-  };
+  const editFeature = (ids: string[], checked: string[]) =>
+    setEdits((current) => editPermissions(savedIds, current, ids, checked));
 
   return (
     <div className="content-page">
@@ -243,7 +270,7 @@ export default function RoleDetail() {
       </div>
 
       <div className="form-page-body">
-        <Form layout="vertical" onFinish={handleSubmit(onSubmit)}>
+        <Form id={FORM_ID} layout="vertical" onFinish={handleSubmit(onSubmit)}>
           <div className="form-grid-2">
             <Form.Item
               label={ROLE_LABEL.ROLE_NAME}
@@ -253,7 +280,9 @@ export default function RoleDetail() {
               <Controller
                 name="name"
                 control={control}
-                render={({ field }) => <Input {...field} disabled={readOnly} />}
+                render={({ field }) => (
+                  <Input {...field} disabled={!canEditDetails} />
+                )}
               />
             </Form.Item>
 
@@ -261,34 +290,12 @@ export default function RoleDetail() {
               <Controller
                 name="description"
                 control={control}
-                render={({ field }) => <Input {...field} disabled={readOnly} />}
+                render={({ field }) => (
+                  <Input {...field} disabled={!canEditDetails} />
+                )}
               />
             </Form.Item>
           </div>
-
-          {!readOnly && (
-            <div className="form-action-footer">
-              <Space className="form-action-footer-row">
-                <Button onClick={() => navigate({ to: "/security/roles" })}>
-                  {NAVIGATION_BUTTON_LABEL.BACK}
-                </Button>
-                <PermissionGate
-                  permission={[
-                    "Tenant Roles:Manage",
-                    isEdit ? "Roles:Edit" : "Roles:Create",
-                  ]}
-                >
-                  <Button
-                    type="primary"
-                    htmlType="submit"
-                    loading={isUpdating || isCreating}
-                  >
-                    {NAVIGATION_BUTTON_LABEL.SAVE}
-                  </Button>
-                </PermissionGate>
-              </Space>
-            </div>
-          )}
         </Form>
 
         {isEdit && (
@@ -370,11 +377,11 @@ export default function RoleDetail() {
                                   <Checkbox
                                     checked={allChecked}
                                     indeterminate={someChecked && !allChecked}
-                                    disabled={readOnly}
+                                    disabled={!canEditPermissions}
                                     onChange={(e) =>
-                                      toggleFeature(
-                                        featurePermissions,
-                                        e.target.checked,
+                                      editFeature(
+                                        ids,
+                                        e.target.checked ? ids : [],
                                       )
                                     }
                                   >
@@ -385,17 +392,10 @@ export default function RoleDetail() {
                                   <div className="pl-6">
                                     <Checkbox.Group
                                       value={checkedIds}
-                                      disabled={readOnly}
-                                      onChange={(values) => {
-                                        const outsideThisFeature =
-                                          checkedIds.filter(
-                                            (permId) => !ids.includes(permId),
-                                          );
-                                        setCheckedIds([
-                                          ...outsideThisFeature,
-                                          ...(values as string[]),
-                                        ]);
-                                      }}
+                                      disabled={!canEditPermissions}
+                                      onChange={(values) =>
+                                        editFeature(ids, values as string[])
+                                      }
                                       options={featurePermissions.map((p) => ({
                                         label: (
                                           <WithHint
@@ -422,23 +422,26 @@ export default function RoleDetail() {
                 )}
               </div>
             </div>
-
-            {!readOnly && (
-              <div className="form-action-footer">
-                <PermissionGate
-                  permission={["Tenant Roles:Manage", "Roles:Manage"]}
-                >
-                  <Button
-                    type="primary"
-                    loading={isSavingPermissions}
-                    onClick={onSavePermissions}
-                  >
-                    Save Permissions
-                  </Button>
-                </PermissionGate>
-              </div>
-            )}
           </>
+        )}
+
+        {canSave && (
+          <div className="form-action-footer">
+            <Space className="form-action-footer-row">
+              <Button onClick={() => navigate({ to: "/security/roles" })}>
+                {NAVIGATION_BUTTON_LABEL.BACK}
+              </Button>
+              <Button
+                type="primary"
+                htmlType="submit"
+                form={FORM_ID}
+                loading={isSaving}
+                disabled={isEdit && (!hasChanges || isFetching)}
+              >
+                {NAVIGATION_BUTTON_LABEL.SAVE}
+              </Button>
+            </Space>
+          </div>
         )}
       </div>
     </div>

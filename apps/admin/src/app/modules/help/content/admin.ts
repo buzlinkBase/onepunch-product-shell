@@ -276,14 +276,14 @@ export const ADMIN_ARTICLES: HelpArticle[] = [
         heading: "Create a custom role",
         steps: [
           {
-            text: 'Open Users & Access › Roles and create a role (e.g. "Payroll Officer").',
+            text: 'Open Users & Access › Roles and create a role (e.g. "Payroll Officer") and click Save. Its permissions then appear.',
             link: { label: "Roles", to: "/security/roles" },
           },
           {
             text: "Tick its permissions, such as View, Create, Edit, Delete, Approve or Export per screen. Hover to see what each allows. To find one, type in the search box: it looks through every app.",
           },
           {
-            text: "Save, then give the role to users from Users & Access › Users.",
+            text: "Click Save at the bottom: it saves the name, description and permissions of every app together. Then give the role to users from Users & Access › Users.",
           },
         ],
       },
