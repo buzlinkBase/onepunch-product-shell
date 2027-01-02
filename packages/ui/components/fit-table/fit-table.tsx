@@ -6,6 +6,10 @@ import { fitTableHeight } from "./fit-table-height";
 const PAGE_BOTTOM_PADDING = 24;
 // Until measured. A constant, so server and browser render the same markup.
 const INITIAL_HEIGHT = 480;
+// antd always draws the up-and-down scrollbar. Show it only when the rows don't fit, but keep its
+// room: antd leaves the same gap in the headings, so the columns stay under them.
+const SCROLLBAR_WHEN_NEEDED =
+  "[&_.ant-table-body]:overflow-y-auto! [&_.ant-table-body]:[scrollbar-gutter:stable]";
 
 type FitTableProps<T extends object> = TableProps<T> & {
   /** The table to render, e.g. ResponsiveTable. Defaults to antd's Table. */
@@ -60,7 +64,7 @@ export function FitTable<T extends object>({
   const Component: (props: TableProps<T>) => ReactNode = component ?? Table;
 
   return (
-    <div ref={ref} className="min-w-0">
+    <div ref={ref} className={`min-w-0 ${SCROLLBAR_WHEN_NEEDED}`}>
       <Component
         {...props}
         scroll={{ x: "max-content", ...scroll, y: height }}
